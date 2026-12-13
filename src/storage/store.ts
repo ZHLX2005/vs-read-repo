@@ -2,16 +2,26 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import type { ContextDoc } from '../core/context.ts';
 import { parseDocument } from '../core/parse.ts';
-import { groupsFromEntries, LIBRARY_README, resolveBinding, type AutoBindReason, type DirEntry, type GroupInfo } from '../core/library.ts';
+import type { DocKind } from '../core/types.ts';
+import { groupsFromEntries, LIBRARY_README, pickLibraryDir, resolveBinding, type AutoBindReason, type DirEntry, type GroupInfo } from '../core/library.ts';
 
 /** 绑定组存放的 workspaceState 键 */
 const BOUND_GROUP_KEY = 'vsr.boundGroup';
+/** 本工作区选定的文档库目录（命令「选择文档库目录」写入，不碰全局设置） */
+const LIBRARY_DIR_KEY = 'vsr.libraryDir';
 
-/** 阅读仓库目录里的文档：plans/ 是阅读计划，notes/ 是批注与提问 */
-export const DOC_FOLDERS = ['plans', 'notes'] as const;
+/** 阅读仓库目录里的文档：plans/ 是阅读计划，notes/ 是我自己的批注与提问，readings/ 是 AI 生成的阅读批注 */
+export const DOC_FOLDERS = ['plans', 'notes', 'readings'] as const;
 export type DocFolder = (typeof DOC_FOLDERS)[number];
 /** 导出目录只写不读，不参与文档列表 */
 export const EXPORT_FOLDER = 'export';
+
+/** 目录决定文档类型：同一个目录里的文件类型一致，front-matter 只作独立阅读时的标注 */
+const FOLDER_KIND: Record<DocFolder, DocKind> = {
+  plans: 'plan',
+  notes: 'notes',
+  readings: 'reading',
+};
 
 export class RepoStore {
 
@@ -31,13 +41,38 @@ export class RepoStore {
     return vscode.workspace.getConfiguration('vsr').get<string>('rootDir') || '.vs-read-repo';
   }
 
-  /** 文档库根目录：设置了 vsr.libraryDir 就进「文档库模式」 */
+  /**
+   * 文档库根目录，按优先级取：
+   *  1. 本工作区用命令选过的目录（workspaceState，重开窗口仍在）；
+   *  2. 工作区 / 文件夹设置里的 vsr.libraryDir（随仓库走，可进 Git）；
+   *  3. 用户级（全局）设置一律不认——它会影响所有仓库，正是「别给我添乱」要避免的。
+   */
   get libraryDir(): string {
-    return vscode.workspace.getConfiguration('vsr').get<string>('libraryDir') || '';
+    return this.libraryDirInfo().dir;
+  }
+
+  private libraryDirInfo(): { dir: string; ignoredGlobal?: string } {
+    const inspected = vscode.workspace.getConfiguration('vsr').inspect<string>('libraryDir');
+    return pickLibraryDir({
+      picked: this.state?.get<string>(LIBRARY_DIR_KEY),
+      workspaceFolder: inspected?.workspaceFolderValue,
+      workspace: inspected?.workspaceValue,
+      global: inspected?.globalValue,
+    });
+  }
+
+  /** 用户级设置里那个被忽略的 vsr.libraryDir（有值时用来提示一次） */
+  get ignoredGlobalLibraryDir(): string | undefined {
+    return this.libraryDirInfo().ignoredGlobal;
   }
 
   get libraryMode(): boolean {
     return this.libraryDir.trim() !== '';
+  }
+
+  /** 记住本工作区要用的文档库目录；传 undefined 清除 */
+  async setLibraryDir(dir: string | undefined): Promise<void> {
+    await this.state?.update(LIBRARY_DIR_KEY, dir);
   }
 
   /** 文档库根目录的绝对 Uri（未设置或没有工作区时为 undefined） */
@@ -142,7 +177,7 @@ export class RepoStore {
     }
   }
 
-  /** 读出全部文档（plans + notes），已解析 */
+  /** 读出全部文档（plans + notes + readings），已解析；类型以所在目录为准 */
   async listDocs(): Promise<ContextDoc[]> {
     const out: ContextDoc[] = [];
     for (const folder of DOC_FOLDERS) {
@@ -152,7 +187,7 @@ export class RepoStore {
           out.push({
             relPath: this.relPath(uri),
             text,
-            doc: parseDocument(text, uri.fsPath),
+            doc: parseDocument(text, uri.fsPath, FOLDER_KIND[folder]),
           });
         } catch {
           // 单个文件读失败不拖垮整棵树
@@ -176,8 +211,9 @@ export class RepoStore {
     return rel.replace(/\\/g, '/');
   }
 
-  /** 工作区相对路径 → 绝对 Uri */
+  /** 工作区相对路径 → 绝对 Uri（绝对路径原样返回，文档库模式下的文档也走这里） */
   absUri(relPath: string): vscode.Uri | undefined {
+    if (path.isAbsolute(relPath)) return vscode.Uri.file(relPath);
     const folder = this.workspaceFolder;
     if (!folder) return undefined;
     return vscode.Uri.file(path.resolve(folder.uri.fsPath, relPath));
@@ -227,8 +263,12 @@ export const REPO_README = `# 阅读仓库（Read Repo）
 .vs-read-repo/
   README.md          本文件
   plans/*.md         阅读计划（有序步骤，@file 指向代码位置）
-  notes/*.md         批注与提问（每个被读的文件一份，条目按提问顺序追加）
+  notes/*.md         我自己的批注与提问（每个被读的文件一份，条目按提问顺序追加）
+  readings/*.md      AI 生成的阅读批注（源码解析，只读参考，不算我的提问）
 \`\`\`
+
+三个目录分工明确：\`plans/\` 与 \`readings/\` 放 AI 生成的内容（计划、源码解析），
+而 \`notes/\` **只放你自己记的批注和提问**——侧栏「批注与提问」树只列它。
 
 ## 文档格式
 
@@ -248,7 +288,6 @@ title: myrepo 阅读顺序
 
 @file README.md 1-40
 @note 先建立整体印象。
-@ask 最小可运行示例在哪？
 \`\`\`
 
 指令表：
@@ -257,7 +296,7 @@ title: myrepo 阅读顺序
 | --- | --- |
 | \`@file <路径> [行号]\` | 定位文件与行号，可点击跳转 |
 | \`@note <文本>\` | 要点 |
-| \`@ask <问题>\` | 提问（会被收集成 AI 上下文） |
+| \`@ask <问题>\` | 我自己的提问（会被收集成 AI 上下文） |
 | \`@answer <回答>\` | 回答 |
 | \`@tag <标签>\` | 自由标签 |
 | \`@status <状态>\` | 状态标记 |
@@ -267,6 +306,7 @@ title: myrepo 阅读顺序
 ## 常见用法
 
 1. 命令面板 → 「Read Repo: 复制「AI 规划阅读顺序」提示词」→ 粘给 AI → AI 吐出计划 Markdown
+   （AI 只排顺序，\`@ask\` / \`@answer\` 由你自己写；导入时 AI 顺手写的那两行会被丢掉）
 2. 命令面板 → 「Read Repo: 从剪贴板导入阅读计划」→ 侧栏出现有序步骤，点任意条目跳到代码行
 3. 读代码时选中一段 → 「Read Repo: 对当前文件提问」→ 提问按顺序记进 \`notes/\`
 4. 命令面板 → 「Read Repo: 复制 AI 上下文（整个阅读仓库）」→ 整个目录喂给 AI

@@ -17,10 +17,11 @@ export interface OpenQuestion {
   location?: SourceLocation;
 }
 
-/** 找出每个二级小节中尚未回答的 @ask */
+/** 找出每个二级小节中尚未回答的 @ask（只看 notes：AI 生成的阅读批注不算我的提问） */
 export function collectOpenQuestions(docs: ContextDoc[]): OpenQuestion[] {
   const out: OpenQuestion[] = [];
   for (const { relPath, doc } of docs) {
+    if (doc.kind !== 'notes') continue;
     const sections = doc.sections.filter((s) => s.level >= 2);
     sections.forEach((section, sectionIndex) => {
       // 条目里的 @file 决定这条提问对应的代码位置

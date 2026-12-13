@@ -43,8 +43,9 @@ export class PlansTreeProvider implements vscode.TreeDataProvider<vscode.TreeIte
     if (!element) {
       if (!plans.length) {
         const empty = new vscode.TreeItem('还没有阅读计划', vscode.TreeItemCollapsibleState.None);
-        empty.description = '命令面板 → 新建阅读计划';
-        empty.iconPath = new vscode.ThemeIcon('info');
+        empty.description = '点这里复制「AI 规划阅读顺序」提示词';
+        empty.iconPath = new vscode.ThemeIcon('lightbulb');
+        empty.command = { command: 'vsr.promptForPlan', title: '复制规划提示词' };
         return [empty];
       }
       return plans.map((p) => {

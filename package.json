@@ -42,6 +42,10 @@
         {
           "id": "vsr.notes",
           "name": "批注与提问"
+        },
+        {
+          "id": "vsr.readings",
+          "name": "阅读批注"
         }
       ]
     },
@@ -122,6 +126,12 @@
         "category": "Read Repo"
       },
       {
+        "command": "vsr.chooseLibraryDir",
+        "title": "选择文档库目录",
+        "icon": "$(folder-opened)",
+        "category": "Read Repo"
+      },
+      {
         "command": "vsr.initLibrary",
         "title": "初始化文档库",
         "icon": "$(library)",
@@ -163,7 +173,7 @@
         },
         {
           "command": "vsr.refresh",
-          "when": "view == vsr.plans || view == vsr.notes",
+          "when": "view == vsr.plans || view == vsr.notes || view == vsr.readings",
           "group": "navigation@9"
         }
       ],
@@ -217,8 +227,8 @@
         "vsr.libraryDir": {
           "type": "string",
           "default": "",
-          "scope": "window",
-          "markdownDescription": "文档库目录（绝对路径，或相对工作区根目录）。设置后进入**文档库模式**：目录的第一层每个子目录是一个「项目组」，插件按组读取 `plans/` 与 `notes/`，可用命令「选择项目组」切换，或按工作区名自动绑定同名组。留空则用工作区内嵌的 `vsr.rootDir`。"
+          "scope": "resource",
+          "markdownDescription": "文档库目录（绝对路径，或相对工作区根目录）。**建议用命令「Read Repo: 选择文档库目录」为每个工作区单独指定**（记在工作区状态里，重开仍在、不影响别的仓库）。这里写值等价于按工作区设置，适合随仓库提交。**用户级（全局）设置里的值会被忽略**，避免一开别的仓库就被套用。留空则用工作区内嵌的 `vsr.rootDir`。"
         }
       }
     },

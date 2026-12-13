@@ -1,5 +1,5 @@
 import { parse as parseYaml } from 'yaml';
-import type { Directive, DirectiveKind, Section, SourceLocation, VsrDocument } from './types.ts';
+import type { Directive, DirectiveKind, DocKind, Section, SourceLocation, VsrDocument } from './types.ts';
 
 const DIRECTIVE_RE = /^[ \t]*@([a-zA-Z][a-zA-Z0-9_-]*)[ \t]*(.*)$/;
 const HEADING_RE = /^[ \t]{0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/;
@@ -106,6 +106,17 @@ export function normalizePath(p: string): string {
   return p.replace(/\\/g, '/').replace(/^\.\//, '').trim();
 }
 
+/**
+ * 文档类型：目录是权威（plans/notes/readings 各管一类），front-matter 只在
+ * 脱离目录单独读（没有 hintKind）时作标注。这样老文档就算还写着 kind: notes，
+ * 放进 readings/ 后也不会再出现在「批注与提问」里。
+ */
+export function docKind(raw: unknown, hintKind?: DocKind): DocKind {
+  if (hintKind && hintKind !== 'unknown') return hintKind;
+  if (raw === 'plan' || raw === 'notes' || raw === 'reading') return raw;
+  return 'unknown';
+}
+
 export function parseDirective(kind: DirectiveKind, payload: string, line: number, raw: string): Directive {
   const dir: Directive = { kind, text: payload.trim(), line, raw };
   if (kind === 'file') {
@@ -115,7 +126,7 @@ export function parseDirective(kind: DirectiveKind, payload: string, line: numbe
   return dir;
 }
 
-export function parseDocument(text: string, filePath = ''): VsrDocument {
+export function parseDocument(text: string, filePath = '', hintKind?: DocKind): VsrDocument {
   const { frontMatterRaw, body, bodyStartLine } = splitFrontMatter(text);
   const meta = parseFrontMatter(frontMatterRaw);
   const lines = body.split(/\r?\n/);
@@ -172,7 +183,7 @@ export function parseDocument(text: string, filePath = ''): VsrDocument {
   const locations = sections.flatMap((s) => s.directives.filter((d) => d.kind === 'file'));
   const questions = sections.flatMap((s) => s.directives.filter((d) => d.kind === 'ask'));
 
-  const kind = meta.kind === 'plan' || meta.kind === 'notes' ? (meta.kind as 'plan' | 'notes') : 'unknown';
+  const kind = docKind(meta.kind, hintKind);
   const title =
     (typeof meta.title === 'string' && meta.title.trim()) ||
     sections.find((s) => s.level === 1 && s.title)?.title ||

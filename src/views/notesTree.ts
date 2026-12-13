@@ -1,21 +1,39 @@
 import * as vscode from 'vscode';
 import type { RepoStore } from '../storage/store.ts';
 import { locationItem } from './items.ts';
-import type { Directive, SourceLocation } from '../core/types.ts';
+import type { Directive, DocKind, SourceLocation } from '../core/types.ts';
 
 type Node =
   | { type: 'doc'; relPath: string }
   | { type: 'entry'; relPath: string; line: number };
 
+interface TreeOptions {
+  /** 只列这个类型的文档（目录决定类型，见 store 的 FOLDER_KIND） */
+  kind: DocKind;
+  /** 没有文档时的占位文案 */
+  emptyLabel: string;
+  /** 占位条目点一下执行什么命令（留空则不可点） */
+  emptyCommand?: string;
+  /** 占位条目的补充说明 */
+  emptyHint?: string;
+}
+
+/**
+ * 「批注与提问」与「阅读批注」共用一棵树：结构完全一样，只是列的文档类型不同。
+ *  - notes   → 我自己记的批注与提问（提问在前，回答在后）
+ *  - reading → AI 生成的源码解析（@note 为主，不算我的提问）
+ */
 export class NotesTreeProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
   private readonly emitter = new vscode.EventEmitter<vscode.TreeItem | undefined>();
   readonly onDidChangeTreeData = this.emitter.event;
   private readonly nodes = new Map<string, Node>();
 
   private readonly store: RepoStore;
+  private readonly options: TreeOptions;
 
-  constructor(store: RepoStore) {
+  constructor(store: RepoStore, options: TreeOptions = { kind: 'notes', emptyLabel: '还没有批注' }) {
     this.store = store;
+    this.options = options;
   }
 
   refresh(): void {
@@ -30,32 +48,37 @@ export class NotesTreeProvider implements vscode.TreeDataProvider<vscode.TreeIte
   async getChildren(element?: vscode.TreeItem): Promise<vscode.TreeItem[]> {
     const node = element ? this.nodes.get(String(element.id)) : undefined;
     const docs = await this.store.listDocs();
-    const notes = docs.filter((d) => d.doc.kind === 'notes');
+    const docsOfKind = docs.filter((d) => d.doc.kind === this.options.kind);
 
     if (!element) {
-      if (!notes.length) {
-        const empty = new vscode.TreeItem('还没有批注', vscode.TreeItemCollapsibleState.None);
-        empty.description = '在编辑器里选中代码 → 对当前文件提问';
-        empty.iconPath = new vscode.ThemeIcon('info');
+      if (!docsOfKind.length) {
+        const empty = new vscode.TreeItem(this.options.emptyLabel, vscode.TreeItemCollapsibleState.None);
+        if (this.options.emptyCommand) {
+          empty.command = { command: this.options.emptyCommand, title: this.options.emptyLabel };
+          empty.iconPath = new vscode.ThemeIcon('comment-discussion');
+        } else {
+          empty.iconPath = new vscode.ThemeIcon('info');
+        }
+        if (this.options.emptyHint) empty.description = this.options.emptyHint;
         return [empty];
       }
-      return notes.map((d) => {
+      return docsOfKind.map((d) => {
         const asks = d.doc.questions.length;
         const answers = d.doc.sections.flatMap((s) => s.directives.filter((x) => x.kind === 'answer')).length;
-        const id = `notes:${d.relPath}`;
+        const id = `${this.options.kind}:${d.relPath}`;
         this.nodes.set(id, { type: 'doc', relPath: d.relPath });
         const item = new vscode.TreeItem(d.doc.title, vscode.TreeItemCollapsibleState.Expanded);
-        item.description = `${asks} 问 / ${answers} 答`;
+        item.description = asks || answers ? `${asks} 问 / ${answers} 答` : `${d.doc.sections.filter((s) => s.level >= 2).length} 节`;
         item.tooltip = new vscode.MarkdownString(`${d.relPath}`);
-        item.iconPath = new vscode.ThemeIcon('comment-discussion');
+        item.iconPath = new vscode.ThemeIcon(this.options.kind === 'reading' ? 'book' : 'comment-discussion');
         item.id = id;
-        item.contextValue = 'vsr.notesDoc';
+        item.contextValue = this.options.kind === 'reading' ? 'vsr.readingDoc' : 'vsr.notesDoc';
         return item;
       });
     }
 
     if (!node) return [];
-    const doc = notes.find((d) => d.relPath === node.relPath);
+    const doc = docsOfKind.find((d) => d.relPath === node.relPath);
     if (!doc) return [];
 
     if (node.type === 'doc') {

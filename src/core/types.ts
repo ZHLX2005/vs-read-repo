@@ -39,6 +39,9 @@ export interface Section {
   prose: string[];
 }
 
+/** 文档类型：阅读计划 / 我自己的批注与提问 / 阅读批注（AI 生成的源码解析） */
+export type DocKind = 'plan' | 'notes' | 'reading' | 'unknown';
+
 export interface VsrDocument {
   /** 绝对路径（读盘时给出） */
   filePath: string;
@@ -46,7 +49,7 @@ export interface VsrDocument {
   meta: Record<string, unknown>;
   /** front-matter 原文（不含分隔符） */
   frontMatterRaw: string;
-  kind: 'plan' | 'notes' | 'unknown';
+  kind: DocKind;
   title: string;
   sections: Section[];
   /** 全部 @file 指令（文档链接用） */
@@ -60,7 +63,7 @@ export interface DocSummary {
   /** 相对工作区根目录的 posix 路径 */
   relPath: string;
   title: string;
-  kind: 'plan' | 'notes' | 'unknown';
+  kind: DocKind;
   stepCount: number;
   questionCount: number;
   answeredCount: number;

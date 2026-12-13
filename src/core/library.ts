@@ -84,6 +84,28 @@ export async function resolveBinding(opts: {
   return { group: next, reason: picked.reason, changed: next !== opts.current };
 }
 
+/**
+ * 文档库目录的取值优先级（纯逻辑，便于单测）：
+ *   1. 本工作区用命令选过的目录；
+ *   2. 工作区 / 文件夹设置里的值（随仓库走）；
+ *   3. 用户级（全局）设置一律不认——它会套用到所有仓库。
+ * 返回实际生效的值，以及被忽略的全局值（有值时调用方提示一次）。
+ */
+export function pickLibraryDir(values: {
+  picked?: string;
+  workspaceFolder?: string;
+  workspace?: string;
+  global?: string;
+}): { dir: string; ignoredGlobal?: string } {
+  const norm = (v?: string) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+  const picked = norm(values.picked);
+  if (picked) return { dir: picked };
+  const local = norm(values.workspaceFolder) || norm(values.workspace);
+  if (local) return { dir: local };
+  const global = norm(values.global);
+  return global ? { dir: '', ignoredGlobal: global } : { dir: '' };
+}
+
 /** 文档库根目录的说明文件 */
 export const LIBRARY_README = `# Read Repo 文档库
 
@@ -98,15 +120,18 @@ export const LIBRARY_README = `# Read Repo 文档库
     plans/                ← 阅读计划（有序步骤，@file 指向代码位置）
       plugin-system.md
       ui-backend.md
-    notes/                ← 批注与提问
+    notes/                ← 我自己的批注与提问
+    readings/             ← AI 生成的阅读批注（源码解析）
   other-repo/
     plans/
     notes/
+    readings/
 \`\`\`
 
 ## 怎么用
 
-1. 在设置里把 \`vsr.libraryDir\` 指到这个目录（绝对路径，或相对工作区的路径）；
+1. 命令面板 → 「Read Repo: 选择文档库目录」选一次（每个工作区单独记，重开仍在，
+   不会影响你打开的其他仓库；也可以写进该仓库的 \`vsr.libraryDir\` 设置随仓库提交）；
 2. 用 VS Code 打开要读的仓库（工作区名最好与组名一致，如 \`magpie\`），
    插件会自动绑定同名组；
 3. 组名不一致、或有多个组时，点状态栏的组名 / 命令「Read Repo: 选择项目组」

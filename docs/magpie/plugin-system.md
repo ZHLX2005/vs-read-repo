@@ -19,7 +19,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | [`plans/plugin-system.md`](plans/plugin-system.md) | 阅读计划：15 步，每步一个主题 + 若干 `@file` 精确定位 |
-| [`notes/plugin-system.md`](notes/plugin-system.md) | 源码解析：按同样主题给出的结构说明、关键机制、失败策略、以及读代码时产生的问答 |
+| [`readings/plugin-system.md`](readings/plugin-system.md) | 源码解析：按同样主题给出的结构说明、关键机制、失败策略、以及读代码时值得追问的点 |
 
 ## 路径约定（重要）
 
@@ -27,13 +27,15 @@
 所以：
 
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
-2. 让插件读到这份文档库：把设置 `vsr.libraryDir` 指向本仓库的 `docs` 目录
-   （即 `D:\a_js\app_ext\vs-read-repo\docs`）。工作区名 `magpie` 与组目录名 `magpie` 相同，
-   插件会**自动绑定**该组，侧栏「阅读计划」直接列出本组的两份计划；
-3. 侧栏「阅读计划」展开后，点任意文件条目就会跳到对应行。
+2. 让插件读到这份文档库：命令面板 → 「Read Repo: 选择文档库目录」，选本仓库的 `docs` 目录
+   （即 `D:\a_js\app_ext\vs-read-repo\docs`）。这个选择只记在 magpie 工作区里，
+   重开仍在，也不会影响你打开的其他仓库。工作区名 `magpie` 与组目录名 `magpie` 相同，
+   插件会**自动绑定**该组；
+3. 侧栏分三棵树：「阅读计划」列出本组的两份计划，点任意文件条目就会跳到对应行；
+   「阅读批注」列出 AI 生成的源码解析；「批注与提问」只放你自己记的批注和提问。
 
-也可以绕过文档库模式：把 `plans/`、`notes/` 下的文件复制进 magpie 工作区的
-`.vs-read-repo/plans/`、`.vs-read-repo/notes/`，或用命令面板的
+也可以绕过文档库模式：把 `plans/`、`readings/` 下的文件复制进 magpie 工作区的
+`.vs-read-repo/plans/`、`.vs-read-repo/readings/`，或用命令面板的
 「Read Repo: 从剪贴板导入阅读计划」导入。
 
 行号锚定在 HEAD `3e5d6c01`。magpie 迭代很快，行号会漂移；对不上时用 `@note` 里的符号名
@@ -49,4 +51,4 @@ magpie 里有**两套互不相干**的插件系统，读的时候必须先分开
   通过 stdin/stdout 的 JSON 行协议与 Go 侧通信。作用是「把某些订阅的登录、请求、模型、用量交给社区插件实现」。
 
 两者只在一个地方交汇：内置插件里的 `middleware`（JS 网关插件）会把社区插件提供的策略/中间件接到网关扩展点上。
-详见 [`notes/plugin-system.md`](notes/plugin-system.md) 第 1 节。
+详见 [`readings/plugin-system.md`](readings/plugin-system.md) 第 1 节。

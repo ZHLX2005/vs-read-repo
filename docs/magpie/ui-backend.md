@@ -20,7 +20,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | [`plans/ui-backend.md`](plans/ui-backend.md) | 阅读计划：15 步，从整体链路到插件桥、浏览器鉴权、测试地图 |
-| [`notes/ui-backend.md`](notes/ui-backend.md) | 源码解析：同主题的协议细节、失败边界、以及读代码时的问答 |
+| [`readings/ui-backend.md`](readings/ui-backend.md) | 源码解析：同主题的协议细节、失败边界、以及读代码时值得追问的点 |
 
 ## 路径约定（重要）
 
@@ -28,13 +28,15 @@
 用法：
 
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
-2. 让插件读到这份文档库：把设置 `vsr.libraryDir` 指向本仓库的 `docs` 目录
-   （即 `D:\a_js\app_ext\vs-read-repo\docs`）。工作区名 `magpie` 与组目录名 `magpie` 相同，
-   插件会**自动绑定**该组，侧栏「阅读计划」直接列出本组的两份计划；
-3. 侧栏「阅读计划」展开后，点文件条目跳到对应行。
+2. 让插件读到这份文档库：命令面板 → 「Read Repo: 选择文档库目录」，选本仓库的 `docs` 目录
+   （即 `D:\a_js\app_ext\vs-read-repo\docs`）。这个选择只记在 magpie 工作区里，
+   重开仍在，也不会影响你打开的其他仓库。工作区名 `magpie` 与组目录名 `magpie` 相同，
+   插件会**自动绑定**该组；
+3. 侧栏分三棵树：「阅读计划」列出本组的两份计划，点文件条目跳到对应行；
+   「阅读批注」列出 AI 生成的源码解析；「批注与提问」只放你自己记的批注和提问。
 
-也可以绕过文档库模式：把 `plans/`、`notes/` 下的文件复制进 magpie 工作区的
-`.vs-read-repo/plans/`、`.vs-read-repo/notes/`，或用命令面板「Read Repo: 从剪贴板导入阅读计划」导入。
+也可以绕过文档库模式：把 `plans/`、`readings/` 下的文件复制进 magpie 工作区的
+`.vs-read-repo/plans/`、`.vs-read-repo/readings/`，或用命令面板「Read Repo: 从剪贴板导入阅读计划」导入。
 
 行号锚定 HEAD `3e5d6c01`。magpie 迭代很快，行号会漂移；对不上时用 `@note` 里的符号名
 （函数名 / 类型名）在文件里搜，比行号可靠。
@@ -54,4 +56,4 @@ magpie 的 UI↔后端**不是** RPC/绑定生成器，而是**同一份 `http.H
 3. **插件页**：沙箱 `iframe` + `postMessage` 桥 + 声明式权限（`magpie.permissions`）+ 服务端复核；
 4. **浏览器模式**：cookie + SameSite=Lax + Sec-Fetch 校验（`webGuard`），桌面窗口则靠 `Origin`/`Sec-Fetch` 挡来源（`noFramedAPI`）。
 
-详见 [`notes/ui-backend.md`](notes/ui-backend.md) 第 1、14、15 节。
+详见 [`readings/ui-backend.md`](readings/ui-backend.md) 第 1、14、15 节。

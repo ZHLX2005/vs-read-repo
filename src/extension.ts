@@ -5,18 +5,30 @@ import { NotesTreeProvider } from './views/notesTree.ts';
 import { ReadingViewPanel } from './views/readingView.ts';
 import { VsrDocumentLinkProvider } from './providers/documentLinks.ts';
 import { buildAiContext, buildOpenQuestionContext, collectOpenQuestions } from './core/context.ts';
-import { appendAnswer, appendEntry, ensureFrontMatter, notesTemplate, planTemplate, validateDoc } from './core/edit.ts';
+import { appendAnswer, appendEntry, ensureFrontMatter, notesTemplate, planTemplate, stripAiQuestions, validateDoc } from './core/edit.ts';
 import { planPrompt } from './core/spec.ts';
 import { toPlainMarkdown } from './core/export.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
   const store = new RepoStore(context.workspaceState);
   const plans = new PlansTreeProvider(store);
-  const notes = new NotesTreeProvider(store);
+  // 「批注与提问」只放我自己写的；AI 生成的源码解析在「阅读批注」
+  const notes = new NotesTreeProvider(store, {
+    kind: 'notes',
+    emptyLabel: '还没有批注',
+    emptyHint: '选中代码 → 对当前文件提问',
+    emptyCommand: 'vsr.askAboutFile',
+  });
+  const readings = new NotesTreeProvider(store, {
+    kind: 'reading',
+    emptyLabel: '还没有阅读批注',
+    emptyHint: 'AI 生成的源码解析放 readings/',
+  });
 
   context.subscriptions.push(
     vscode.window.registerTreeDataProvider('vsr.plans', plans),
     vscode.window.registerTreeDataProvider('vsr.notes', notes),
+    vscode.window.registerTreeDataProvider('vsr.readings', readings),
     vscode.languages.registerDocumentLinkProvider(
       { scheme: 'file' },
       new VsrDocumentLinkProvider(store),
@@ -26,6 +38,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const refreshAll = () => {
     plans.refresh();
     notes.refresh();
+    readings.refresh();
   };
 
   // 文档库模式：状态栏显示当前绑定的组，点一下切换（多选，不用手输）
@@ -79,6 +92,19 @@ export function activate(context: vscode.ExtensionContext): void {
   };
   void autoBind(false);
   retargetWatcher();
+
+  // 全局设置里的 vsr.libraryDir 会让所有仓库都进文档库模式，这里明确不认，并提示一次
+  const ignoredGlobal = store.ignoredGlobalLibraryDir;
+  if (ignoredGlobal) {
+    void vscode.window
+      .showWarningMessage(
+        `Read Repo：全局设置里的 vsr.libraryDir（${ignoredGlobal}）已忽略，它会影响你打开的所有仓库。改用「选择文档库目录」为当前工作区单独指定。`,
+        '选择文档库目录',
+      )
+      .then((answer) => {
+        if (answer) void vscode.commands.executeCommand('vsr.chooseLibraryDir');
+      });
+  }
 
   const register = (name: string, fn: (...args: any[]) => unknown) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
@@ -138,7 +164,9 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!title) return;
     const id = slugify(title);
     const date = new Date().toISOString().slice(0, 10);
-    const content = ensureFrontMatter(text, { id, title, kind: 'plan', date });
+    // 提问与批注由读者自己维护：AI 生成计划时顺手写的 @ask / @answer 一律丢掉
+    const stripped = stripAiQuestions(text);
+    const content = ensureFrontMatter(stripped.text, { id, title, kind: 'plan', date });
     const check = validateDoc(content);
     if (!check.ok) {
       const answer = await vscode.window.showWarningMessage(
@@ -153,7 +181,8 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!uri) return;
     await store.write(uri, content);
     refreshAll();
-    vscode.window.showInformationMessage(`已导入 ${check.steps} 个步骤 / ${check.locations} 处定位`);
+    const ignored = stripped.removed ? `，已忽略 AI 写的 ${stripped.removed} 行提问/回答` : '';
+    vscode.window.showInformationMessage(`已导入 ${check.steps} 个步骤 / ${check.locations} 处定位${ignored}`);
   });
 
   register('vsr.addAnnotation', async (arg?: { relPath?: string }) => {
@@ -316,9 +345,39 @@ export function activate(context: vscode.ExtensionContext): void {
     await vscode.commands.executeCommand('revealInExplorer', uri);
   });
 
+  register('vsr.chooseLibraryDir', async () => {
+    const picked = await vscode.window.showOpenDialog({
+      title: '选择文档库目录（第一层每个子目录是一个项目组）',
+      canSelectFiles: false,
+      canSelectFolders: true,
+      canSelectMany: false,
+      openLabel: '用这个目录',
+    });
+    if (!picked?.length) return;
+    await store.setLibraryDir(picked[0].fsPath);
+    // 换了目录，之前绑定的组名多半不再适用，先解绑再按规则重绑
+    await store.bindGroup(undefined);
+    await autoBind(false);
+    const groups = await store.listGroups();
+    if (!groups.length) {
+      vscode.window.showInformationMessage('已记住这个文档库目录；里面还没有项目组，可以先用「初始化文档库」建一个');
+      return;
+    }
+    if (!store.group) {
+      // 多组又不同名：直接让用户挑一个，省一步
+      await vscode.commands.executeCommand('vsr.selectGroup');
+      return;
+    }
+    vscode.window.showInformationMessage(`已记住文档库目录，当前项目组「${store.group}」`);
+  });
+
   register('vsr.selectGroup', async () => {
     if (!store.libraryMode) {
-      vscode.window.showWarningMessage('还没有设置文档库目录：先在设置里填 vsr.libraryDir');
+      const answer = await vscode.window.showWarningMessage(
+        '还没有指定文档库目录：每个工作区单独选一次即可（记住后重开仍在）',
+        '选择文档库目录',
+      );
+      if (answer) await vscode.commands.executeCommand('vsr.chooseLibraryDir');
       return;
     }
     const groups = await store.listGroups();
@@ -341,7 +400,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
   register('vsr.initLibrary', async () => {
     if (!store.libraryMode) {
-      vscode.window.showWarningMessage('还没有设置文档库目录：先在设置里填 vsr.libraryDir');
+      const answer = await vscode.window.showWarningMessage(
+        '还没有指定文档库目录：先选一个目录（每个工作区单独选一次）',
+        '选择文档库目录',
+      );
+      if (answer) await vscode.commands.executeCommand('vsr.chooseLibraryDir');
       return;
     }
     await store.initLibrary();

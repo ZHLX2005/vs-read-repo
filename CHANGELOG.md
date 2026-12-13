@@ -2,6 +2,27 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [Unreleased]
+
+### 变更（破坏性）
+
+- **批注与提问只放你自己的内容**：AI 生成的源码解析改放 `readings/`，侧栏新增独立的
+  「阅读批注」树。文档类型由所在目录决定（`plans/` / `notes/` / `readings/`），
+  front-matter 的 `kind` 只在脱离目录单独读时作标注。
+- **文档库目录按工作区记**：新增命令 `Read Repo: 选择文档库目录`，选择写进工作区状态，
+  重开窗口仍在、不影响别的仓库。设置项 `vsr.libraryDir` 改为 `resource` 作用域，
+  **用户级（全局）的值会被忽略**并在启动时提示一次——它曾让每个新打开的仓库都被套用同一个文档库。
+- **AI 只排阅读顺序**：规划提示词不再要求 AI 写 `@ask`，导入时清掉 AI 顺手写的
+  `@ask` / `@answer`（连同缩进续行），并在提示里说明忽略了几行。
+- 空状态条目可点击：计划树空 → 复制规划提示词；批注树空 → 对当前文件提问。
+- `collectOpenQuestions` 只看 `notes/`：阅读批注里的提问不算「我的待回答」。
+
+### 迁移
+
+- 已有 `notes/` 里的源码解析：把文件移到 `readings/` 即可（`kind` 会按目录自动纠正）。
+- 全局 `settings.json` 里的 `vsr.libraryDir`：删掉，改用命令按工作区选；
+  想随仓库走就写进该仓库的 `.vscode/settings.json`。
+
 ## [0.1.0] - 2026-12-13
 
 首个原型版本。

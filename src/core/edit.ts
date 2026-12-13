@@ -122,6 +122,34 @@ export function ensureFrontMatter(text: string, meta: { id: string; title: strin
   return `${frontMatter([], meta.kind, meta)}\n${text}`;
 }
 
+/**
+ * 导入阅读计划时清掉 AI 自己写的提问/回答：
+ * 提问与批注由读者自己维护，AI 只负责排顺序。返回清理后的文本与被删掉的行数。
+ * 只删整行指令（含其缩进续行），正文里提到 @ask 不受影响。
+ */
+export function stripAiQuestions(text: string): { text: string; removed: number } {
+  const lines = text.split(/\r?\n/);
+  const out: string[] = [];
+  let removed = 0;
+  let dropping = false;
+  for (const line of lines) {
+    const m = /^[ \t]*@(ask|answer)\b/.exec(line);
+    if (m) {
+      dropping = true;
+      removed += 1;
+      continue;
+    }
+    // 被删指令的缩进续行一起删掉
+    if (dropping && /^[ \t]{2,}\S/.test(line)) {
+      removed += 1;
+      continue;
+    }
+    dropping = false;
+    out.push(line);
+  }
+  return { text: out.join('\n'), removed };
+}
+
 /** 校验导入内容：统计可识别的指令 */
 export function validateDoc(text: string): { ok: boolean; steps: number; locations: number; questions: number; problems: string[] } {
   const doc = parseDocument(text);
