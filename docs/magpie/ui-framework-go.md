@@ -41,4 +41,4 @@
 
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
 2. 命令面板 → 「Read Repo: 选择文档库目录」，选 `D:\a_js\app_ext\vs-read-repo\docs`；
-3. 侧栏「阅读计划」现在有八份计划；这份是其中的「前端框架与桌面端 Go」。
+3. 侧栏「阅读计划」现在有九份计划；这份是其中的「前端框架与桌面端 Go」。

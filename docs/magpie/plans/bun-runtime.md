@@ -10,7 +10,7 @@ created: 2026-12-13
 # magpie：Bun 运行时与 UI 插件
 
 > 仓库 yetone/magpie（Go + JavaScript），锚定 HEAD 6a9b0c26（2026-12-13）。
-> 八篇文档现在都锚定同一个 HEAD，行号可以互换使用；`docs/reference.md`、`internal/gui/api.go`、
+> 九篇文档现在都锚定同一个 HEAD，行号可以互换使用；`docs/reference.md`、`internal/gui/api.go`、
 > `internal/gwmw/gwmw.go`、`internal/gateway/gateway.go` 在 3e5d6c01 之后改过，相关引用已按新 HEAD 重算。
 >
 > 这份计划回答四个问题，顺序就是四个部分：
@@ -52,6 +52,7 @@ created: 2026-12-13
 @file site/public/docs/plugins.html 899-905
 
 @note 最强的定位证据是反例：网关中间件（middleware）是 JavaScript，但**故意不跑在 Bun 上**，而是跑在 `moejs`——一个用 Go 写的 JS 引擎。原因写在文档里：它坐在每个请求和每个流式事件上，一个事件的钩子约一微秒，而「a round trip to Bun would cost tens」。这说明 Bun 在 magpie 里的定位不是「所有 JS 都放这」，而是「**做 I/O 的插件代码**」——签登录、列模型、发请求这些一次几秒的事；热路径上的钩子宁可换一个进程内引擎。读懂了这条边界，才知道第 2 步那些「为什么是 Bun」的理由为什么成立。
+@note 这条反面证据的另一端是单独一篇：`plans/moejs.md` 讲 moejs 这个依赖本身怎么编译插件、怎么装钩子、怎么超时与回收。这里只需要记住「进程内 / 一微秒」这个结论。
 @learn 一个系统的选型边界，往往由它**拒绝**把某类代码放进来的地方定义得最清楚。
 @habit 看到「A 用了 X 技术」，顺手找「同一个仓库里哪些地方明明也是同类代码却没用 X」，那通常就是 X 的适用边界。
 

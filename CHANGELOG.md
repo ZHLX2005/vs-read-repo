@@ -18,6 +18,17 @@
 - **命令「Read Repo: 带着问题生成阅读计划提示词」**：有具体问题时，让 AI 用**一份完整阅读计划**
   来回答它——每一步都指向为弄懂这个问题该读的代码，读完自然得出结论。这是提问的唯一出口，
   取代了原来的「批注 → 回填」链。
+- **moejs 依赖专题**：`docs/magpie/plans/moejs.md` + `readings/moejs.md` + 主题页 `moejs.md`，
+  18 步回答「magpie 是怎么用 `github.com/MoeForge/moejs v0.1.0` 的」——四个调用面
+  （网关中间件、agent 插件、`run_code` 与浏览器脚本）各自的编译/运行时形状；唯一的编译入口
+  `internal/jsmod`（`moejs.Compile` + `moejs.Link`，import 只能是插件旁边的文件、没有
+  `node_modules`）；中间件主线的 Module/Runtime/Run 三层与 `sync.Pool`；`Interrupt`/`disarm`
+  的时序（#3742）与 agent 插件里同款问题的 #3727；`ReleaseCallData` 的时机（#3383）；
+  `ctx` 的拼法与 `ctx.reject`；SSE 三种模式与「没改就原样透传」；`run_code` 为什么另起
+  `magpie run-code-helper` 进程、以及它的全局面（`console`/`tools`/`skills`/`args`）；
+  引擎「一个 Runtime 只能一个 goroutine 用」的契约如何反过来改了网关（#3695）。
+  另说明 `go.mod` 的直接依赖与间接依赖形状，以及 `THIRD_PARTY_NOTICES` 如何被
+  `TestNoticesFollowMoejs` 钉在 moejs 版本上。文档库组内主题从八个增至九个。
 - **Bun 运行时与 UI 插件专题**：`docs/magpie/plans/bun-runtime.md` + `readings/bun-runtime.md`，
   19 步回答四个问题：magpie 为什么选 Bun（把「文档明说的 / 结构逼出来的 / 反面证据」
   分开写——文档只说 Bun 能直接跑 TypeScript、能当 npm 安装器；结构上 Go 桌面应用不能

@@ -38,7 +38,7 @@
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
 2. 让插件读到这份文档库：命令面板 → 「Read Repo: 选择文档库目录」，选 `D:\a_js\app_ext\vs-read-repo\docs`
    （或直接在用户设置里写 `vsr.libraryDir`，全局生效）；工作区名 `magpie` 与组目录同名，会自动绑定；
-3. 侧栏「阅读计划」现在有八份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go。
+3. 侧栏「阅读计划」现在有九份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go、moejs 的用法。
 
 ## 为什么值得单独读「沙箱」这一篇
 

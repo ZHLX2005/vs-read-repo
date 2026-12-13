@@ -20,7 +20,7 @@
 | 相关代码 | `internal/plugin/bun.go`（462 行）、`bunready.go`（345 行）、`bunupdate.go`（327 行）、`systemca.go`、`host.go`（2825 行）、`host.js`（4886 行）、`opens.js`、`pi.js`；UI 侧 `internal/pluginrt/`、`internal/gui/assets/kernel.js`、`pluginpages.js`、`pagebridge.js`、`internal/gui/pluginpage.go` |
 | 权威文档 | `docs/subsystems/provider-plugins.md`、`docs/subsystems/plugin-runtime.md`、`docs/subsystems/gateway-middleware.md`、`site/public/docs/plugins.html` |
 
-> 八篇文档现在都锚定 HEAD `6a9b0c26`，行号可以互换使用。`docs/reference.md`、`internal/gui/api.go`、
+> 九篇文档现在都锚定 HEAD `6a9b0c26`，行号可以互换使用。`docs/reference.md`、`internal/gui/api.go`、
 > `internal/gwmw/gwmw.go`、`internal/gateway/gateway.go` 在 `3e5d6c01` 之后改过，相关引用已按新 HEAD 重算。
 
 > 本机另有一个同名但完全无关的项目（Windows 超分工具 `Blinue/Magpie`，C++/HLSL）。
@@ -46,9 +46,9 @@
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
 2. 让插件读到这份文档库：命令面板 → 「Read Repo: 选择文档库目录」，选 `D:\a_js\app_ext\vs-read-repo\docs`
    （或直接在用户设置里写 `vsr.libraryDir`，全局生效）；工作区名 `magpie` 与组目录同名，会自动绑定；
-3. 侧栏「阅读计划」现在有八份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go。
+3. 侧栏「阅读计划」现在有九份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go、moejs 的用法。
 
-## 和另外四篇的分工
+## 和另外几篇的分工
 
 | 主题 | 讲什么 | 本篇不重复的部分 |
 | --- | --- | --- |
@@ -56,6 +56,7 @@
 | [`ui-backend.md`](ui-backend.md) | JSON API、前端启动、页面桥、webGuard | 社区页面只讲 manifest → token → CSP → iframe 这条链 |
 | [`host-js.md`](host-js.md) | 子进程协议内部、credit 流控、fetch 拦截、auth 文件 | 只引用协议形状，不重推流控 |
 | [`host-sandbox.md`](host-sandbox.md) | 上限、生命周期、起作用的点位、唯一真沙箱 | 只引用结论，不重数列点位 |
+| [`moejs.md`](moejs.md) | 反面证据的那一端：进程内的 moejs 引擎怎么编译、怎么调、怎么超时 | 只取「为什么不用 Bun」这一条，不重推引擎用法 |
 | **本篇** | **Bun 这条线（下载/状态机/启动/环境）+ UI 插件端到端** | — |
 
 ## 为什么值得单独读这一篇

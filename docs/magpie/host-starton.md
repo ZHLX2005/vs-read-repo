@@ -43,4 +43,4 @@
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
 2. 命令面板 → 「Read Repo: 选择文档库目录」，选 `D:\a_js\app_ext\vs-read-repo\docs`
    （或直接在用户设置里写 `vsr.libraryDir`）；工作区名 `magpie` 与组目录同名，会自动绑定；
-3. 侧栏「阅读计划」现在有八份计划；这份是其中的「startOn 解剖」。
+3. 侧栏「阅读计划」现在有九份计划；这份是其中的「startOn 解剖」。

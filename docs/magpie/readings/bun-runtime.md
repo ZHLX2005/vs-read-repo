@@ -11,7 +11,7 @@ created: 2026-12-13
 > 对象：yetone/magpie（Go + JavaScript），HEAD 6a9b0c26。路径相对仓库根目录。
 > 这份是 `plans/bun-runtime.md` 的配套解析，回答四个问题：为什么选 Bun、Bun 与 Node 的
 > 差别、Bun 在 Go 里怎么用、UI 插件怎么实现。行号锚定 HEAD；符号名比行号可靠。
-> 八篇文档现在都锚定同一个 HEAD，行号可以互换使用。
+> 九篇文档现在都锚定同一个 HEAD，行号可以互换使用。
 
 ## 1. 一句话概括与证据分级
 
@@ -27,7 +27,7 @@ created: 2026-12-13
 | 文档明说 | Bun 直接跑 TypeScript，入口可以写 `index.ts` | `site/public/docs/plugins.html:273` |
 | 文档明说 | 插件是 npm 包，用 `bun add --ignore-scripts` 安装，与 OpenCode 一致 | 同上 `:277`，`store.go:1225` |
 | 结构推断 | Go 桌面应用不能要求用户装 Node，运行时必须能自下载、可校验、单文件落地 | `bun.go:33-53`、`bun.go:278-357` |
-| 反面证据 | 热路径上的 JS（网关中间件）故意**不**跑 Bun，跑 Go 里的 moejs，理由是「一次到 Bun 的往返要几十微秒」 | `gateway-middleware.md:3`、`reference.md:1769-1775` |
+| 反面证据 | 热路径上的 JS（网关中间件）故意**不**跑 Bun，跑 Go 里的 moejs，理由是「一次到 Bun 的往返要几十微秒」 | `gateway-middleware.md:3`、`reference.md:1769-1775`；引擎的用法见 [`moejs.md`](moejs.md) |
 
 仓库里**没有**「Bun 更快/更小」「OpenCode 本身跑在 Bun 上」这类话。`opencode_discover_test.go:268` 里的「under node」说的是 magpie 自己写的 `opencode_models.js` 在测试里用 node 跑，不是 OpenCode 的运行时。写文档时不要把这句读成「OpenCode 跑在 Node 上」。
 
