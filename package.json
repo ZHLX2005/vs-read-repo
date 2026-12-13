@@ -116,6 +116,18 @@
         "category": "Read Repo"
       },
       {
+        "command": "vsr.selectGroup",
+        "title": "选择项目组",
+        "icon": "$(list-selection)",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.initLibrary",
+        "title": "初始化文档库",
+        "icon": "$(library)",
+        "category": "Read Repo"
+      },
+      {
         "command": "vsr.refresh",
         "title": "刷新",
         "category": "Read Repo",
@@ -124,6 +136,11 @@
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "vsr.selectGroup",
+          "when": "view == vsr.plans && vsr.libraryMode",
+          "group": "navigation@0"
+        },
         {
           "command": "vsr.newPlan",
           "when": "view == vsr.plans",
@@ -167,6 +184,16 @@
           "command": "vsr.addAnnotation",
           "group": "1_vsr@1"
         }
+      ],
+      "commandPalette": [
+        {
+          "command": "vsr.selectGroup",
+          "when": "vsr.libraryMode"
+        },
+        {
+          "command": "vsr.initLibrary",
+          "when": "vsr.libraryMode"
+        }
       ]
     },
     "configuration": {
@@ -186,6 +213,12 @@
           "type": "number",
           "default": 400,
           "description": "生成规划提示词时，附带给 AI 的文件清单条数上限。"
+        },
+        "vsr.libraryDir": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "markdownDescription": "文档库目录（绝对路径，或相对工作区根目录）。设置后进入**文档库模式**：目录的第一层每个子目录是一个「项目组」，插件按组读取 `plans/` 与 `notes/`，可用命令「选择项目组」切换，或按工作区名自动绑定同名组。留空则用工作区内嵌的 `vsr.rootDir`。"
         }
       }
     },

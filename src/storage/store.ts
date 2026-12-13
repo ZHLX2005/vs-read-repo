@@ -2,6 +2,10 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import type { ContextDoc } from '../core/context.ts';
 import { parseDocument } from '../core/parse.ts';
+import { groupsFromEntries, LIBRARY_README, resolveBinding, type AutoBindReason, type DirEntry, type GroupInfo } from '../core/library.ts';
+
+/** 绑定组存放的 workspaceState 键 */
+const BOUND_GROUP_KEY = 'vsr.boundGroup';
 
 /** 阅读仓库目录里的文档：plans/ 是阅读计划，notes/ 是批注与提问 */
 export const DOC_FOLDERS = ['plans', 'notes'] as const;
@@ -11,6 +15,14 @@ export const EXPORT_FOLDER = 'export';
 
 export class RepoStore {
 
+  private readonly state?: vscode.Memento;
+  private boundGroup: string | undefined;
+
+  constructor(state?: vscode.Memento) {
+    this.state = state;
+    this.boundGroup = state?.get<string>(BOUND_GROUP_KEY);
+  }
+
   get workspaceFolder(): vscode.WorkspaceFolder | undefined {
     return vscode.workspace.workspaceFolders?.[0];
   }
@@ -19,11 +31,76 @@ export class RepoStore {
     return vscode.workspace.getConfiguration('vsr').get<string>('rootDir') || '.vs-read-repo';
   }
 
-  /** 阅读仓库根目录 */
+  /** 文档库根目录：设置了 vsr.libraryDir 就进「文档库模式」 */
+  get libraryDir(): string {
+    return vscode.workspace.getConfiguration('vsr').get<string>('libraryDir') || '';
+  }
+
+  get libraryMode(): boolean {
+    return this.libraryDir.trim() !== '';
+  }
+
+  /** 文档库根目录的绝对 Uri（未设置或没有工作区时为 undefined） */
+  get libraryRootUri(): vscode.Uri | undefined {
+    const dir = this.libraryDir.trim();
+    if (!dir) return undefined;
+    if (path.isAbsolute(dir)) return vscode.Uri.file(dir);
+    const folder = this.workspaceFolder;
+    if (!folder) return undefined;
+    return vscode.Uri.joinPath(folder.uri, dir);
+  }
+
+  /** 当前绑定的项目组名 */
+  get group(): string | undefined {
+    return this.boundGroup;
+  }
+
+  /** 绑定的项目组目录 Uri（文档库模式下才有效） */
+  get groupUri(): vscode.Uri | undefined {
+    const root = this.libraryRootUri;
+    if (!root || !this.boundGroup) return undefined;
+    return vscode.Uri.joinPath(root, this.boundGroup);
+  }
+
+  /** 阅读仓库根目录：文档库模式指向绑定的组，否则是工作区内的 rootDir */
   get rootUri(): vscode.Uri | undefined {
+    if (this.libraryMode) return this.groupUri;
     const folder = this.workspaceFolder;
     if (!folder) return undefined;
     return vscode.Uri.joinPath(folder.uri, this.rootDirName);
+  }
+
+  /** 列出文档库里的项目组 */
+  async listGroups(): Promise<GroupInfo[]> {
+    const root = this.libraryRootUri;
+    if (!root) return [];
+    try {
+      const entries = await vscode.workspace.fs.readDirectory(root);
+      return groupsFromEntries(entries.map(([name, type]) => ({ name, kind: type === vscode.FileType.Directory ? 'dir' : 'file' } satisfies DirEntry)));
+    } catch {
+      return [];
+    }
+  }
+
+  /** 绑定一个组并记住；传 undefined 解绑 */
+  async bindGroup(name: string | undefined): Promise<void> {
+    this.boundGroup = name;
+    await this.state?.update(BOUND_GROUP_KEY, name);
+  }
+
+  /**
+   * 文档库模式下自动绑定：同名组 → 唯一组；否则保留当前（若仍存在）。
+   * 返回绑定的组名与原因，供调用方决定是否提示用户选择。
+   */
+  async autoBindGroup(): Promise<{ group?: string; reason: AutoBindReason }> {
+    if (!this.libraryMode) return { reason: 'none' };
+    const r = await resolveBinding({
+      listGroups: () => this.listGroups(),
+      workspaceName: this.workspaceFolder?.name ?? '',
+      current: this.boundGroup,
+    });
+    if (r.changed) await this.bindGroup(r.group);
+    return { group: r.group, reason: r.reason };
   }
 
   docUri(folder: DocFolder | typeof EXPORT_FOLDER, name: string): vscode.Uri | undefined {
@@ -85,11 +162,17 @@ export class RepoStore {
     return out;
   }
 
-  /** 相对工作区根目录的 posix 路径 */
+  /**
+   * 文档的标识路径：在工作区内给相对路径；文档库模式下文档可能在工作区外，
+   * 这时给绝对路径（posix）。两种都能被 absUri 解析回原 Uri。
+   */
   relPath(uri: vscode.Uri): string {
     const folder = this.workspaceFolder;
-    if (!folder) return uri.path.replace(/^\//, '');
+    if (!folder) return uri.fsPath.replace(/\\/g, '/');
     const rel = path.relative(folder.uri.fsPath, uri.fsPath);
+    // 文档库模式：组目录常在别的盘/别的目录，相对路径会是 ../.. 一串；
+    // 直接给绝对路径更清楚，且 absUri 仍能解析（path.resolve 遇绝对路径原样返回）
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return uri.fsPath.replace(/\\/g, '/');
     return rel.replace(/\\/g, '/');
   }
 
@@ -103,13 +186,27 @@ export class RepoStore {
   /** 初始化阅读仓库目录与说明文件 */
   async init(): Promise<vscode.Uri> {
     const root = this.rootUri;
-    if (!root) throw new Error('没有打开工作区');
+    if (!root) {
+      throw new Error(this.libraryMode ? '还没有绑定项目组：先在设置里填文档库目录，再选一个组' : '没有打开工作区');
+    }
     for (const folder of DOC_FOLDERS) {
       await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(root, folder));
     }
     const readme = vscode.Uri.joinPath(root, 'README.md');
     if (!(await this.exists(readme))) {
       await this.write(readme, REPO_README);
+    }
+    return root;
+  }
+
+  /** 初始化文档库根目录与说明文件（不创建任何组） */
+  async initLibrary(): Promise<vscode.Uri> {
+    const root = this.libraryRootUri;
+    if (!root) throw new Error('没有设置文档库目录');
+    await vscode.workspace.fs.createDirectory(root);
+    const readme = vscode.Uri.joinPath(root, 'README.md');
+    if (!(await this.exists(readme))) {
+      await this.write(readme, LIBRARY_README);
     }
     return root;
   }

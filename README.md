@@ -70,6 +70,29 @@
 
 文件名规则：`notes/` 里的文件名由被读文件的路径转义而来（`src/core/scheduler.ts` → `notes/src__core__scheduler.ts.md`），所以一份文件的所有批注天然聚在一起。
 
+## 文档库模式（多个项目集中放一处）
+
+默认每个仓库各存一份 `.vs-read-repo/`。如果想把多个项目的阅读计划集中管理，就用**文档库模式**：
+
+```
+<文档库根目录>/
+  magpie/               ← 第一层每个目录就是一个「项目组」
+    plans/*.md
+    notes/*.md
+  other-repo/
+    plans/*.md
+    notes/*.md
+```
+
+1. 设置 `vsr.libraryDir` 指向这个目录（绝对路径，或相对工作区根目录），即进入文档库模式。
+2. 打开某个仓库时，插件按**工作区名自动绑定同名组**（工作区叫 `magpie` 就绑 `magpie` 组）；
+   只有一个组时直接绑它；多个组又不同名时不猜，留给你选。
+3. 状态栏左侧显示当前项目组名，**点一下就切换**；也可以命令面板 → `Read Repo: 选择项目组`。
+   切换后侧栏的「阅读计划 / 批注与提问」立刻换成该组的内容，`@file` 跳转仍然指向当前工作区的代码。
+4. 组目录内部与内嵌的 `.vs-read-repo/` 完全同构，已有的计划直接搬进 `plans/` 即可。
+
+这样「一个项目 = 一个组」：绑定哪个组，就只看哪个组的阅读计划，不用手输路径。
+
 ## 用法
 
 1. **初始化**：命令面板 → `Read Repo: 初始化阅读仓库`。
@@ -91,7 +114,8 @@
 
 | 配置项 | 默认 | 说明 |
 | --- | --- | --- |
-| `vsr.rootDir` | `.vs-read-repo` | 阅读仓库目录（相对工作区根目录） |
+| `vsr.rootDir` | `.vs-read-repo` | 阅读仓库目录（相对工作区根目录）；文档库模式下不使用 |
+| `vsr.libraryDir` | `""` | 文档库目录；设置后进入文档库模式，第一层每个子目录是一个项目组 |
 | `vsr.planPromptExtra` | `""` | 附加到规划提示词末尾的要求（阅读目标、偏好语言等） |
 | `vsr.planPromptFileLimit` | `400` | 规划提示词里附带的文件清单条数上限 |
 
@@ -132,8 +156,18 @@ node scripts/verify-ui.mjs .tool/shots
 ```
 
 脚本依赖 Playwright，但不在项目依赖里：`scripts/cdp.mjs` 先找本地 `node_modules`，
-找不到再读环境变量 `PLAYWRIGHT_PATH`（指向一个 playwright 的 `index.mjs`）。截图输出到
+找不到再读环境变量 `PLAYWRIGHT_PATH`（指向一个 playwright 的 `index.mjs`；Windows 下要给
+`file:///D:/.../index.mjs` 这种 `file://` URL）。截图输出到
 `node scripts/verify-ui.mjs <输出目录>` 指定的目录。
+
+文档库模式另有一份 `scripts/verify-library.mjs`：它自己造一个含 `magpie/`、`other-repo/`
+两个组的临时文档库和一个名为 `magpie` 的工作区，连上扩展开发宿主后验证「按工作区名自动绑定、
+选择项目组切换、点定位跳代码」三件事。跑法同上，用它的工作区路径启动 VS Code：
+
+```bash
+# 先拿到脚本造好的工作区路径（脚本第 4 个参数没给时会临时造一个并打印）
+node scripts/verify-library.mjs <输出目录> 9333 <工作区路径>
+```
 
 ### 代码分层
 

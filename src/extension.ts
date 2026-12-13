@@ -10,7 +10,7 @@ import { planPrompt } from './core/spec.ts';
 import { toPlainMarkdown } from './core/export.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
-  const store = new RepoStore();
+  const store = new RepoStore(context.workspaceState);
   const plans = new PlansTreeProvider(store);
   const notes = new NotesTreeProvider(store);
 
@@ -28,16 +28,57 @@ export function activate(context: vscode.ExtensionContext): void {
     notes.refresh();
   };
 
-  const root = store.rootUri;
-  if (root) {
-    const watcher = vscode.workspace.createFileSystemWatcher(
-      new vscode.RelativePattern(root, '**/*.md'),
-    );
+  // 文档库模式：状态栏显示当前绑定的组，点一下切换（多选，不用手输）
+  const groupStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+  groupStatus.command = 'vsr.selectGroup';
+  context.subscriptions.push(groupStatus);
+  const syncGroupStatus = () => {
+    if (!store.libraryMode) {
+      groupStatus.hide();
+      return;
+    }
+    const group = store.group;
+    groupStatus.text = group ? `$(library) ${group}` : '$(library) 选择项目组';
+    groupStatus.tooltip = group ? `当前项目组：${group}（点击切换）` : '还没有绑定项目组（点击选择）';
+    groupStatus.show();
+  };
+
+  // 文档库模式的开关键，菜单/命令的 when 条件用得到
+  const syncLibraryContext = () =>
+    vscode.commands.executeCommand('setContext', 'vsr.libraryMode', store.libraryMode);
+
+  // 阅读仓库根目录会随「绑定组 / 切换模式」变化，watcher 跟着重建
+  let watcher: vscode.FileSystemWatcher | undefined;
+  const retargetWatcher = () => {
+    watcher?.dispose();
+    watcher = undefined;
+    const root = store.rootUri;
+    if (!root) return;
+    watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(root, '**/*.md'));
     watcher.onDidCreate(() => refreshAll());
     watcher.onDidChange(() => refreshAll());
     watcher.onDidDelete(() => refreshAll());
     context.subscriptions.push(watcher);
-  }
+  };
+
+  // 文档库模式：启动时自动绑定组，并在组名变化时刷新两棵树
+  const autoBind = async (announce: boolean) => {
+    await syncLibraryContext();
+    if (!store.libraryMode) {
+      syncGroupStatus();
+      return;
+    }
+    const { group, reason } = await store.autoBindGroup();
+    retargetWatcher();
+    refreshAll();
+    syncGroupStatus();
+    if (announce && group) {
+      const why = reason === 'name' ? '按工作区名自动绑定' : '已绑定唯一项目组';
+      vscode.window.showInformationMessage(`Read Repo：${why}「${group}」`);
+    }
+  };
+  void autoBind(false);
+  retargetWatcher();
 
   const register = (name: string, fn: (...args: any[]) => unknown) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
@@ -274,6 +315,55 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!uri) return;
     await vscode.commands.executeCommand('revealInExplorer', uri);
   });
+
+  register('vsr.selectGroup', async () => {
+    if (!store.libraryMode) {
+      vscode.window.showWarningMessage('还没有设置文档库目录：先在设置里填 vsr.libraryDir');
+      return;
+    }
+    const groups = await store.listGroups();
+    if (!groups.length) {
+      vscode.window.showWarningMessage('文档库里还没有项目组：每个子目录就是一个组');
+      return;
+    }
+    const current = store.group;
+    const picked = await vscode.window.showQuickPick(
+      groups.map((g) => ({ label: g.name, description: g.name === current ? '当前' : '' })),
+      { title: '绑定哪个项目组？', matchOnDescription: true },
+    );
+    if (!picked) return;
+    await store.bindGroup(picked.label);
+    retargetWatcher();
+    refreshAll();
+    syncGroupStatus();
+    vscode.window.showInformationMessage(`已绑定项目组「${picked.label}」`);
+  });
+
+  register('vsr.initLibrary', async () => {
+    if (!store.libraryMode) {
+      vscode.window.showWarningMessage('还没有设置文档库目录：先在设置里填 vsr.libraryDir');
+      return;
+    }
+    await store.initLibrary();
+    const groups = await store.listGroups();
+    if (!groups.length) {
+      const name = await vscode.window.showInputBox({ prompt: '先建一个项目组（目录名，例如 magpie）', placeHolder: 'magpie' });
+      if (name) await store.bindGroup(name);
+    }
+    await store.init();
+    await syncLibraryContext();
+    retargetWatcher();
+    refreshAll();
+    syncGroupStatus();
+    vscode.window.showInformationMessage('文档库已初始化');
+  });
+
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration(async (e) => {
+      if (!e.affectsConfiguration('vsr.libraryDir')) return;
+      await autoBind(true);
+    }),
+  );
 
   register('vsr.refresh', () => refreshAll());
 }
