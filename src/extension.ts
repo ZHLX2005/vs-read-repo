@@ -93,19 +93,6 @@ export function activate(context: vscode.ExtensionContext): void {
   void autoBind(false);
   retargetWatcher();
 
-  // 全局设置里的 vsr.libraryDir 会让所有仓库都进文档库模式，这里明确不认，并提示一次
-  const ignoredGlobal = store.ignoredGlobalLibraryDir;
-  if (ignoredGlobal) {
-    void vscode.window
-      .showWarningMessage(
-        `Read Repo：全局设置里的 vsr.libraryDir（${ignoredGlobal}）已忽略，它会影响你打开的所有仓库。改用「选择文档库目录」为当前工作区单独指定。`,
-        '选择文档库目录',
-      )
-      .then((answer) => {
-        if (answer) void vscode.commands.executeCommand('vsr.chooseLibraryDir');
-      });
-  }
-
   const register = (name: string, fn: (...args: any[]) => unknown) =>
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
 

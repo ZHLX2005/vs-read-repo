@@ -113,11 +113,11 @@ test('目录推断的 kind 优先于 front-matter；没有目录提示时才看 
   assert.equal(parseDocument('---\nkind: plan\n---\n\n## 1. x\n').kind, 'plan');
 });
 
-test('pickLibraryDir：工作区选择 > 工作区设置 > 全局（全局被忽略）', () => {
+test('pickLibraryDir：工作区选择 > 工作区设置 > 全局（全局也能用）', () => {
   assert.deepEqual(pickLibraryDir({ picked: 'D:/lib', workspaceFolder: 'D:/ws', global: 'D:/g' }), { dir: 'D:/lib' });
   assert.deepEqual(pickLibraryDir({ workspaceFolder: 'D:/ws', global: 'D:/g' }), { dir: 'D:/ws' });
   assert.deepEqual(pickLibraryDir({ workspace: 'D:/ws' }), { dir: 'D:/ws' });
-  assert.deepEqual(pickLibraryDir({ global: 'D:/g' }), { dir: '', ignoredGlobal: 'D:/g' });
+  assert.deepEqual(pickLibraryDir({ global: 'D:/g' }), { dir: 'D:/g' });
   assert.deepEqual(pickLibraryDir({}), { dir: '' });
   assert.deepEqual(pickLibraryDir({ picked: '  ', global: '  ' }), { dir: '' });
 });

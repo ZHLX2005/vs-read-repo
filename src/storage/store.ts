@@ -45,13 +45,13 @@ export class RepoStore {
    * 文档库根目录，按优先级取：
    *  1. 本工作区用命令选过的目录（workspaceState，重开窗口仍在）；
    *  2. 工作区 / 文件夹设置里的 vsr.libraryDir（随仓库走，可进 Git）；
-   *  3. 用户级（全局）设置一律不认——它会影响所有仓库，正是「别给我添乱」要避免的。
+   *  3. 用户级（全局）设置里的 vsr.libraryDir——配一次，所有仓库共用。
    */
   get libraryDir(): string {
     return this.libraryDirInfo().dir;
   }
 
-  private libraryDirInfo(): { dir: string; ignoredGlobal?: string } {
+  private libraryDirInfo(): { dir: string } {
     const inspected = vscode.workspace.getConfiguration('vsr').inspect<string>('libraryDir');
     return pickLibraryDir({
       picked: this.state?.get<string>(LIBRARY_DIR_KEY),
@@ -59,11 +59,6 @@ export class RepoStore {
       workspace: inspected?.workspaceValue,
       global: inspected?.globalValue,
     });
-  }
-
-  /** 用户级设置里那个被忽略的 vsr.libraryDir（有值时用来提示一次） */
-  get ignoredGlobalLibraryDir(): string | undefined {
-    return this.libraryDirInfo().ignoredGlobal;
   }
 
   get libraryMode(): boolean {

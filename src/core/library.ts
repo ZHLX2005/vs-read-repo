@@ -88,22 +88,18 @@ export async function resolveBinding(opts: {
  * 文档库目录的取值优先级（纯逻辑，便于单测）：
  *   1. 本工作区用命令选过的目录；
  *   2. 工作区 / 文件夹设置里的值（随仓库走）；
- *   3. 用户级（全局）设置一律不认——它会套用到所有仓库。
- * 返回实际生效的值，以及被忽略的全局值（有值时调用方提示一次）。
+ *   3. 用户级（全局）设置里的值——全局只配一次，所有仓库都能用。
  */
 export function pickLibraryDir(values: {
   picked?: string;
   workspaceFolder?: string;
   workspace?: string;
   global?: string;
-}): { dir: string; ignoredGlobal?: string } {
+}): { dir: string } {
   const norm = (v?: string) => (typeof v === 'string' && v.trim() ? v.trim() : '');
-  const picked = norm(values.picked);
-  if (picked) return { dir: picked };
-  const local = norm(values.workspaceFolder) || norm(values.workspace);
-  if (local) return { dir: local };
-  const global = norm(values.global);
-  return global ? { dir: '', ignoredGlobal: global } : { dir: '' };
+  return {
+    dir: norm(values.picked) || norm(values.workspaceFolder) || norm(values.workspace) || norm(values.global),
+  };
 }
 
 /** 文档库根目录的说明文件 */
@@ -131,7 +127,8 @@ export const LIBRARY_README = `# Read Repo 文档库
 ## 怎么用
 
 1. 命令面板 → 「Read Repo: 选择文档库目录」选一次（每个工作区单独记，重开仍在，
-   不会影响你打开的其他仓库；也可以写进该仓库的 \`vsr.libraryDir\` 设置随仓库提交）；
+   不会影响你打开的其他仓库；也可以写进该仓库的 \`vsr.libraryDir\` 设置随仓库提交，
+   或写进用户设置让所有仓库共用一份）；
 2. 用 VS Code 打开要读的仓库（工作区名最好与组名一致，如 \`magpie\`），
    插件会自动绑定同名组；
 3. 组名不一致、或有多个组时，点状态栏的组名 / 命令「Read Repo: 选择项目组」
