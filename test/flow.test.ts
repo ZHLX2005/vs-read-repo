@@ -71,3 +71,28 @@ test('表格里的竖线被转义，不拆坏表格', () => {
   const md = buildFlowDoc(doc);
   assert.match(md, /x \\\| y/);
 });
+
+test('生成物保留定位器，不会退化成只有路径', () => {
+  const doc = parseDocument(`# t
+
+## 1. 类
+
+@file src/a.ts @class Foo
+@note 按类名定位。
+
+## 2. 正则
+
+@file src/b.ts @regex "func \\w+" block
+@note 按正则定位。
+
+## 3. 片段
+
+@file src/c.ts @text "unique snippet"
+@note 按片段定位。
+`);
+  const md = buildFlowDoc(doc);
+  assert.ok(md.includes('@file src/a.ts @class Foo'));
+  assert.ok(md.includes('@file src/b.ts @regex "func \\w+" block'));
+  assert.ok(md.includes('@file src/c.ts @text "unique snippet"'));
+  assert.doesNotMatch(md, /@file src\/a\.ts\n/);
+});

@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it';
 import type { Directive, Section, VsrDocument } from './types.ts';
 import { parseDocument } from './parse.ts';
+import { locatorLabel } from './locate.ts';
 
 const md = new MarkdownIt({ html: false, linkify: true, breaks: false });
 
@@ -22,8 +23,10 @@ function renderDirective(dir: Directive): string {
     case 'file': {
       if (!dir.location) return `<div class="dir dir-bad">@file ${escapeHtml(dir.text)}</div>`;
       const loc = dir.location;
-      const label = locationLabel(loc.path, loc.start, loc.end);
-      const arg = { relPath: loc.path, start: loc.start, end: loc.end };
+      const label = loc.start
+        ? locationLabel(loc.path, loc.start, loc.end)
+        : `${loc.path} ${loc.locator ? locatorLabel(loc.locator) : ''}`.trim();
+      const arg = { relPath: loc.path, start: loc.start, end: loc.end, locator: loc.locator };
       return `<a class="loc" href="${commandUri('vsr.openLocation', [arg])}">${escapeHtml(label)}</a>`;
     }
     case 'ask':

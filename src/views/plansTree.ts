@@ -1,12 +1,13 @@
 import * as vscode from 'vscode';
 import type { RepoStore } from '../storage/store.ts';
 import { sectionLocations } from '../core/parse.ts';
+import { locatorLabel } from '../core/locate.ts';
 import { locationItem } from './items.ts';
 import type { SourceLocation } from '../core/types.ts';
 
-/** 步骤行右侧的定位摘要：路径 + 行号 */
+/** 步骤行右侧的定位摘要：路径 + 行号，或路径 + 定位器 */
 function describeLocation(loc: SourceLocation): string {
-  if (!loc.start) return loc.path;
+  if (!loc.start) return loc.locator ? `${loc.path} ${locatorLabel(loc.locator)}` : loc.path;
   const range = loc.end && loc.end !== loc.start ? `${loc.start}-${loc.end}` : `${loc.start}`;
   return `${loc.path}:${range}`;
 }

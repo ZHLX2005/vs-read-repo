@@ -7,7 +7,7 @@
 //
 // 截图落在输出目录；命令的落盘结果直接打印（对照工作区里的 .vs-read-repo/）。
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectWorkbench } from './cdp.mjs';
@@ -22,6 +22,13 @@ mkdirSync(OUT, { recursive: true });
 const log = (...a) => console.log('[verify]', ...a);
 const setClipboard = (text) =>
   execFileSync('powershell', ['-NoProfile', '-Command', `Set-Clipboard -Value @'\n${text}\n'@`], { encoding: 'utf8' });
+/** 读剪贴板：先把控制台输出编码切到 UTF-8，否则中文会被按 GBK 解码成乱码 */
+const getClipboard = () =>
+  execFileSync(
+    'powershell',
+    ['-NoProfile', '-Command', '[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Get-Clipboard -Raw'],
+    { encoding: 'utf8' },
+  );
 
 const { browser, page } = await connectWorkbench(PORT);
 
@@ -30,9 +37,12 @@ const shot = async (name) => {
   log('shot ->', name);
 };
 
-async function palette(text) {
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(400);
+/** 打开命令面板执行命令。keepSelection=true 时不先按 Escape（Escape 会清掉编辑器选区） */
+async function palette(text, { keepSelection = false } = {}) {
+  if (!keepSelection) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+  }
   await page.keyboard.press('Control+Shift+P');
   await page.waitForTimeout(900);
   await page.keyboard.type(text, { delay: 50 });
@@ -43,42 +53,53 @@ async function palette(text) {
 
 await page.waitForSelector('.monaco-workbench', { timeout: 60000 });
 await page.waitForTimeout(4000);
+// 关掉首次启动的 Welcome 遮罩（会拦截点击）
+await page.evaluate(() => document.querySelectorAll('.onboarding-a-overlay').forEach((n) => n.remove())).catch(() => {});
 
 // 1) 侧栏
 const planRow = page.locator('.pane .monaco-list-row').filter({ hasText: '阅读顺序' }).first();
 if ((await planRow.count()) === 0) {
-  await page.click('a[aria-label*="Read Repo" i]');
+  const activity = page.locator('.activitybar .action-item a[aria-label*="Read Repo" i]').first();
+  await activity.click();
   await page.waitForTimeout(2500);
 }
 await shot('01-sidebar.png');
 
 // 2) 展开步骤 → 点定位条目 → 跳到代码行
-await page.locator('.pane .monaco-list-row').filter({ hasText: '怎么跑起来' }).first().click();
-await page.waitForTimeout(1500);
+const locRow = page.locator('.pane .monaco-list-row').filter({ hasText: 'L1-8' }).first();
+if ((await locRow.count()) === 0) {
+  await page.locator('.pane .monaco-list-row').filter({ hasText: '怎么跑起来' }).first().click();
+  await page.waitForTimeout(1500);
+}
 await page.locator('.pane .monaco-list-row').filter({ hasText: 'L1-8' }).first().click();
 await page.waitForTimeout(2500);
 const activeTab = page.locator('.tabs-container .tab[aria-selected="true"]');
 log('active tab:', (await activeTab.first().innerText()).replace(/\s+/g, ' '));
 await shot('02-jump-to-code.png');
 
-// 提问要的是「当前文本编辑器」：若焦点停在 webview 上，先把文本编辑器点回前台
-const textTab = page.locator('.tabs-container .tab').filter({ hasText: 'README.md' }).first();
-if ((await activeTab.first().innerText()).includes('阅读视图')) {
-  await textTab.click();
+// 3) 跳到按类名定位的步骤 → 选中整段类 → 复制定位器（@class）
+const classChild = page.locator('.pane .monaco-list-row').filter({ hasText: /^src\/core\/parser\.ts/ }).first();
+if ((await classChild.count()) === 0) {
+  await page.locator('.pane .monaco-list-row').filter({ hasText: '解析层' }).first().click();
   await page.waitForTimeout(1500);
 }
-
-// 3) 对当前文件提问 → 落盘
-await palette('对当前文件提问');
-await page.waitForTimeout(1200);
-await page.keyboard.type('这个仓库的最小可运行示例在哪？', { delay: 40 });
+// 定位条目是步骤的子行（以路径开头），点它才会跳到代码
+await page.locator('.pane .monaco-list-row').filter({ hasText: /^src\/core\/parser\.ts/ }).first().click();
+await page.waitForTimeout(2000);
+// 打开的应当是 parser.ts；Ctrl+A 全选（首行是 class 声明 → @class）
+const openTab = await page.locator('.tabs-container .tab[aria-selected="true"]').first().innerText();
+log('active tab after locator jump:', openTab.replace(/\s+/g, ' '));
+// 焦点还在侧栏上：先点进编辑器再全选
+await page.locator('.monaco-editor .view-lines').first().click();
+await page.waitForTimeout(500);
+await page.keyboard.press('Control+A');
 await page.waitForTimeout(600);
-await page.keyboard.press('Enter');
-await page.waitForTimeout(2500);
-await shot('03-ask-question.png');
-const notesFile = path.join(WORKSPACE, '.vs-read-repo', 'notes', 'README.md.md');
-log('notes file exists:', existsSync(notesFile));
-if (existsSync(notesFile)) log(readFileSync(notesFile, 'utf8'));
+await palette('复制选中代码的定位器', { keepSelection: true });
+await page.waitForTimeout(1200);
+const clip = getClipboard().trim();
+log('locator on clipboard:', JSON.stringify(clip));
+log('locator is @class Parser:', clip === '@file src/core/parser.ts @class Parser');
+await shot('03-copy-locator.png');
 
 // 4) 复制 AI 上下文
 await palette('复制 AI 上下文');
@@ -90,7 +111,7 @@ await palette('打开阅读视图');
 await page.waitForTimeout(3000);
 await shot('05-reading-view.png');
 
-// 6) 导入阅读计划（剪贴板里放一份 AI 风格的计划）
+// 6) 导入阅读计划（剪贴板里放一份带定位器的计划）
 const plan = `---
 vsr: 1
 kind: plan
@@ -105,11 +126,10 @@ title: 导入测试计划
 @file src/index.ts 1-2
 @note 这份计划是模拟 AI 输出、直接粘贴导入的。
 
-## 2. 第二步
+## 2. 按类名定位
 
-@file src/core/parser.ts 1-3
-@note 导入后应当出现在侧栏的计划树里。
-@ask 导入校验通过了没有？`;
+@file src/core/parser.ts @class Parser
+@note 导入后应当出现在侧栏的计划树里，点击按类名算出行号。`;
 setClipboard(plan);
 await palette('导入阅读计划');
 await page.waitForTimeout(1200);
@@ -121,23 +141,17 @@ const imported = path.join(WORKSPACE, '.vs-read-repo', 'plans', '导入测试计
 log('imported file exists:', existsSync(imported));
 await shot('06-import-plan.png');
 
-// 7) 回填 AI 回答
-await palette('回填 AI 回答');
-await page.waitForTimeout(1500);
-await page.keyboard.type('导入校验通过了没有', { delay: 40 });
-await page.waitForTimeout(900);
-await page.keyboard.press('Enter');
-await page.waitForTimeout(1500);
-await page.keyboard.type('手动输入回答', { delay: 40 });
-await page.waitForTimeout(900);
-await page.keyboard.press('Enter');
-await page.waitForTimeout(1500);
-await page.keyboard.type('通过了：两个步骤和两个 @file 都解析出来了。', { delay: 30 });
+// 7) 带问题生成阅读计划提示词
+await palette('带着问题生成阅读计划提示词');
+await page.waitForTimeout(1200);
+await page.keyboard.type('这个仓库的最小可运行示例在哪？', { delay: 40 });
 await page.waitForTimeout(600);
 await page.keyboard.press('Enter');
-await page.waitForTimeout(2500);
-if (existsSync(imported)) log('answer written:', readFileSync(imported, 'utf8').includes('@answer 通过了'));
-await shot('07-apply-answer.png');
+await page.waitForTimeout(2000);
+const questionClip = getClipboard();
+log('question prompt has question:', questionClip.includes('这个仓库的最小可运行示例在哪'));
+log('question prompt has DSL:', questionClip.includes('@class Foo'));
+await shot('07-question-prompt.png');
 
 // 8) 导出纯 Markdown
 await palette('导出');
@@ -154,6 +168,32 @@ await shot('08-export-markdown.png');
 await palette('复制规划提示词');
 await page.waitForTimeout(2500);
 await shot('09-plan-prompt.png');
+
+// 10) 定位器没命中：提示而不是静默跳到文件头
+const stalePlan = path.join(WORKSPACE, '.vs-read-repo', 'plans', '定位器失效测试.md');
+mkdirSync(path.dirname(stalePlan), { recursive: true });
+writeFileSync(
+  stalePlan,
+  `---\nvsr: 1\nkind: plan\nid: stale\ntitle: 定位器失效测试\n---\n\n# 定位器失效测试\n\n## 1. 不存在的类\n\n@file src/core/parser.ts @class Nope\n@note 类名对不上时应提示并回退。\n`,
+);
+await palette('刷新');
+await page.waitForTimeout(1500);
+const staleStep = page.locator('.pane .monaco-list-row').filter({ hasText: '不存在的类' }).first();
+if ((await staleStep.count()) === 0) {
+  await page.locator('.pane .monaco-list-row').filter({ hasText: '定位器失效测试' }).first().click();
+  await page.waitForTimeout(1000);
+}
+const staleChild = page.locator('.pane .monaco-list-row').filter({ hasText: 'src/core/parser.ts@class Nope' }).first();
+if ((await staleChild.count()) === 0) {
+  await page.locator('.pane .monaco-list-row').filter({ hasText: '不存在的类' }).first().click();
+  await page.waitForTimeout(1200);
+}
+await page.locator('.pane .monaco-list-row').filter({ hasText: 'src/core/parser.ts@class Nope' }).first().click();
+await page.waitForTimeout(1500);
+const toast = await page.evaluate(() => document.querySelector('.notifications-toasts')?.innerText ?? '');
+log('stale locator warning:', JSON.stringify(toast.trim()));
+log('stale locator warns:', /没有命中/.test(toast));
+await shot('10-stale-locator.png');
 
 await browser.close();
 log('done ->', OUT);

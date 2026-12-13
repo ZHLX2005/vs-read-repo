@@ -14,28 +14,20 @@
       host-js.md
       host-sandbox.md
       bun-runtime.md
-    readings/             ← 阅读批注：AI 生成的源码解析
+    readings/             ← 配套的源码解析（旧版目录：仍读入 AI 上下文，侧栏不再单独成树）
       plugin-system.md
       ui-backend.md
       host-js.md
       host-sandbox.md
       bun-runtime.md
-    notes/                ← 我自己的批注与提问（只有你手写的内容）
     export/               ← 生成的「完整阅读流程」等派生文档（不参与列表）
   other-repo/
     plans/
-    readings/
-    notes/
 ```
 
-三个目录的分工是这次刻意分开的：
-
-- `plans/` 放 AI 生成的阅读计划；
-- `readings/` 放 AI 生成的源码解析（侧栏「阅读批注」树）；
-- `notes/` **只放你自己记的批注和提问**（侧栏「批注与提问」树）；
-- `export/` 放生成的派生文档（如「完整阅读流程」），不参与三棵树。
-
-这样侧栏不会被 AI 写的东西塞满，你的提问和批注始终只有你自己维护的那几条。
+侧栏只有「阅读计划」一棵树：计划是主角，按顺序点着跳，每份计划都能展开成
+「完整阅读流程」。`readings/` 是上一版留下的目录，里面的源码解析不会被删除，
+也会一起进 AI 上下文，只是不再单独成树。
 
 ## 怎么用
 

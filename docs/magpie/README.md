@@ -7,8 +7,8 @@
 ```
 magpie/
   plans/*.md       阅读计划（有序步骤，@file 指向 magpie 仓库里的代码位置）
-  readings/*.md    阅读批注（AI 生成的源码解析）
-  notes/*.md       我自己的批注与提问（插件不写这里）
+  readings/*.md    配套的源码解析（旧版目录：仍读入 AI 上下文，侧栏不再单独成树）
+  export/*.md      生成的「完整阅读流程」等派生文档
 ```
 
 ## 怎么读
@@ -16,12 +16,11 @@ magpie/
 1. 用 VS Code 打开 magpie 仓库（工作区名 `magpie` 与组名相同，插件会自动绑定）；
 2. 命令面板 → 「Read Repo: 选择文档库目录」，选本仓库的 `docs` 目录
    （选择只记在 magpie 工作区，重开仍在，不影响别的仓库）；
-3. 侧栏三棵树：「阅读计划」按顺序点着跳，「阅读批注」看源码解析，
-   「批注与提问」放你自己记的内容。
+3. 侧栏只有一棵「阅读计划」树：展开步骤按顺序点着跳，每份计划右侧的 📖 按钮生成「完整阅读流程」。
 
 ## 五个主题
 
-| 主题 | 计划 | 阅读批注 |
+| 主题 | 计划 | 源码解析 |
 | --- | --- | --- |
 | 插件系统（内置插件 + 社区插件） | [`plans/plugin-system.md`](plans/plugin-system.md) | [`readings/plugin-system.md`](readings/plugin-system.md) |
 | UI 与后端通讯（Wails + JSON API） | [`plans/ui-backend.md`](plans/ui-backend.md) | [`readings/ui-backend.md`](readings/ui-backend.md) |

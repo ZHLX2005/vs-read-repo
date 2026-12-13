@@ -1,7 +1,7 @@
 {
   "name": "vs-read-repo",
   "displayName": "Read Repo — 大型开源项目阅读向导",
-  "description": "为大型开源项目生成有序阅读计划：AI 排顺序、侧栏一键跳转、对文件提问、批注透明落盘为 Markdown。",
+  "description": "为大型开源项目生成有序阅读计划：AI 排顺序、侧栏一键跳转、按类名/正则/片段定位、透明落盘为 Markdown。",
   "version": "0.1.0",
   "publisher": "local",
   "license": "MIT",
@@ -14,7 +14,7 @@
   ],
   "keywords": [
     "code reading",
-    "annotation",
+    "reading plan",
     "documentation",
     "ai",
     "markdown"
@@ -38,14 +38,6 @@
         {
           "id": "vsr.plans",
           "name": "阅读计划"
-        },
-        {
-          "id": "vsr.notes",
-          "name": "批注与提问"
-        },
-        {
-          "id": "vsr.readings",
-          "name": "阅读批注"
         }
       ]
     },
@@ -74,29 +66,21 @@
         "category": "Read Repo"
       },
       {
-        "command": "vsr.addAnnotation",
-        "title": "对当前文件添加批注",
-        "category": "Read Repo"
-      },
-      {
-        "command": "vsr.askAboutFile",
-        "title": "对当前文件提问",
-        "category": "Read Repo"
-      },
-      {
-        "command": "vsr.applyAnswer",
-        "title": "回填 AI 回答",
+        "command": "vsr.askForPlan",
+        "title": "带着问题生成阅读计划提示词",
+        "icon": "$(question)",
         "category": "Read Repo"
       },
       {
         "command": "vsr.copyAiContext",
-        "title": "复制 AI 上下文",
+        "title": "复制 AI 上下文（整个阅读仓库）",
         "icon": "$(copy)",
         "category": "Read Repo"
       },
       {
-        "command": "vsr.copyOpenQuestions",
-        "title": "复制未回答的问题",
+        "command": "vsr.copyLocator",
+        "title": "复制选中代码的定位器",
+        "icon": "$(symbol-class)",
         "category": "Read Repo"
       },
       {
@@ -163,46 +147,41 @@
           "group": "navigation@1"
         },
         {
-          "command": "vsr.promptForPlan",
+          "command": "vsr.askForPlan",
           "when": "view == vsr.plans",
           "group": "navigation@2"
         },
         {
-          "command": "vsr.importPlan",
+          "command": "vsr.promptForPlan",
           "when": "view == vsr.plans",
           "group": "navigation@3"
         },
         {
-          "command": "vsr.openFlowDoc",
+          "command": "vsr.importPlan",
           "when": "view == vsr.plans",
           "group": "navigation@4"
         },
         {
-          "command": "vsr.copyAiContext",
-          "when": "view == vsr.notes",
-          "group": "navigation@1"
+          "command": "vsr.openFlowDoc",
+          "when": "view == vsr.plans",
+          "group": "navigation@5"
         },
         {
           "command": "vsr.refresh",
-          "when": "view == vsr.plans || view == vsr.notes || view == vsr.readings",
+          "when": "view == vsr.plans",
           "group": "navigation@9"
         }
       ],
       "editor/context": [
         {
-          "command": "vsr.addAnnotation",
-          "when": "editorTextFocus",
+          "command": "vsr.copyLocator",
+          "when": "editorTextFocus && editorHasSelection",
           "group": "1_vsr@1"
-        },
-        {
-          "command": "vsr.askAboutFile",
-          "when": "editorTextFocus",
-          "group": "1_vsr@2"
         }
       ],
       "explorer/context": [
         {
-          "command": "vsr.addAnnotation",
+          "command": "vsr.copyLocator",
           "group": "1_vsr@1"
         }
       ],

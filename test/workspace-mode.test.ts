@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stripAiQuestions, validateDoc } from '../src/core/edit.ts';
-import { planPrompt } from '../src/core/spec.ts';
+import { planPrompt, questionPrompt } from '../src/core/spec.ts';
 import { parseDocument } from '../src/core/parse.ts';
-import { collectOpenQuestions } from '../src/core/context.ts';
 import { pickLibraryDir } from '../src/core/library.ts';
 
 const AI_PLAN = `# demo 阅读顺序
@@ -55,11 +54,12 @@ test('stripAiQuestions 后的计划仍能通过导入校验', () => {
   assert.equal(check.questions, 0);
 });
 
-test('规划提示词不再要求 AI 写提问', () => {
+test('规划提示词不再要求 AI 写提问，并示范定位器', () => {
   const prompt = planPrompt({ repoName: 'demo', fileList: ['README.md', 'src/index.ts'] });
   assert.match(prompt, /不要写/);
-  assert.match(prompt, /提问和批注由读者自己维护/);
+  assert.match(prompt, /新计划只排阅读顺序/);
   assert.doesNotMatch(prompt, /追加 `@ask`/);
+  assert.match(prompt, /@class Foo/);
   // 示例本身也不能带 @ask
   const example = prompt.slice(prompt.indexOf('输出示例'));
   assert.doesNotMatch(example, /^@ask/m);
@@ -79,26 +79,24 @@ title: 源码解析
 @file a.ts 1-10
 @ask AI 顺手写的问题
 `;
-  const notes = `---
-vsr: 1
-kind: notes
-title: 我的批注
----
+  // 旧文档仍能解析出 @ask（不把整行当正文），只是侧栏不再有提问树
+  const doc = parseDocument(reading, '', 'reading');
+  assert.equal(doc.kind, 'reading');
+  assert.equal(doc.questions.length, 1);
+});
 
-# 我的批注
-
-## 1. a.ts:1
-
-@file a.ts 1-10
-@ask 我自己问的
-`;
-  const docs = [
-    { relPath: 'readings/r.md', text: reading, doc: parseDocument(reading, '', 'reading') },
-    { relPath: 'notes/n.md', text: notes, doc: parseDocument(notes, '', 'notes') },
-  ];
-  const open = collectOpenQuestions(docs);
-  assert.equal(open.length, 1);
-  assert.equal(open[0].question, '我自己问的');
+test('带问题的提示词要求 AI 用完整阅读计划回答，且不写 @ask', () => {
+  const prompt = questionPrompt({
+    repoName: 'demo',
+    question: '插件是怎么被加载的？',
+    fileList: ['README.md', 'src/plugin.ts'],
+  });
+  assert.match(prompt, /插件是怎么被加载的？/);
+  assert.match(prompt, /用一份完整的阅读计划来回答/);
+  assert.match(prompt, /@class/);
+  assert.doesNotMatch(prompt, /^@ask/m);
+  // 提示词里的 @file 示例应当是合法定位器写法
+  assert.match(prompt, /@file src\/main\.go @class Server/);
 });
 
 test('目录推断的 kind 优先于 front-matter；没有目录提示时才看 front-matter', () => {

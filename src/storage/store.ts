@@ -10,7 +10,7 @@ const BOUND_GROUP_KEY = 'vsr.boundGroup';
 /** 本工作区选定的文档库目录（命令「选择文档库目录」写入，不碰全局设置） */
 const LIBRARY_DIR_KEY = 'vsr.libraryDir';
 
-/** 阅读仓库目录里的文档：plans/ 是阅读计划，notes/ 是我自己的批注与提问，readings/ 是 AI 生成的阅读批注 */
+/** 阅读仓库目录里的文档：plans/ 是阅读计划；notes/ 与 readings/ 是旧版遗留目录，仍可读入上下文 */
 export const DOC_FOLDERS = ['plans', 'notes', 'readings'] as const;
 export type DocFolder = (typeof DOC_FOLDERS)[number];
 /** 导出目录只写不读，不参与文档列表 */
@@ -214,15 +214,13 @@ export class RepoStore {
     return vscode.Uri.file(path.resolve(folder.uri.fsPath, relPath));
   }
 
-  /** 初始化阅读仓库目录与说明文件 */
+  /** 初始化阅读仓库目录与说明文件（只建 plans/；notes、readings 是旧版目录，有内容才读） */
   async init(): Promise<vscode.Uri> {
     const root = this.rootUri;
     if (!root) {
       throw new Error(this.libraryMode ? '还没有绑定项目组：先在设置里填文档库目录，再选一个组' : '没有打开工作区');
     }
-    for (const folder of DOC_FOLDERS) {
-      await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(root, folder));
-    }
+    await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(root, 'plans'));
     const readme = vscode.Uri.joinPath(root, 'README.md');
     if (!(await this.exists(readme))) {
       await this.write(readme, REPO_README);
@@ -241,12 +239,6 @@ export class RepoStore {
     }
     return root;
   }
-
-  /** 文件路径 → 批注文档 Uri（每个文件一份批注，条目按时间追加） */
-  notesUriFor(relFilePath: string): vscode.Uri | undefined {
-    const slug = relFilePath.replace(/\\/g, '/').replace(/[^a-zA-Z0-9._-]+/g, '__');
-    return this.docUri('notes', `${slug}.md`);
-  }
 }
 
 export const REPO_README = `# 阅读仓库（Read Repo）
@@ -258,12 +250,10 @@ export const REPO_README = `# 阅读仓库（Read Repo）
 .vs-read-repo/
   README.md          本文件
   plans/*.md         阅读计划（有序步骤，@file 指向代码位置）
-  notes/*.md         我自己的批注与提问（每个被读的文件一份，条目按提问顺序追加）
-  readings/*.md      AI 生成的阅读批注（源码解析，只读参考，不算我的提问）
+  export/*.md        生成的派生文档（「完整阅读流程」、导出的纯 Markdown）
+  notes/*.md         旧版遗留：批注与提问（仍会读入 AI 上下文，侧栏不再单独列出）
+  readings/*.md      旧版遗留：AI 生成的阅读批注（同上）
 \`\`\`
-
-三个目录分工明确：\`plans/\` 与 \`readings/\` 放 AI 生成的内容（计划、源码解析），
-而 \`notes/\` **只放你自己记的批注和提问**——侧栏「批注与提问」树只列它。
 
 ## 文档格式
 
@@ -290,20 +280,23 @@ title: myrepo 阅读顺序
 | 指令 | 含义 |
 | --- | --- |
 | \`@file <路径> [行号]\` | 定位文件与行号，可点击跳转 |
+| \`@file <路径> @class Foo\` | 按类 / 结构体 / 接口名定位整个块（行号漂移也不失效） |
+| \`@file <路径> @regex "…"\` | 按正则定位一行；加 \`block\` 扩到花括号块 |
+| \`@file <路径> @text "…"\` | 按一段全局唯一的代码片段定位，可跨行 |
 | \`@note <文本>\` | 要点 |
-| \`@ask <问题>\` | 我自己的提问（会被收集成 AI 上下文） |
-| \`@answer <回答>\` | 回答 |
+| \`@learn <文本>\` | 这一步能学到什么 |
+| \`@habit <文本>\` | 这一步可以养成什么习惯 |
 | \`@tag <标签>\` | 自由标签 |
 | \`@status <状态>\` | 状态标记 |
+| \`@ask\` / \`@answer\` | 旧版批注指令：仍能解析，但新计划不要再写 |
 
 行号写法：\`a.ts:12\`、\`a.ts 12\`、\`a.ts 12-40\` 等价。
 
 ## 常见用法
 
 1. 命令面板 → 「Read Repo: 复制「AI 规划阅读顺序」提示词」→ 粘给 AI → AI 吐出计划 Markdown
-   （AI 只排顺序，\`@ask\` / \`@answer\` 由你自己写；导入时 AI 顺手写的那两行会被丢掉）
-2. 命令面板 → 「Read Repo: 从剪贴板导入阅读计划」→ 侧栏出现有序步骤，点任意条目跳到代码行
-3. 读代码时选中一段 → 「Read Repo: 对当前文件提问」→ 提问按顺序记进 \`notes/\`
-4. 命令面板 → 「Read Repo: 复制 AI 上下文（整个阅读仓库）」→ 整个目录喂给 AI
-5. 拿到回答后 → 「Read Repo: 回填 AI 回答」→ 回答写回对应条目
+2. 有具体问题时 → 「Read Repo: 带着问题生成阅读计划提示词」→ AI 用一份阅读计划回答这个问题
+3. 命令面板 → 「Read Repo: 导入阅读计划」→ 侧栏出现有序步骤，点任意条目跳到代码行
+4. 选中一段代码 → 「Read Repo: 复制选中代码的定位器」→ 得到 \`@file path @class Foo\`，粘进计划
+5. 侧栏计划行右侧 📖 → 生成「完整阅读流程」：每步读什么、为什么、能学到什么、自检清单
 `;

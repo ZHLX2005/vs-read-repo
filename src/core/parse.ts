@@ -1,5 +1,5 @@
 import { parse as parseYaml } from 'yaml';
-import type { Directive, DirectiveKind, DocKind, Section, SourceLocation, VsrDocument } from './types.ts';
+import type { Directive, DirectiveKind, DocKind, Locator, Section, SourceLocation, VsrDocument } from './types.ts';
 
 const DIRECTIVE_RE = /^[ \t]*@([a-zA-Z][a-zA-Z0-9_-]*)[ \t]*(.*)$/;
 const HEADING_RE = /^[ \t]{0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/;
@@ -65,7 +65,91 @@ function parseRange(text: string): { start?: number; end?: number } {
   return { start, end };
 }
 
-/** 解析 `@file` 载荷。支持 `path.ts:12-40`、`path.ts 12-40`、`path=path.ts line=12-40` */
+/** 引号里的转义只认 \" \' \\ \n \t，其余原样（正则里的 \w、\d 不能被吃掉） */
+function unescapeQuoted(s: string): string {
+  let out = '';
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] !== '\\' || i + 1 >= s.length) {
+      out += s[i];
+      continue;
+    }
+    const n = s[i + 1];
+    if (n === 'n') out += '\n';
+    else if (n === 't') out += '\t';
+    else if (n === '"' || n === "'" || n === '\\') out += n;
+    else out += `\\${n}`;
+    i += 1;
+  }
+  return out;
+}
+
+/**
+ * 解析定位器（行号会漂移时用，不写死行号）：
+ *  - `path.ts @class Foo`      类 / 结构体 / 接口的整个块
+ *  - `path.ts @class Foo 12`   从第 12 行起找（同名类多时用）
+ *  - `path.ts @regex "func \w+Handle"`  正则命中的一行，或 `@regex /…/`
+ *  - `path.ts @regex "…" block`  命中后扩到花括号块
+ *  - `path.ts @text "unique snippet"`   全局唯一代码片段（片段本身可含空格）
+ *  - `path.ts @text "…" block`
+ */
+function parseLocatorPayload(payload: string): SourceLocation | null {
+  // 只认前面带空白的 @class/@regex/@text，避免把路径里的 @（如 node_modules/@scope/pkg）当分隔符
+  const m = /^(.*?)[ \t]+@(class|regex|text)\b[ \t]*(.*)$/i.exec(payload);
+  if (!m) return null;
+  const path = normalizePath(m[1].trim().replace(/^"(.*)"$/, '$1'));
+  const kind = m[2].toLowerCase() as 'class' | 'regex' | 'text';
+  const tail = m[3].trim();
+  if (!path || !tail) return null;
+
+  let value = '';
+  let after = '';
+  if (tail.startsWith('"') || tail.startsWith("'")) {
+    const q = tail[0];
+    let end = -1;
+    for (let i = 1; i < tail.length; i += 1) {
+      if (tail[i] === '\\') {
+        i += 1;
+        continue;
+      }
+      if (tail[i] === q) {
+        end = i;
+        break;
+      }
+    }
+    if (end < 0) return null;
+    value = unescapeQuoted(tail.slice(1, end));
+    after = tail.slice(end + 1).trim();
+  } else if (tail.startsWith('/')) {
+    // 正则的 /…/ 写法：允许里面带空格，扫到收尾的 / 为止
+    const end = tail.lastIndexOf('/');
+    if (end <= 0) return null;
+    value = tail.slice(1, end);
+    after = tail.slice(end + 1).trim();
+  } else {
+    const parts = tail.split(/\s+/);
+    value = parts[0];
+    after = parts.slice(1).join(' ');
+  }
+  // 正则也接受 /…/ 写法
+  if (kind === 'regex' && value.length > 1 && value.startsWith('/') && value.endsWith('/')) {
+    value = value.slice(1, -1);
+  }
+  if (!value) return null;
+
+  const locator: Locator = { kind, value };
+  if (kind === 'class') locator.block = true;
+  // class 之后的一个纯数字是「从第几行起找」
+  const from = /^(\d+)\b/.exec(after);
+  const start = from ? Number(from[1]) : undefined;
+  if (from) after = after.slice(from[0].length).trim();
+  if (/\bblock\b/i.test(after)) locator.block = true;
+  const loc: SourceLocation = { path, locator };
+  if (start !== undefined) loc.start = start;
+  return loc;
+}
+
+/** 解析 `@file` 载荷。支持 `path.ts:12-40`、`path.ts 12-40`、`path=path.ts line=12-40`、
+ *  `path.ts @class Foo`、`path.ts @regex "…"`、`path.ts @text "…"` */
 export function parseFilePayload(payload: string): SourceLocation | null {
   const trimmed = payload.trim();
   if (!trimmed) return null;
@@ -77,6 +161,9 @@ export function parseFilePayload(payload: string): SourceLocation | null {
     const range = lineMatch ? parseRange(lineMatch[2]) : {};
     return withRange({ path: normalizePath(path) }, range);
   }
+
+  const located = parseLocatorPayload(trimmed);
+  if (located) return located;
 
   const tokens = tokenize(trimmed);
   if (!tokens.length) return null;
@@ -108,8 +195,8 @@ export function normalizePath(p: string): string {
 
 /**
  * 文档类型：目录是权威（plans/notes/readings 各管一类），front-matter 只在
- * 脱离目录单独读（没有 hintKind）时作标注。这样老文档就算还写着 kind: notes，
- * 放进 readings/ 后也不会再出现在「批注与提问」里。
+ * 脱离目录单独读（没有 hintKind）时作标注。notes / reading 是旧版目录留下的类型，
+ * 现在只用来把旧文件归好类，侧栏不再按它们分树。
  */
 export function docKind(raw: unknown, hintKind?: DocKind): DocKind {
   if (hintKind && hintKind !== 'unknown') return hintKind;

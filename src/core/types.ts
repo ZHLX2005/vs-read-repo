@@ -15,12 +15,25 @@ export interface Directive {
 }
 
 export interface SourceLocation {
-  /** 工作区相对路径，posix 分隔符 */
+  /** 工作区相对路径，posix 分隔符；`*` 表示在工作区里搜 */
   path: string;
   /** 1 基起始行 */
   start?: number;
   /** 1 基结束行 */
   end?: number;
+  /** 行号漂移时用「按内容找」的定位器；打开时才算出行号 */
+  locator?: Locator;
+}
+
+/** 定位器：不写死行号，打开文件时按内容找范围（借自 file-ref-tags 的定位思路） */
+export type LocatorKind = 'class' | 'regex' | 'text';
+
+export interface Locator {
+  kind: LocatorKind;
+  /** class 名、正则原文，或要匹配的代码片段 */
+  value: string;
+  /** 命中后是否扩到整个块（花括号 / 缩进）；class 默认 true */
+  block?: boolean;
 }
 
 export interface Section {

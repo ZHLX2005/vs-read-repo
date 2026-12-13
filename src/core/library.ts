@@ -2,8 +2,8 @@
  * 文档库（library）——项目组发现与绑定的纯逻辑，不依赖 vscode，便于单测。
  *
  * 布局：文档库根目录的第一层每个子目录是一个「项目组」；组目录内部与内嵌
- * 阅读仓库同构（plans/ 放阅读计划，notes/ 放批注）。这样「绑定一个组」就等于
- * 「把阅读仓库的根指到某个组目录」，其余逻辑完全复用。
+ * 阅读仓库同构（plans/ 放阅读计划）。这样「绑定一个组」就等于「把阅读仓库的根
+ * 指到某个组目录」，其余逻辑完全复用。
  */
 
 export interface DirEntry {
@@ -116,13 +116,15 @@ export const LIBRARY_README = `# Read Repo 文档库
     plans/                ← 阅读计划（有序步骤，@file 指向代码位置）
       plugin-system.md
       ui-backend.md
-    notes/                ← 我自己的批注与提问
-    readings/             ← AI 生成的阅读批注（源码解析）
+    export/               ← 生成的「完整阅读流程」等派生文档（不参与列表）
+    notes/                ← 旧版遗留：批注与提问（仍读入 AI 上下文）
+    readings/             ← 旧版遗留：AI 生成的阅读批注（仍读入 AI 上下文）
   other-repo/
     plans/
-    notes/
-    readings/
 \`\`\`
+
+侧栏只有一棵树「阅读计划」：按顺序点着跳，每份计划都能展开成「完整阅读流程」。
+旧版留下的 \`notes/\`、\`readings/\` 不会被删除，也会一起进 AI 上下文，只是不再单独成树。
 
 ## 怎么用
 

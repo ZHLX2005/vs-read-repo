@@ -7,10 +7,11 @@
  *  - 位置写成 `@file 路径 行号`：文档放在阅读仓库里，编辑器的 DocumentLink
  *    会把它变成可点击的跳转（与阅读计划里的写法完全一致）。
  *
- * 这份文档写到 export/ 下；`export/` 不参与文档列表，不会被当成计划或批注。
+ * 这份文档写到 export/ 下；`export/` 不参与文档列表，不会被当成阅读计划。
  */
-import type { Section, VsrDocument } from './types.ts';
+import type { Locator, Section, VsrDocument } from './types.ts';
 import { sectionLocations } from './parse.ts';
+import { locatorLabel } from './locate.ts';
 
 export interface FlowMeta {
   /** 当前项目组名（文档库模式），说明这份流程属于哪个项目 */
@@ -24,7 +25,7 @@ export interface FlowStep {
   order?: number;
   title: string;
   line: number;
-  locations: { path: string; start?: number; end?: number }[];
+  locations: { path: string; start?: number; end?: number; locator?: Locator }[];
   /** @note：为什么先读 */
   why: string[];
   /** @learn：能学到什么 */
@@ -57,8 +58,11 @@ export function flowSteps(doc: VsrDocument): FlowStep[] {
     }));
 }
 
-function fileLine(loc: { path: string; start?: number; end?: number }): string {
-  if (!loc.start) return `@file ${loc.path}`;
+function fileLine(loc: { path: string; start?: number; end?: number; locator?: Locator }): string {
+  if (!loc.start) {
+    // 没有行号时不能只写路径——那会把定位器丢掉，生成物就退化成「打开整个文件」
+    return loc.locator ? `@file ${loc.path} ${locatorLabel(loc.locator)}` : `@file ${loc.path}`;
+  }
   const range = loc.end && loc.end !== loc.start ? `${loc.start}-${loc.end}` : `${loc.start}`;
   return `@file ${loc.path} ${range}`;
 }
@@ -124,7 +128,7 @@ export function buildFlowDoc(doc: VsrDocument, meta: FlowMeta = {}): string {
     '1. **按顺序读**：从第 1 步往下，不跳读；每一步的「读这些」就是该打开的位置。',
     '2. **先读代码，再看解释**：代码永远比说明可靠，说明只提示「该看什么」。',
     '3. **读完自检**：每步末尾有勾选框。勾不上，说明这一步还没读透，回去看「能学到什么」。',
-    '4. **边读边问**：卡住的地方用 `Read Repo: 对当前文件提问` 记进「批注与提问」，再复制给 AI。',
+    '4. **卡住就问**：用 `Read Repo: 带着问题生成阅读计划提示词` 把问题交给 AI，让它给你一份专门回答这个问题的阅读计划。',
     '5. **改计划**：这份文档是生成物；要改顺序或补学习目标，改 `plans/` 里的原计划再重新生成。',
     '',
   );
@@ -188,7 +192,7 @@ export function buildFlowDoc(doc: VsrDocument, meta: FlowMeta = {}): string {
     '- [ ] 不看笔记，能画出这套机制的调用链（谁调用谁、数据怎么流）。',
     '- [ ] 能指出至少一个「设计取舍」：为什么这样做，而不是另一种更直觉的写法。',
     '- [ ] 能说出至少一个「失败边界」：出错时会发生什么、谁负责兜底。',
-    '- [ ] 把仍然答不上的问题记进「批注与提问」，并回填 AI 的回答。',
+    '- [ ] 仍然答不上的问题，用 `Read Repo: 带着问题生成阅读计划提示词` 交给 AI，让它排一条专门回答它的路线。',
     '',
   );
 

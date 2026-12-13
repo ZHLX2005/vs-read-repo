@@ -1,27 +1,6 @@
-import type { SourceLocation } from './types.ts';
-import { normalizePath, parseDocument } from './parse.ts';
+import { parseDocument } from './parse.ts';
 
-export interface NewEntry {
-  /** 展示用标题，通常是 "path:line" */
-  title: string;
-  location?: SourceLocation;
-  question?: string;
-  note?: string;
-  answer?: string;
-  timestamp?: string;
-}
-
-function locSuffix(loc?: SourceLocation): string {
-  if (!loc) return '';
-  if (loc.start === undefined) return '';
-  return loc.end && loc.end !== loc.start ? `:${loc.start}-${loc.end}` : `:${loc.start}`;
-}
-
-export function formatLocation(loc: SourceLocation): string {
-  return `${normalizePath(loc.path)}${locSuffix(loc)}`;
-}
-
-function frontMatter(lines: (string | undefined)[], kind: 'plan' | 'notes', meta: { id: string; title: string; date?: string }): string {
+function frontMatter(lines: (string | undefined)[], kind: 'plan', meta: { id: string; title: string; date?: string }): string {
   const body = [
     '---',
     'vsr: 1',
@@ -53,78 +32,25 @@ export function planTemplate(meta: { id: string; title: string; repo?: string; d
 
 @file README.md 1-40
 @note 说明这个仓库解决什么问题、怎么跑起来。
-@ask 这个仓库的最小可运行路径是什么？
+@learn 读大型项目先看入口与构建方式，而不是一头扎进核心目录。
+@habit 每读一个新仓库，先把 README 与 main 跑通再读实现。
 
 ## 2. 核心入口
 
-@file src/index.ts 1-60
-@note 从这里进入主干流程。
+@file src/index.ts @class App
+@note 从这里进入主干流程；用类名定位，代码挪动也不失效。
 `;
-}
-
-/** 新建批注文档骨架 */
-export function notesTemplate(meta: { id: string; title: string; date?: string }): string {
-  return `${frontMatter([], 'notes', meta)}
-# ${meta.title}
-
-> 每条批注一个 \`##\` 小节，顺序即提问顺序。\`@ask\` 是问题，\`@answer\` 是 AI 或人工的回答。
-`;
-}
-
-function nextEntryOrder(text: string): number {
-  const doc = parseDocument(text);
-  const orders = doc.sections.filter((s) => s.level >= 2).map((s) => s.order ?? 0);
-  return orders.length ? Math.max(...orders) + 1 : 1;
-}
-
-/** 往批注文档尾部追加一条新批注（小节） */
-export function appendEntry(text: string, entry: NewEntry): string {
-  const order = nextEntryOrder(text);
-  const stamp = entry.timestamp ? ` · ${entry.timestamp}` : '';
-  const lines: string[] = ['', `## ${order}. ${entry.title}${stamp}`];
-  if (entry.location) lines.push(`@file ${formatLocation(entry.location)}`);
-  if (entry.note) lines.push(`@note ${entry.note.replace(/\n/g, ' ')}`);
-  if (entry.question) lines.push(`@ask ${entry.question.replace(/\n/g, ' ')}`);
-  if (entry.answer) lines.push(`@answer ${entry.answer.replace(/\n/g, ' ')}`);
-  const body = text.endsWith('\n') ? text : `${text}\n`;
-  return `${body}${lines.join('\n')}\n`;
-}
-
-/**
- * 给第 index 个二级小节回填答案。
- * index 是小节在文档中的序号（0 基，对应解析出来的 level>=2 小节顺序）。
- */
-export function appendAnswer(text: string, index: number, answer: string): string {
-  const lines = text.split(/\r?\n/);
-  const doc = parseDocument(text);
-  const targets = doc.sections.filter((s) => s.level >= 2);
-  const target = targets[index];
-  if (!target) throw new Error(`找不到第 ${index + 1} 条批注`);
-
-  const bodyStart = target.line;
-  let insertAt = lines.length;
-  for (let i = bodyStart; i < lines.length; i += 1) {
-    if (/^[ \t]{0,3}#{1,6}[ \t]+/.test(lines[i])) {
-      insertAt = i;
-      break;
-    }
-  }
-  const answerLines = answer
-    .split(/\r?\n/)
-    .map((l, idx) => (idx === 0 ? `@answer ${l}` : `  ${l}`));
-  lines.splice(insertAt, 0, ...answerLines);
-  return lines.join('\n');
 }
 
 /** 导入外部（AI 生成）内容：缺 front-matter 就补一份 */
-export function ensureFrontMatter(text: string, meta: { id: string; title: string; kind: 'plan' | 'notes'; date?: string }): string {
+export function ensureFrontMatter(text: string, meta: { id: string; title: string; kind: 'plan'; date?: string }): string {
   if (/^\s*---\s*\r?\n/.test(text)) return text;
   return `${frontMatter([], meta.kind, meta)}\n${text}`;
 }
 
 /**
  * 导入阅读计划时清掉 AI 自己写的提问/回答：
- * 提问与批注由读者自己维护，AI 只负责排顺序。返回清理后的文本与被删掉的行数。
+ * 新计划只排阅读顺序，需要讲解就写正文。返回清理后的文本与被删掉的行数。
  * 只删整行指令（含其缩进续行），正文里提到 @ask 不受影响。
  */
 export function stripAiQuestions(text: string): { text: string; removed: number } {

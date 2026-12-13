@@ -50,6 +50,14 @@ test('@file 解析出路径与行号', () => {
   assert.deepEqual(locs[1], { path: 'src/core/scheduler.ts', start: 20, end: 140 });
 });
 
+test('@file 定位器进入 location.locator', () => {
+  const doc = parseDocument('## 1. x\n\n@file src/a.ts @class Foo\n');
+  const loc = doc.locations[0].location;
+  assert.equal(loc?.path, 'src/a.ts');
+  assert.deepEqual(loc?.locator, { kind: 'class', value: 'Foo', block: true });
+  assert.equal(loc?.start, undefined);
+});
+
 test('三种行号写法等价', () => {
   assert.deepEqual(parseFilePayload('a.ts:12'), { path: 'a.ts', start: 12 });
   assert.deepEqual(parseFilePayload('a.ts 12'), { path: 'a.ts', start: 12 });

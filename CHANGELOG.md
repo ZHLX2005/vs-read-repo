@@ -6,6 +6,18 @@
 
 ### 新增
 
+- **按内容定位（定位器）**：`@file` 除了写行号，还可以写
+  `@class Foo`（类 / 结构体 / 接口 / 枚举的整个块，同名多处时 `@class Foo 120` 从第 120 行往后找）、
+  `@regex "func \w+Handle"`（命中一行，加 `block` 扩到花括号块）、
+  `@text "唯一片段"`（可跨行）。打开文件时按内容重新算行号，上游代码挪几行计划也不失效；
+  定位器没命中会回退到起始行并提示，不会静默跳到文件头。定位思路借自
+  [`LiRenTech/file-ref-tags`](https://github.com/LiRenTech/file-ref-tags)（已克隆为参考仓库）。
+- **命令「Read Repo: 复制选中代码的定位器」**：选中一段代码 → 得到 `@file path @class Foo`
+  或 `@file path @text "…"`，直接粘进计划；片段在文件里不唯一时会提示。对应 file-ref-tags 的
+  「添加片段引用」，但产出的是可写进计划的 DSL 片段而不是私有引用条目。
+- **命令「Read Repo: 带着问题生成阅读计划提示词」**：有具体问题时，让 AI 用**一份完整阅读计划**
+  来回答它——每一步都指向为弄懂这个问题该读的代码，读完自然得出结论。这是提问的唯一出口，
+  取代了原来的「批注 → 回填」链。
 - **Bun 运行时与 UI 插件专题**：`docs/magpie/plans/bun-runtime.md` + `readings/bun-runtime.md`，
   19 步回答四个问题：magpie 为什么选 Bun（把「文档明说的 / 结构逼出来的 / 反面证据」
   分开写——文档只说 Bun 能直接跑 TypeScript、能当 npm 安装器；结构上 Go 桌面应用不能
@@ -42,23 +54,33 @@
 
 ### 变更（破坏性）
 
-- **批注与提问只放你自己的内容**：AI 生成的源码解析改放 `readings/`，侧栏新增独立的
-  「阅读批注」树。文档类型由所在目录决定（`plans/` / `notes/` / `readings/`），
-  front-matter 的 `kind` 只在脱离目录单独读时作标注。
+- **侧栏只留「阅读计划」一棵树**：「批注与提问」与「阅读批注」两棵树连同
+  `vsr.addAnnotation` / `vsr.askAboutFile` / `vsr.applyAnswer` / `vsr.copyOpenQuestions` /
+  `vsr.openNotesAt` 五个命令一起删除。定位回到一件事：排阅读顺序、按顺序读。
+  旧版留下的 `notes/`、`readings/` 目录**不会被删除**，仍会读进 AI 上下文，只是不再单独成树。
+- **提问改走「让 AI 给一份阅读计划」**：删掉 `collectOpenQuestions` / `buildOpenQuestionContext` /
+  `answerPrompt` / `notesTemplate` / `appendEntry` / `appendAnswer` / `notesUriFor`；
+  `vsr.copyAiContext` 保留（阅读视图也用它），只输出仓库正文，不再附「待回答问题」清单。
+- `@ask` / `@answer` 仍能被解析（老文档不会把这两行当正文），但新计划不再写；导入时仍会清掉
+  AI 顺手写的这两行。`DocKind` 仍认 `notes` / `reading`，用于旧目录的归类。
+- 导入命令标题从「从剪贴板导入阅读计划」统一为「导入阅读计划」。
 - **文档库目录可以按工作区记，也可以全局共用**：新增命令 `Read Repo: 选择文档库目录`，
   选择写进工作区状态，重开窗口仍在、不影响别的仓库。设置项 `vsr.libraryDir` 支持三级：
   工作区选择 > 工作区/文件夹设置 > 用户（全局）设置——全局配一次，所有仓库共用同一份文档库，
   各仓库按组名自动绑定互不串。
 - **AI 只排阅读顺序**：规划提示词不再要求 AI 写 `@ask`，导入时清掉 AI 顺手写的
   `@ask` / `@answer`（连同缩进续行），并在提示里说明忽略了几行。
-- 空状态条目可点击：计划树空 → 复制规划提示词；批注树空 → 对当前文件提问。
-- `collectOpenQuestions` 只看 `notes/`：阅读批注里的提问不算「我的待回答」。
+- 空状态条目可点击：计划树空 → 复制规划提示词。
 
 ### 迁移
 
-- 已有 `notes/` 里的源码解析：把文件移到 `readings/` 即可（`kind` 会按目录自动纠正）。
+- 侧栏少了两棵树：`notes/`、`readings/` 里的旧文件仍在盘上、仍进 AI 上下文；
+  想继续看它们，直接在资源管理器里打开即可。要重新问问题，用
+  「Read Repo: 带着问题生成阅读计划提示词」。
 - 全局 `settings.json` 里的 `vsr.libraryDir`：继续有效（全局配一次所有仓库共用）；
   只想对某个仓库生效就写进该仓库的 `.vscode/settings.json`，或用命令按工作区选。
+- 旧计划里的行号：可以原样保留；想防漂移，把 `@file a.ts 12-40` 改成
+  `@file a.ts @class Foo` 之类的定位器（选中代码 → 复制定位器最省事）。
 
 ## [0.1.0] - 2026-12-13
 

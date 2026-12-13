@@ -45,7 +45,6 @@ export function makeFixture() {
   const libroot = path.join(base, 'libroot');
   for (const g of ['magpie', 'other-repo']) {
     mkdirSync(path.join(libroot, g, 'plans'), { recursive: true });
-    mkdirSync(path.join(libroot, g, 'notes'), { recursive: true });
   }
   writeFileSync(path.join(libroot, 'magpie', 'plans', 'plugin-system.md'), PLAN('插件系统阅读顺序', '先看入口', 'src/index.ts', '1-3'));
   writeFileSync(path.join(libroot, 'other-repo', 'plans', 'other.md'), PLAN('另一个仓库的阅读顺序', '别的入口', 'src/index.ts', '1-2'));
@@ -78,7 +77,7 @@ if (!alreadyOpen) {
 }
 
 async function rows() {
-  return (await page.locator('.pane .monaco-list-row').allInnerTexts()).filter((t) => !t.includes('还没有批注'));
+  return page.locator('.pane .monaco-list-row').allInnerTexts();
 }
 async function pickGroup(name) {
   await page.keyboard.press('Control+Shift+P');

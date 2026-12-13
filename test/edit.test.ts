@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendAnswer, appendEntry, ensureFrontMatter, notesTemplate, planTemplate, validateDoc } from '../src/core/edit.ts';
+import { ensureFrontMatter, planTemplate, validateDoc } from '../src/core/edit.ts';
 import { parseDocument } from '../src/core/parse.ts';
 
 test('planTemplate 产出可解析的计划', () => {
@@ -11,28 +11,13 @@ test('planTemplate 产出可解析的计划', () => {
   assert.ok(doc.locations.length >= 1);
 });
 
-test('appendEntry 按顺序追加批注并编号', () => {
-  let text = notesTemplate({ id: 'n', title: '批注', date: '2026-12-13' });
-  text = appendEntry(text, { title: 'src/a.ts:3', location: { path: 'src/a.ts', start: 3 }, question: '为什么？', timestamp: '2026-12-13 10:00' });
-  text = appendEntry(text, { title: 'src/b.ts:9', location: { path: 'src/b.ts', start: 9 }, question: '还有呢？' });
+test('planTemplate 不再写 @ask，并示范定位器', () => {
+  const text = planTemplate({ id: 'demo', title: '示例' });
+  assert.doesNotMatch(text, /@ask|@answer/);
+  assert.match(text, /@class App/);
   const doc = parseDocument(text);
-  const steps = doc.sections.filter((s) => s.level === 2);
-  assert.equal(steps.length, 2);
-  assert.equal(steps[0].order, 1);
-  assert.equal(steps[1].order, 2);
-  assert.equal(doc.questions.length, 2);
-  assert.equal(doc.questions[0].text, '为什么？');
-});
-
-test('appendAnswer 把回答插到对应小节里', () => {
-  let text = notesTemplate({ id: 'n', title: '批注', date: '2026-12-13' });
-  text = appendEntry(text, { title: 'src/a.ts:3', location: { path: 'src/a.ts', start: 3 }, question: '问题一' });
-  text = appendEntry(text, { title: 'src/b.ts:9', location: { path: 'src/b.ts', start: 9 }, question: '问题二' });
-  text = appendAnswer(text, 1, '这是回答二');
-  const doc = parseDocument(text);
-  const steps = doc.sections.filter((s) => s.level === 2);
-  assert.equal(steps[1].directives.find((d) => d.kind === 'answer')?.text, '这是回答二');
-  assert.equal(steps[0].directives.find((d) => d.kind === 'answer'), undefined);
+  assert.equal(doc.questions.length, 0);
+  assert.equal(doc.locations.length, 2);
 });
 
 test('ensureFrontMatter 补头不覆盖已有头', () => {
