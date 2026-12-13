@@ -19,16 +19,21 @@ magpie/
 3. 侧栏三棵树：「阅读计划」按顺序点着跳，「阅读批注」看源码解析，
    「批注与提问」放你自己记的内容。
 
-## 三个主题
+## 四个主题
 
 | 主题 | 计划 | 阅读批注 |
 | --- | --- | --- |
 | 插件系统（内置插件 + 社区插件） | [`plans/plugin-system.md`](plans/plugin-system.md) | [`readings/plugin-system.md`](readings/plugin-system.md) |
 | UI 与后端通讯（Wails + JSON API） | [`plans/ui-backend.md`](plans/ui-backend.md) | [`readings/ui-backend.md`](readings/ui-backend.md) |
 | 社区插件宿主 host.js（Node.js / Bun 开发逻辑） | [`plans/host-js.md`](plans/host-js.md) | [`readings/host-js.md`](readings/host-js.md) |
+| 插件宿主：沙箱、生命周期与起作用的点位 | [`plans/host-sandbox.md`](plans/host-sandbox.md) | [`readings/host-sandbox.md`](readings/host-sandbox.md) |
 
-主题说明分别在 [`plugin-system.md`](plugin-system.md)、[`ui-backend.md`](ui-backend.md) 与
-[`host-js.md`](host-js.md)。
+主题说明分别在 [`plugin-system.md`](plugin-system.md)、[`ui-backend.md`](ui-backend.md)、
+[`host-js.md`](host-js.md) 与 [`host-sandbox.md`](host-sandbox.md)。
+
+> 「沙箱」那一篇先给结论：magpie **没有**对插件代码做操作系统级沙箱，插件以当前用户身份
+> 跑在普通 Bun 子进程里；它做的是「影响半径约束」——进程树、全局对象改写、协议上限、
+> 定期替换。唯一名副其实的沙箱是插件页面 iframe，且不覆盖同一包的请求钩子。
 
 ## 生成「完整阅读流程」
 

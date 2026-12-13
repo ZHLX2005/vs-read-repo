@@ -12,10 +12,12 @@
       plugin-system.md
       ui-backend.md
       host-js.md
+      host-sandbox.md
     readings/             ← 阅读批注：AI 生成的源码解析
       plugin-system.md
       ui-backend.md
       host-js.md
+      host-sandbox.md
     notes/                ← 我自己的批注与提问（只有你手写的内容）
     export/               ← 生成的「完整阅读流程」等派生文档（不参与列表）
   other-repo/

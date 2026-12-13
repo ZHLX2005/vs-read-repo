@@ -111,7 +111,7 @@
 本仓库自带一个现成的文档库示例：`docs/` 就是一个文档库根目录，里面只有一个组 `magpie`
 （`docs/magpie/plans/` 放阅读计划，`docs/magpie/readings/` 放 AI 生成的源码解析）。
 想读 magpie 时，用 VS Code 打开 magpie 仓库，命令面板 → `选择文档库目录` 选本仓库的
-`docs` 目录即可：工作区名 `magpie` 与组名相同，插件会自动绑定，侧栏直接列出三份计划（插件系统、UI 与后端、host.js）。
+`docs` 目录即可：工作区名 `magpie` 与组名相同，插件会自动绑定，侧栏直接列出四份计划（插件系统、UI 与后端、host.js、host-sandbox）。
 
 ## 用法
 

@@ -6,6 +6,17 @@
 
 ### 新增
 
+- **沙箱专题阅读材料**：`docs/magpie/plans/host-sandbox.md` + `readings/host-sandbox.md`，
+  17 步专讲 magpie 插件宿主的「沙箱、生命周期与起作用的点位」。先给出结论：magpie
+  **没有**对插件代码做操作系统级沙箱（无 landlock/seccomp/AppContainer/受限令牌，
+  无 Bun 权限参数，Windows job object 只设了随 job 关闭一起结束），插件以当前用户身份
+  跑在普通 Bun 子进程里；真正存在的是四层「影响半径约束」——进程树、进程内全局对象改写、
+  协议与资源上限、定期替换与优雅退休。逐个数了 `fetch`/`http2.connect`/`Bun.spawn`/
+  `console` 的改写、`opens.js` preload、auth 文件的「读不到≠空」、钩子禁止清单、
+  内存超界换宿主等点位，并指出唯一名副其实的沙箱是插件页面 iframe（且不覆盖同一包的
+  请求钩子）。另标注一处文档口径不一致：`plugin-tools.md` 仍写「55s」，代码是 10 分钟。
+- 文档库组内主题从三个增至四个：`docs/magpie/README.md` 的主题表、`docs/README.md`
+  的目录树与根 `README.md` 的说明同步更新。
 - **完整阅读流程文档**：侧栏「阅读计划」每份计划那一行右侧新增 📖 按钮（标题栏也有
   `Read Repo: 打开完整阅读流程`）。点它把计划展开成一份 `export/<id>-flow.md`：
   路线总览表 + 每一步的「读这些 / 为什么先读 / 能学到什么 / 可以养成什么习惯 / 自检勾选框」，
