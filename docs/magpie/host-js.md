@@ -11,7 +11,7 @@ fetch 拦截与代理、auth 文件并发、账号作用域、动态加载、zod
 | 项 | 值 |
 | --- | --- |
 | 参考仓库 | `D:\a_other\nxkvrepo\magpie`（GitHub: `yetone/magpie`，Go + JavaScript） |
-| HEAD | `3e5d6c017baca9132da41f349a7cca3a47e0c835`（2026-12-12） |
+| HEAD | `6a9b0c266c5fa0681326000abc38f2df4c0219a0`（2026-12-13） |
 | 相关代码 | `internal/plugin/host.js`（4886 行，Bun 侧）、`internal/plugin/host.go`（2825 行，Go 侧）、`internal/plugin/opens.js`（preload） |
 | 权威文档 | `docs/subsystems/provider-plugins.md`、`docs/subsystems/plugin-runtime.md` |
 
@@ -38,7 +38,7 @@ fetch 拦截与代理、auth 文件并发、账号作用域、动态加载、zod
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
 2. 让插件读到这份文档库：命令面板 → 「Read Repo: 选择文档库目录」，选 `D:\a_js\app_ext\vs-read-repo\docs`
    （或直接在用户设置里写 `vsr.libraryDir`，全局生效）；工作区名 `magpie` 与组目录同名，会自动绑定；
-3. 侧栏「阅读计划」现在有五份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件。
+3. 侧栏「阅读计划」现在有八份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go。
 
 ## 为什么值得单独读 host.js
 

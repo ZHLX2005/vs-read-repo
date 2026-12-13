@@ -107,7 +107,7 @@
 本仓库自带一个现成的文档库示例：`docs/` 就是一个文档库根目录，里面只有一个组 `magpie`
 （`docs/magpie/plans/` 放阅读计划，`docs/magpie/readings/` 放配套的源码解析）。
 想读 magpie 时，用 VS Code 打开 magpie 仓库，命令面板 → `选择文档库目录` 选本仓库的
-`docs` 目录即可：工作区名 `magpie` 与组名相同，插件会自动绑定，侧栏直接列出五份计划（插件系统、UI 与后端、host.js、host-sandbox、bun-runtime）。
+`docs` 目录即可：工作区名 `magpie` 与组名相同，插件会自动绑定，侧栏直接列出八份计划（插件系统、UI 与后端、host.js、host-sandbox、bun-runtime，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go）。
 
 ## 用法
 
@@ -195,6 +195,22 @@ cp package.json      ~/.vscode/extensions/local.vs-read-repo-0.1.0/package.json
 
 `npm run watch` 会持续重建 `dist/extension.js`，但它**不会**帮你同步到已安装目录；
 配合上面第 1 或第 2 种方式才真正做到「改完就生效」。
+
+### 行号核对脚本
+
+`scripts/line-ref.mjs` 是写文档时给 `@file` 标行号用的小工具，两种用法：
+
+```bash
+# 1) 打印「临时行号文件」，照着它抄行号（路径相对当前目录，行号右对齐）
+node scripts/line-ref.mjs internal/plugin/host.go 1319 1340
+
+# 2) 校验文档里的每个 @file：文件在、行号在范围内、start <= end、首尾行非空
+node scripts/line-ref.mjs --check --dir docs/magpie/plans --dir docs/magpie/readings \
+     --root <magpie 仓库根目录>
+```
+
+`--check` 有问题时以退出码 1 结束，可以直接放进提交前检查。`docs/magpie` 下的 16 份计划/解析
+就是用它核对的。
 
 ### UI 实测脚本
 

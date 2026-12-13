@@ -8,7 +8,7 @@ created: 2026-12-13
 
 # magpie 插件系统源码解析
 
-> 对象：yetone/magpie（Go），HEAD 3e5d6c01。路径相对仓库根目录。
+> 对象：yetone/magpie（Go），HEAD 6a9b0c26。路径相对仓库根目录。
 > 这份是 `plans/plugin-system.md` 的配套源码解析：每一节对应阅读计划里的一个主题，记结构、机制、失败策略，以及读的时候真正卡住的问题。
 > 行号锚定 HEAD，magpie 迭代快，符号名比行号可靠。
 
@@ -27,8 +27,8 @@ magpie 里的「插件」指两个完全不同的东西，代码上没有任何�
 
 @file internal/pluginrt/pluginrt.go 24-82
 @file internal/pluginrt/pluginrt.go 131-192
-@file plugins/all/all.go 1-21
-@file main.go 1-29
+@file plugins/all/all.go 1-20
+@file main.go 1-28
 
 `Manifest` 字段分四组：
 
@@ -86,7 +86,7 @@ magpie 里的「插件」指两个完全不同的东西，代码上没有任何�
 
 ## 6. 窗口内核：插槽、错误边界、kit
 
-@file internal/gui/assets/kernel.js 1-275
+@file internal/gui/assets/kernel.js 1-274
 @file internal/gui/builtins.go 28-120
 @file docs/subsystems/plugin-runtime.md 38-95
 
@@ -101,7 +101,7 @@ magpie 里的「插件」指两个完全不同的东西，代码上没有任何�
 
 ## 7. 最小内置插件：groups
 
-@file plugins/groups/groups.go 1-32
+@file plugins/groups/groups.go 1-31
 @file internal/cli/builtin_cli.go 18-104
 @file internal/cli/main.go 400-420
 
@@ -128,7 +128,7 @@ CLI 侧 `magpie plugin builtin [list|on <id>|off <id>]` 与 `magpie plugin dump`
 ## 8. 扩展点一：observer（只读，fail-open 的自然形态）
 
 @file internal/usage/observe.go 9-160
-@file plugins/otel/otel.go 1-47
+@file plugins/otel/otel.go 1-46
 
 `Observer` 接口四件事：`Serve()`（在本进程服务网关期间运行，返回 stop）、`Bodies()`（要多少请求/回复体）、`Begin(Request) Watch`（每个请求开始时问一次，返回 nil 表示不观察）、`Ledger(Record)`（账本每写一行都给它）。`Watch` 有 `Attempt`（每次路由尝试，含未计费失败和重试）和 `End`。
 
@@ -140,10 +140,10 @@ CLI 侧 `magpie plugin builtin [list|on <id>|off <id>]` 与 `magpie plugin dump`
 
 ## 9. 扩展点二：router strategy（只排序，fail-open）
 
-@file internal/routes/routes.go 20-231
+@file internal/routes/routes.go 21-231
 @file internal/routes/strategies.go 131-218
-@file internal/routes/strategies.go 820-841
-@file plugins/rotation/rotation.go 1-51
+@file internal/routes/strategies.go 820-840
+@file plugins/rotation/rotation.go 1-50
 
 `Strategy.Order(pool, seats) []int` 返回座位下标的排列。`Seat` 是一个很宽的只读视图：休息键、是不是账号、额度已知还是边答边学、已用份额、窗口何时重置、周节奏、权重、是否在休息、最近几小时的 token、预付钱包余额、单位和 provider（`Left`/`LeftIn`），以及策略明确要求时才填的免费/免费套餐/首 token 毫秒/近期 TPS/上下文窗口。
 
@@ -154,9 +154,9 @@ CLI 侧 `magpie plugin builtin [list|on <id>|off <id>]` 与 `magpie plugin dump`
 ## 10. 扩展点三：middleware 与 masker（一个包，两种失败策略）
 
 @file internal/gwmw/gwmw.go 1-128
-@file internal/gwmw/gwmw.go 180-279
-@file plugins/middleware/middleware.go 1-36
-@file plugins/redact/redact.go 1-59
+@file internal/gwmw/gwmw.go 182-280
+@file plugins/middleware/middleware.go 1-35
+@file plugins/redact/redact.go 1-58
 
 `gwmw` 里有两个位置：
 
@@ -169,10 +169,10 @@ CLI 侧 `magpie plugin builtin [list|on <id>|off <id>]` 与 `magpie plugin dump`
 
 ## 11. 扩展点四、五：tool 与 budget（都 fail-closed）
 
-@file internal/gwtool/gwtool.go 1-73
-@file plugins/search/search.go 1-51
+@file internal/gwtool/gwtool.go 1-72
+@file plugins/search/search.go 1-50
 @file plugins/tools/tools.go 1-30
-@file internal/gwbudget/gwbudget.go 1-132
+@file internal/gwbudget/gwbudget.go 1-131
 @file plugins/budget/budget.go 1-48
 
 tool 点用 `Gate()` + `Serve(name)` 表达：
@@ -206,12 +206,12 @@ budget 点：`Limiting(who)` 对没有 key 或 key 没限额的请求返回 nil�
 @file internal/plugin/store.go 1-17
 @file internal/plugin/store.go 51-81
 @file internal/plugin/store.go 149-267
-@file internal/plugin/host.go 1-107
-@file internal/plugin/host.go 160-240
+@file internal/plugin/host.go 1-106
+@file internal/plugin/host.go 161-240
 @file internal/plugin/host.go 2304-2332
 @file internal/plugin/host.go 2368-2382
 @file internal/plugin/host.go 2566-2619
-@file internal/plugin/host.js 1-43
+@file internal/plugin/host.js 1-42
 
 磁盘上四样东西：`plugins.json`（用户加了哪些、开关、options、autoUpdate、prefer）、`plugins/`（bun 安装的包）、`plugin-auth.json`（OpenCode auth.json 形状，可以和 OpenCode 互相搬）、`plugin-tools.json`（上次加载时哪些插件给了工具，供 InUse 读而不必启动 host）。
 
@@ -223,19 +223,19 @@ budget 点：`Limiting(who)` 对没有 key 或 key 没限额的请求返回 nil�
 
 ## 14. 社区插件的能力面：装载、auths、hooks、工具、页面
 
-@file internal/plugin/host.js 1720-1901
+@file internal/plugin/host.js 1721-1900
 @file internal/plugin/host.js 2119-2161
 @file internal/plugin/host.js 1947-2070
 @file internal/plugin/host.js 2204-2300
 @file internal/plugin/host.js 2363-2487
 @file internal/plugin/providers.go 27-282
 @file internal/plugin/gateway.go 18-125
-@file internal/plugin/gateway.go 255-435
-@file internal/plugin/tools.go 21-53
+@file internal/plugin/gateway.go 255-434
+@file internal/plugin/tools.go 22-53
 @file internal/plugin/tools.go 55-110
 @file internal/plugin/page.go 15-110
 @file internal/plugin/page.go 139-239
-@file internal/plugin/agent.go 1-59
+@file internal/plugin/agent.go 1-58
 @file internal/plugin/bun.go 33-53
 
 装载：`loadPlugins` 并行加载每个插件（一个慢/卡不会拖住其他），每个插件先跑 `config` hook 再收集 hooks；`entries` 按 OpenCode 的入口规则找 index.ts/js/mjs/cjs；只有网关 hook 的包（`GatewayOnly`）不需要 OpenCode 入口。加载失败的插件记一条 error，不拖垮 host。
@@ -252,12 +252,12 @@ Bun 不在项目依赖里，是首次需要时下载的（`BunVersion` 固定，
 
 ## 15. 验证、边界，以及一个待确认的口径
 
-@file internal/pluginrt/pluginrt_test.go 20-150
+@file internal/pluginrt/pluginrt_test.go 20-149
 @file internal/pluginrt/config_test.go 35-190
 @file internal/pluginrt/schema_test.go 20-90
 @file internal/plugin/page.go 139-239
-@file internal/plugin/market.go 29-62
-@file internal/plugin/withdrawn.go 1-136
+@file internal/plugin/market.go 29-61
+@file internal/plugin/withdrawn.go 1-135
 @file internal/provider/migrate.go 283-345
 @file internal/provider/pluginsignin.go 25-72
 @file internal/provider/plugin_usage.go 330-419

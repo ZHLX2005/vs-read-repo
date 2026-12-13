@@ -10,8 +10,8 @@ created: 2026-12-13
 # magpie：Bun 运行时与 UI 插件
 
 > 仓库 yetone/magpie（Go + JavaScript），锚定 HEAD 6a9b0c26（2026-12-13）。
-> 本篇引用的文件在 3e5d6c01 与本 HEAD 之间逐字节未变（只有 `docs/reference.md`
-> 在无关章节改过），所以行号与另外四篇文档可以互换使用。
+> 八篇文档现在都锚定同一个 HEAD，行号可以互换使用；`docs/reference.md`、`internal/gui/api.go`、
+> `internal/gwmw/gwmw.go`、`internal/gateway/gateway.go` 在 3e5d6c01 之后改过，相关引用已按新 HEAD 重算。
 >
 > 这份计划回答四个问题，顺序就是四个部分：
 > 1. **magpie 为什么选 Bun？**（文档写了什么、结构上能推出什么、反面证据是什么）
@@ -36,7 +36,7 @@ created: 2026-12-13
 ## 2. 为什么是 Bun（一）：文档写下的理由与结构逼出来的理由
 
 @file site/public/docs/plugins.html 271-282
-@file docs/reference.md 1541-1548
+@file docs/reference.md 1550-1557
 @file internal/plugin/host.js 1719-1721
 @file internal/plugin/store.go 1195-1236
 @file internal/plugin/bun.go 33-53
@@ -48,7 +48,7 @@ created: 2026-12-13
 ## 3. 为什么是 Bun（二）：反面证据——有些 JS 故意不跑在 Bun 上
 
 @file docs/subsystems/gateway-middleware.md 1-3
-@file docs/reference.md 1769-1775
+@file docs/reference.md 1778-1784
 @file site/public/docs/plugins.html 899-905
 
 @note 最强的定位证据是反例：网关中间件（middleware）是 JavaScript，但**故意不跑在 Bun 上**，而是跑在 `moejs`——一个用 Go 写的 JS 引擎。原因写在文档里：它坐在每个请求和每个流式事件上，一个事件的钩子约一微秒，而「a round trip to Bun would cost tens」。这说明 Bun 在 magpie 里的定位不是「所有 JS 都放这」，而是「**做 I/O 的插件代码**」——签登录、列模型、发请求这些一次几秒的事；热路径上的钩子宁可换一个进程内引擎。读懂了这条边界，才知道第 2 步那些「为什么是 Bun」的理由为什么成立。

@@ -8,7 +8,7 @@
 | 项 | 值 |
 | --- | --- |
 | 参考仓库 | `D:\a_other\nxkvrepo\magpie`（GitHub: `yetone/magpie`，Go 项目） |
-| HEAD | `3e5d6c017baca9132da41f349a7cca3a47e0c835`（2026-12-12，`sessions: a thinned long line is gathered in a pooled buffer…`） |
+| HEAD | `6a9b0c266c5fa0681326000abc38f2df4c0219a0`（2026-12-13） |
 | 语言 | Go（后端 + CLI + 网关），窗口前端是原生 JS（`internal/gui/assets/`），插件运行时是 Bun/TypeScript |
 
 > 注意：本机另有一个同名但完全无关的项目（Windows 超分工具 `Blinue/Magpie`，C++/HLSL）。
@@ -39,7 +39,7 @@
 `.vs-read-repo/plans/`、`.vs-read-repo/readings/`，或用命令面板的
 「Read Repo: 导入阅读计划」导入。
 
-行号锚定在 HEAD `3e5d6c01`。magpie 迭代很快，行号会漂移；对不上时用 `@note` 里的符号名
+行号锚定在 HEAD `6a9b0c26`。magpie 迭代很快，行号会漂移；对不上时用 `@note` 里的符号名
 （函数名 / 类型名）在文件里搜，比行号可靠。
 
 ## 一句话结论

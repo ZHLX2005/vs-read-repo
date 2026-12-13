@@ -8,7 +8,7 @@
 | 项 | 值 |
 | --- | --- |
 | 参考仓库 | `D:\a_other\nxkvrepo\magpie`（GitHub: `yetone/magpie`，Go 项目） |
-| HEAD | `3e5d6c017baca9132da41f349a7cca3a47e0c835`（2026-12-12） |
+| HEAD | `6a9b0c266c5fa0681326000abc38f2df4c0219a0`（2026-12-13） |
 | 相关代码 | `internal/gui/`（Go + 内嵌前端 `internal/gui/assets/`） |
 | 权威文档 | `docs/subsystems/gui-shell.md` |
 
@@ -38,7 +38,7 @@
 也可以绕过文档库模式：把 `plans/`、`readings/` 下的文件复制进 magpie 工作区的
 `.vs-read-repo/plans/`、`.vs-read-repo/readings/`，或用命令面板「Read Repo: 导入阅读计划」导入。
 
-行号锚定 HEAD `3e5d6c01`。magpie 迭代很快，行号会漂移；对不上时用 `@note` 里的符号名
+行号锚定 HEAD `6a9b0c26`。magpie 迭代很快，行号会漂移；对不上时用 `@note` 里的符号名
 （函数名 / 类型名）在文件里搜，比行号可靠。
 
 ## 一句话结论

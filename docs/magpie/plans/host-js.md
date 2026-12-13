@@ -9,7 +9,7 @@ created: 2026-12-13
 
 # magpie 社区插件宿主 host.js 阅读顺序
 
-> 仓库 yetone/magpie（Go + JavaScript），锚定 HEAD 3e5d6c01。所有路径相对仓库根目录。
+> 仓库 yetone/magpie（Go + JavaScript），锚定 HEAD 6a9b0c26。所有路径相对仓库根目录。
 > 对象是社区插件宿主：Go 侧的 `internal/plugin/host.go`（2825 行）与 Bun 侧
 > `internal/plugin/host.js`（4886 行）。这份计划专门讲 **Node.js / Bun 相关的开发逻辑**：
 > 子进程协议、流控、事件循环纪律、fetch 拦截、auth 文件并发、动态加载、工具转换。
@@ -20,7 +20,7 @@ created: 2026-12-13
 
 ## 1. 边界：Go 是父进程，Bun 是子进程
 
-@file internal/plugin/host.js 1-43
+@file internal/plugin/host.js 1-42
 @file internal/plugin/host.go 55-95
 @file internal/plugin/host.go 1332-1368
 @note host.js 顶部的注释就是协议规范：一行一个 JSON；magpie → host 是 {id, method, params}，host 回 {id, result} 或 {id, error}；fetch 先回 head 再回 chunk（base64）；abort 取消，credit 归还额度。Go 侧用 stdin/stdout 两根管道接上，stderr 单独读走当日志。
@@ -108,7 +108,7 @@ created: 2026-12-13
 
 ## 11. 加载插件：入口规则、并行、config hook
 
-@file internal/plugin/host.js 1719-1901
+@file internal/plugin/host.js 1719-1900
 @file internal/plugin/host.js 2119-2160
 @note loadPlugins 并行加载每个插件（一个慢/卡不拖住其他），每个插件有独立的加载超时；entries 按 OpenCode 的规则找入口（exports["./server"]、main、exports["."]、index.*），servers 从模块里取插件函数。只提供网关钩子的包（GatewayOnly）不需要 OpenCode 入口。config hook 串行执行，因为后一个可能基于前一个的配置。auths() 决定同一个 provider id 由哪个插件服务：后加载的覆盖先加载的，但第三方包不能从 @magpie-community 手里抢，除非用户在 prefer 里指定。
 @learn 「并行加载、串行配置」是插件系统常见的折中：加载彼此独立，配置有顺序依赖。
@@ -123,7 +123,7 @@ created: 2026-12-13
 
 ## 13. 工具转换：zod → JSON Schema → MCP
 
-@file internal/plugin/host.js 2196-2410
+@file internal/plugin/host.js 2196-2409
 @note 插件的工具是 OpenCode 的 tool hook：{tool: {name: {description, args, execute}}}，args 是 zod shape 或 JSON Schema。jsonSchema 手写遍历 zod v3/v4 的内部结构（_def / _zod.def），转成 JSON Schema；读不懂的返回 {}（任意值）。runTool 先用 zod 解析参数（填默认值、拒绝错参），再在超时/取消下执行，最后把返回值转成 MCP content parts（text/image/audio/resource）。
 @learn 把「校验」和「执行」分开：先 safeParse 再 execute，错误信息才能落到具体参数。
 @habit 写工具适配层，先确认「参数从哪种 schema 来、失败怎么报」。
@@ -150,8 +150,8 @@ created: 2026-12-13
 @file internal/plugin/host.js 29-40
 @file internal/plugin/host.js 1958-1990
 @file internal/plugin/host.js 2050-2060
-@file internal/plugin/host.js 2170-2195
-@file internal/plugin/host.js 2363-2410
+@file internal/plugin/host.js 2170-2194
+@file internal/plugin/host.js 2363-2409
 @note 读 host.js 需要认得的几样东西：
   AsyncLocalStorage（node:async_hooks）——把「当前请求的代理 / 账号 / 登录 signal」隐式带到任意深的调用里；
   AbortController + AbortSignal.any/timeout——超时与多来源取消的组合，所有 fetch/hook/工具都靠它停；
@@ -168,11 +168,11 @@ created: 2026-12-13
 
 @file internal/plugin/host_test.go 266-397
 @file internal/plugin/host_test.go 515-735
-@file internal/plugin/host_test.go 1368-1448
+@file internal/plugin/host_test.go 1368-1447
 @file internal/plugin/chunk_frame_test.go 1-94
-@file internal/plugin/gateway_test.go 181-255
+@file internal/plugin/gateway_test.go 181-254
 @file internal/plugin/fetch_closed_test.go 71-145
-@file docs/subsystems/provider-plugins.md 299-345
+@file docs/subsystems/provider-plugins.md 299-344
 @note 验收集中在 Go 侧：host_test.go 覆盖写失败唤醒、读行上限、head 信封、credit 边界、准入上限、取消；chunk_frame_test.go 守住快路径与慢路径一致；gateway_test.go 覆盖「钩子不能注册工具/改 model」和容量释放；fetch_closed_test.go 覆盖连接被重置时的报错归属。provider-plugins.md 的「Two plugins for one provider id」「A plugin that is slow or stuck」是这套机制的权威说明。
 @learn 并发/流式代码的测试要盯「上限」和「取消」，而不是只看正常返回。
 @habit 读完一个协议实现，去测试里找它最怕的那几个数字（窗口、帧大小、行上限）。

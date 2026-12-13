@@ -37,7 +37,23 @@
   `console` 的改写、`opens.js` preload、auth 文件的「读不到≠空」、钩子禁止清单、
   内存超界换宿主等点位，并指出唯一名副其实的沙箱是插件页面 iframe（且不覆盖同一包的
   请求钩子）。另标注一处文档口径不一致：`plugin-tools.md` 仍写「55s」，代码是 10 分钟。
-- 文档库组内主题从三个增至五个：`docs/magpie/README.md` 的主题表、`docs/README.md`
+- **三个针对性追问专题**（各配计划 + 源码解析，行号锚定 magpie HEAD `6a9b0c26`）：
+  - `docs/magpie/plans/host-starton.md` + `readings/host-starton.md`：把 `internal/plugin/host.go`
+    的 `startOn`（1319–1502）按函数体拆成结构体、启动准备、数据构建、四个 goroutine、
+    `init` 与插件清单、记账、结束七个部分，18 步逐段对照源码与设计理由。
+  - `docs/magpie/plans/host-js-go.md` + `readings/host-js-go.md`：回答 `host.js` 与 `host.go`
+    的关系——同一条 JSON 行协议的两端，Go 管进程生死/配额/持久化，Bun 子进程管插件 import/
+    请求发送/分帧，8 步读完协议定义到崩溃传播。
+  - `docs/magpie/plans/ui-framework-go.md` + `readings/ui-framework-go.md`：回答前端用什么框架、
+    桌面端为什么有 Go 文件——原生 JS（`app.js` 第一行「No framework」）+ Wails v3 把 Go 当宿主，
+    页面 `go:embed` 进二进制，同一份 Go 二进制兼着网关、CLI、TUI，9 步读完。
+- **`scripts/line-ref.mjs`：按行号标记源码的小工具**。两种用法：
+  `node scripts/line-ref.mjs <文件> [起始行] [结束行]` 打印「临时行号文件」（`<行号>| <源码>`，
+  行号右对齐）照着抄行号；`--check` 全量校验文档里的每个 `@file`（文件存在、行号在范围内、
+  start ≤ end、首尾行非空），有问题以退出码 1 结束；`--dir` 可以重复给多个目录。
+  用它把 `docs/magpie` 下 16 份计划/解析的 851 处 `@file` 全部核对通过，并修掉了一批
+  写错的行号与首尾空行；`test/line-ref.test.ts` 覆盖打印格式与三种报错。
+- **文档库组内主题从三个增至八个**：`docs/magpie/README.md` 的主题表、`docs/README.md`
   的目录树与根 `README.md` 的说明同步更新。
 - **完整阅读流程文档**：侧栏「阅读计划」每份计划那一行右侧新增 📖 按钮（标题栏也有
   `Read Repo: 打开完整阅读流程`）。点它把计划展开成一份 `export/<id>-flow.md`：
@@ -70,6 +86,10 @@
   各仓库按组名自动绑定互不串。
 - **AI 只排阅读顺序**：规划提示词不再要求 AI 写 `@ask`，导入时清掉 AI 顺手写的
   `@ask` / `@answer`（连同缩进续行），并在提示里说明忽略了几行。
+- **magpie 文档行号统一重锚到 HEAD `6a9b0c26`**：参考仓库从 `3e5d6c01` 前进到 `6a9b0c26`
+  （84 个文件变动）。逐条比对后只重算了源内容确实变了的 16 处引用（`docs/reference.md`、
+  `internal/gui/api.go`、`internal/gwmw/gwmw.go`、`internal/gateway/gateway.go`），
+  并用旧/新内容逐字节比对确认其余引用未受影响。
 - 空状态条目可点击：计划树空 → 复制规划提示词。
 
 ### 迁移

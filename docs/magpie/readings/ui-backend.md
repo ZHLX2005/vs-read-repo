@@ -8,7 +8,7 @@ created: 2026-12-13
 
 # magpie UI 与后端通讯：源码解析
 
-> 对象：yetone/magpie（Go），HEAD 3e5d6c01。路径相对仓库根目录。
+> 对象：yetone/magpie（Go），HEAD 6a9b0c26。路径相对仓库根目录。
 > 这份是 `plans/ui-backend.md` 的配套源码解析：每节对应阅读计划里的一个主题，记协议、机制、失败边界，以及读的时候真正卡住的问题。
 > 行号锚定 HEAD，符号名比行号可靠。
 
@@ -53,9 +53,9 @@ magpie 的「前端」是一份内嵌的原生 JS 页面（`internal/gui/assets/
 
 ## 4. 省一次：同读去重与行增量
 
-@file internal/gui/api.go 4526-4566
-@file internal/gui/api.go 4568-4593
-@file internal/gui/api.go 4594-4719
+@file internal/gui/api.go 4541-4581
+@file internal/gui/api.go 4583-4607
+@file internal/gui/api.go 4609-4734
 @file internal/gui/assets/app.js 127-131
 
 读得多、变得少的接口（主要是 `sessions`、`sessions/stats`）做了两层省：
@@ -69,7 +69,7 @@ magpie 的「前端」是一份内嵌的原生 JS 页面（`internal/gui/assets/
 
 ## 5. 状态怎么写
 
-@file internal/gui/api.go 4310-4464
+@file internal/gui/api.go 4325-4479
 @file internal/gui/api.go 1666-1686
 @file internal/gui/statewrite.go 58-155
 @file internal/gui/laststate.go 123-138
@@ -84,8 +84,8 @@ magpie 的「前端」是一份内嵌的原生 JS 页面（`internal/gui/assets/
 
 ## 6. 一次请求内的共享，以及唯一的门
 
-@file internal/gui/api.go 4202-4210
-@file internal/gui/api.go 4212-4264
+@file internal/gui/api.go 4217-4225
+@file internal/gui/api.go 4227-4279
 
 `held` 中间件包住所有 `/api`：
 
@@ -100,7 +100,7 @@ magpie 的「前端」是一份内嵌的原生 JS 页面（`internal/gui/assets/
 
 @file internal/gui/assets/index.html 25-45
 @file internal/gui/assets/index.html 782-818
-@file internal/gui/assets/start.js 1-29
+@file internal/gui/assets/start.js 1-28
 @file internal/gui/api.go 1489-1654
 
 `index.html` 的加载顺序是有讲究的：
@@ -219,7 +219,7 @@ magpie 的「前端」是一份内嵌的原生 JS 页面（`internal/gui/assets/
 
 ## 15. 验证与边界
 
-@file docs/subsystems/gui-shell.md 2821-2900
+@file docs/subsystems/gui-shell.md 2821-2899
 @file internal/gui/web_test.go 1-40
 @file internal/gui/sessions_same_test.go 1-70
 @file internal/gui/pluginpage_test.go 1-60

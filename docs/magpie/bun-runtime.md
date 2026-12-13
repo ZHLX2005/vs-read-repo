@@ -20,8 +20,8 @@
 | 相关代码 | `internal/plugin/bun.go`（462 行）、`bunready.go`（345 行）、`bunupdate.go`（327 行）、`systemca.go`、`host.go`（2825 行）、`host.js`（4886 行）、`opens.js`、`pi.js`；UI 侧 `internal/pluginrt/`、`internal/gui/assets/kernel.js`、`pluginpages.js`、`pagebridge.js`、`internal/gui/pluginpage.go` |
 | 权威文档 | `docs/subsystems/provider-plugins.md`、`docs/subsystems/plugin-runtime.md`、`docs/subsystems/gateway-middleware.md`、`site/public/docs/plugins.html` |
 
-> 本篇引用的文件在 `3e5d6c01` 与 `6a9b0c26` 之间逐字节未变（只有 `docs/reference.md` 在无关章节改过），
-> 所以行号与另外四篇文档可以互换使用。
+> 八篇文档现在都锚定 HEAD `6a9b0c26`，行号可以互换使用。`docs/reference.md`、`internal/gui/api.go`、
+> `internal/gwmw/gwmw.go`、`internal/gateway/gateway.go` 在 `3e5d6c01` 之后改过，相关引用已按新 HEAD 重算。
 
 > 本机另有一个同名但完全无关的项目（Windows 超分工具 `Blinue/Magpie`，C++/HLSL）。
 > 本文档**只**关于 `yetone/magpie`。
@@ -46,7 +46,7 @@
 1. 用 VS Code 打开 `D:\a_other\nxkvrepo\magpie` 作为工作区；
 2. 让插件读到这份文档库：命令面板 → 「Read Repo: 选择文档库目录」，选 `D:\a_js\app_ext\vs-read-repo\docs`
    （或直接在用户设置里写 `vsr.libraryDir`，全局生效）；工作区名 `magpie` 与组目录同名，会自动绑定；
-3. 侧栏「阅读计划」现在有五份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件。
+3. 侧栏「阅读计划」现在有八份计划：插件系统、UI 与后端通讯、社区插件宿主 host.js、插件宿主沙箱与生命周期、Bun 运行时与 UI 插件，以及 startOn 解剖、host.js 与 host.go 的关系、前端框架与桌面端 Go。
 
 ## 和另外四篇的分工
 

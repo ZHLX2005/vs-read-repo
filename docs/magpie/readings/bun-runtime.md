@@ -11,7 +11,7 @@ created: 2026-12-13
 > 对象：yetone/magpie（Go + JavaScript），HEAD 6a9b0c26。路径相对仓库根目录。
 > 这份是 `plans/bun-runtime.md` 的配套解析，回答四个问题：为什么选 Bun、Bun 与 Node 的
 > 差别、Bun 在 Go 里怎么用、UI 插件怎么实现。行号锚定 HEAD；符号名比行号可靠。
-> 本篇引用的文件在 3e5d6c01 与 6a9b0c26 之间逐字节未变，可与另外四篇文档互换行号。
+> 八篇文档现在都锚定同一个 HEAD，行号可以互换使用。
 
 ## 1. 一句话概括与证据分级
 

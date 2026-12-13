@@ -9,7 +9,7 @@ created: 2026-12-13
 
 # magpie UI 与后端通讯：阅读顺序
 
-> 仓库 yetone/magpie（Go），锚定 HEAD 3e5d6c01。所有路径相对仓库根目录。
+> 仓库 yetone/magpie（Go），锚定 HEAD 6a9b0c26。所有路径相对仓库根目录。
 > 顺序设计：先看整体链路（一份进程内 JSON API）→ 请求怎么发、怎么省 → 状态怎么写 →
 > 读的复用与增量 → 前端怎么启动与轮询 → 原生窗口这层怎么接 → 插件页的沙箱桥 →
 > 浏览器模式与鉴权 → 测试与文档地图。
@@ -17,7 +17,7 @@ created: 2026-12-13
 ## 1. 全局：一份 JSON API，没有绑定生成器
 
 @file docs/subsystems/gui-shell.md 1-8
-@file docs/subsystems/gui-shell.md 63-75
+@file docs/subsystems/gui-shell.md 63-74
 @note 桌面应用是 Wails v3：一个托盘面板 + 一个主窗口，都加载同一份内嵌的前端（internal/gui/assets）。前端与 Go 之间不是 Wails 的绑定调用，而是同一个 http.Handler 上的 /api/* JSON 路由；没有 binding generator，也没有打包器。magpie web 把同一份页面喂给浏览器。先把这张总图记住，后面所有细节都挂在这条链上。
 @learn 前后端可以不靠绑定生成器：同一个 handler 上挂 /api/* JSON，桌面、web、托盘共用一份页面。
 @habit 读桌面应用先找「页面和 API 是不是同一个 origin」。
@@ -41,16 +41,16 @@ created: 2026-12-13
 ## 4. 省一次：同读去重、行增量、压缩
 
 @file internal/gui/assets/app.js 127-131
-@file internal/gui/api.go 4526-4566
-@file internal/gui/api.go 4568-4593
-@file internal/gui/api.go 4594-4719
+@file internal/gui/api.go 4541-4581
+@file internal/gui/api.go 4583-4607
+@file internal/gui/api.go 4609-4734
 @note 读得多、变得少的接口做了两层省：writeJSONSame 把整份回答的字节哈希成 X-Magpie-Tag，请求带 X-Magpie-Had=该 tag 且没变就回 X-Magpie-Same 且无 body，前端直接复用上次对象；writeJSONRows 对长列表再做行级增量，回 X-Magpie-Delta: key，列表里只放新增行，旧的连续段用 [from,count] 指代。不用 ETag/304 是因为 WebView2 不发 If-None-Match、Wails 把 304 变成 505。web 端另有 gzip。
 @learn 应用层自己做同读去重与行增量，是因为运行环境（WebView2 / Wails）不支持标准 HTTP 缓存。
 @habit 遇到「为什么不用标准方案」，先找注释里的平台限制。
 
 ## 5. 状态怎么写：state() 与 writeStateJSON
 
-@file internal/gui/api.go 4310-4464
+@file internal/gui/api.go 4325-4479
 @file internal/gui/api.go 1666-1686
 @file internal/gui/statewrite.go 58-155
 @file internal/gui/laststate.go 123-138
@@ -60,8 +60,8 @@ created: 2026-12-13
 
 ## 6. 一次请求内的共享：held 与 noFramedAPI
 
-@file internal/gui/api.go 4202-4210
-@file internal/gui/api.go 4212-4264
+@file internal/gui/api.go 4217-4225
+@file internal/gui/api.go 4227-4279
 @note held 中间件把一次 /api 请求里所有读共享一份 catalog 构建（provider.Hold）、共享已读文件（filememo.Hold）；写请求结束后 provider.Changed 丢掉缓存。noFramedAPI 用 Origin/Sec-Fetch-* 把「沙箱 iframe 或别的站点发来的 /api」挡掉——桌面窗口的 /api 没有 key，这是唯一的门。fail() 把错误统一成 {error, code,…}。
 @learn 一次请求内共享 catalog 构建与文件读取，能消掉重复工作；桌面窗口的安全模型是来源头，而不是鉴权。
 @habit 读性能优化先找「共享的生命周期」在哪。
@@ -70,7 +70,7 @@ created: 2026-12-13
 
 @file internal/gui/assets/index.html 25-45
 @file internal/gui/assets/index.html 782-818
-@file internal/gui/assets/start.js 1-29
+@file internal/gui/assets/start.js 1-28
 @file internal/gui/api.go 1489-1654
 @note index.html 先加载 boot.js/theme.js/omarchy.js（首帧前的语言、主题、字号），中段是各内置插件页的脚本，末尾 app.js → plugins.js → start.js。start.js 最后跑：magpie.start()、navHides()、决定首屏页、load()。boot.js 由 Go 现写（GET /boot.js），把语言/主题/字号/是否 web/是否 gateway 模式/折叠的侧栏组等塞进一个对象，让首帧就是对的，避免先英文后中文的闪动。
 @learn 首帧前的语言/主题由服务端现写的 boot.js 注入，避免先英文后中文的闪烁。
@@ -142,7 +142,7 @@ created: 2026-12-13
 
 ## 15. 怎么验证，以及文档地图
 
-@file docs/subsystems/gui-shell.md 2821-2900
+@file docs/subsystems/gui-shell.md 2821-2899
 @file internal/gui/web_test.go 1-40
 @file internal/gui/sessions_same_test.go 1-70
 @file internal/gui/pluginpage_test.go 1-60

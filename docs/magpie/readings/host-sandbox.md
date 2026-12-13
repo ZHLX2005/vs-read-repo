@@ -8,7 +8,7 @@ created: 2026-12-13
 
 # magpie 插件宿主：沙箱、生命周期与起作用的点位（源码解析）
 
-> 对象：yetone/magpie（Go + JavaScript），HEAD 3e5d6c01。路径相对仓库根目录。
+> 对象：yetone/magpie（Go + JavaScript），HEAD 6a9b0c26。路径相对仓库根目录。
 > 这份是 `plans/host-sandbox.md` 的配套解析，回答三个问题：
 > **有没有沙箱**、**生命周期怎么走**、**约束在哪几个点位真正生效**。
 > 行号锚定 HEAD，符号名比行号可靠。

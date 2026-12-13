@@ -14,12 +14,18 @@
       host-js.md
       host-sandbox.md
       bun-runtime.md
+      host-starton.md
+      host-js-go.md
+      ui-framework-go.md
     readings/             ← 配套的源码解析（旧版目录：仍读入 AI 上下文，侧栏不再单独成树）
       plugin-system.md
       ui-backend.md
       host-js.md
       host-sandbox.md
       bun-runtime.md
+      host-starton.md
+      host-js-go.md
+      ui-framework-go.md
     export/               ← 生成的「完整阅读流程」等派生文档（不参与列表）
   other-repo/
     plans/

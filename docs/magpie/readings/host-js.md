@@ -8,7 +8,7 @@ created: 2026-12-13
 
 # magpie 社区插件宿主 host.js：源码解析
 
-> 对象：yetone/magpie（Go + JavaScript），HEAD 3e5d6c01。路径相对仓库根目录。
+> 对象：yetone/magpie（Go + JavaScript），HEAD 6a9b0c26。路径相对仓库根目录。
 > 这份是 `plans/host-js.md` 的配套源码解析：讲清 Go 与 Bun 两个进程之间到底发生了什么，
 > 以及 host.js 里那些 Node.js 写法为什么必须那样写。
 > 行号锚定 HEAD，符号名比行号可靠。
@@ -26,7 +26,7 @@ magpie 的社区插件不是 Go 代码，而是 npm 包（OpenCode 风格的插�
 
 ## 2. 协议：三种消息形状
 
-@file internal/plugin/host.js 1-43
+@file internal/plugin/host.js 1-42
 @file internal/plugin/host.go 55-95
 
 host.js 顶部注释就是规范：
@@ -158,7 +158,7 @@ Go 侧：`push(m)` 校验 head 只许一次、headers 不超过 `maxHeadEntries=
 
 ## 10. 加载：入口规则与「谁服务这个 provider」
 
-@file internal/plugin/host.js 1719-1901
+@file internal/plugin/host.js 1719-1900
 @file internal/plugin/host.js 2119-2160
 
 `entries(target)` 按 OpenCode 的规则找入口：`package.json` 的 `exports["./server"]` → `main` → `exports["."]` → `index.ts/tsx/js/mjs/cjs`。找不到就报一个「这不是 OpenCode 或 magpie 插件」的错（如果只有 `bin`，提示它可能是 MCP server）。
@@ -192,7 +192,7 @@ Go 侧：`push(m)` 校验 head 只许一次、headers 不超过 `maxHeadEntries=
 
 ## 12. 工具：zod → JSON Schema → MCP
 
-@file internal/plugin/host.js 2196-2410
+@file internal/plugin/host.js 2196-2409
 
 `jsonSchema(z)` 手写遍历 zod v3（`_def.typeName`）和 v4（`_zod.def.type`）的内部结构，转成 JSON Schema：string/number/int/boolean/null/enum/literal/array/object/optional/nullable/default/union/record。读不懂的返回 `{}`（任意值）。`objectSchema` 处理 shape，`optionalIn` 判断字段是否必填。
 
@@ -229,7 +229,7 @@ Go 侧 `heavyBound()`：`min(heavyMB=512, max(容器内存限制的一半, 128))
 @file internal/plugin/host.js 29-40
 @file internal/plugin/host.js 1958-1990
 @file internal/plugin/host.js 2050-2060
-@file internal/plugin/host.js 2170-2195
+@file internal/plugin/host.js 2170-2194
 
 | 惯用法 | 在这份代码里干什么 | 为什么必须这样 |
 | --- | --- | --- |
@@ -250,11 +250,11 @@ Go 侧 `heavyBound()`：`min(heavyMB=512, max(容器内存限制的一半, 128))
 
 @file internal/plugin/host_test.go 266-397
 @file internal/plugin/host_test.go 515-735
-@file internal/plugin/host_test.go 1368-1448
+@file internal/plugin/host_test.go 1368-1447
 @file internal/plugin/chunk_frame_test.go 1-94
-@file internal/plugin/gateway_test.go 181-255
+@file internal/plugin/gateway_test.go 181-254
 @file internal/plugin/fetch_closed_test.go 71-145
-@file docs/subsystems/provider-plugins.md 299-345
+@file docs/subsystems/provider-plugins.md 299-344
 
 验收几乎全在 Go 侧，因为协议的另一端是可控的假子进程：
 
