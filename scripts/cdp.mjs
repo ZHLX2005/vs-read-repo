@@ -2,7 +2,7 @@
 // Playwright 不在项目依赖里：先找本地 node_modules，找不到就找本机常用的那个工具目录。
 const CANDIDATES = [
   'playwright',
-  'file:///D:/a_js/js_proj/nx-kv/.tool/playwright/node_modules/playwright/index.mjs',
+  ...(process.env.PLAYWRIGHT_PATH ? [process.env.PLAYWRIGHT_PATH] : []),
 ];
 
 export async function connectWorkbench(port = 9333) {

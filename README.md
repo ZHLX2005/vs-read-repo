@@ -132,8 +132,8 @@ node scripts/verify-ui.mjs .tool/shots
 ```
 
 脚本依赖 Playwright，但不在项目依赖里：`scripts/cdp.mjs` 先找本地 `node_modules`，
-找不到就找本机常用的那个工具目录（见文件里的候选表）。截图证据在
-`D:\a_js\js_proj\nx-kv\.tool\present\262\`。
+找不到再读环境变量 `PLAYWRIGHT_PATH`（指向一个 playwright 的 `index.mjs`）。截图输出到
+`node scripts/verify-ui.mjs <输出目录>` 指定的目录。
 
 ### 代码分层
 
