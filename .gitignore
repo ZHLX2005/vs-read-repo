@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.vsix
+.tool/
+temp/
+.DS_Store

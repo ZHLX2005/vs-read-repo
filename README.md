@@ -1,0 +1,131 @@
+# Read Repo（vs-read-repo）
+
+给「读一个大型开源项目」这件事做的一套轻量工具：**AI 排阅读顺序 → 侧栏按顺序点着跳 → 边读边提问 → 把整个文件夹喂给 AI → 回答回填**。
+
+所有数据都是普通 Markdown 文件，落在工作区的 `.vs-read-repo/` 目录里。没有数据库、没有隐藏状态、可以进 Git、可以给任意 AI 读。
+
+---
+
+## 它长什么样
+
+```
+左侧活动栏  📖 Read Repo
+├─ 阅读计划
+│  └─ deepseek-harness 阅读顺序        ← 一份计划
+│     ├─ 1. 怎么跑起来                  ← 一个步骤
+│     │  ├─ README.md:1-40             ← 点一下跳到那几行
+│     │  └─ src/cli.ts:1-60
+│     └─ 2. 核心调度器
+└─ 批注与提问
+   └─ src/core/scheduler.ts
+      └─ 1. src/core/scheduler.ts:20-140
+         ├─ 📄 src/core/scheduler.ts:20-140
+         ├─ ❓ 这个重试次数从哪来？
+         └─ 💬 来自配置项 retry.max
+```
+
+## 为什么是「Markdown + 一点 DSL」
+
+需求里两条同时成立：**语法要透明**（AI 能快速生成、人能一眼看懂），**文件要能单独读**（离开 VS Code 也读得懂）。
+
+所以格式选的是 **Markdown + 行首指令**（叫 VSR DSL）：
+
+- AI 会写 Markdown，不用教它新语法；指令就六条，一次说明就够。
+- 文件在 GitHub / Obsidian / 任何编辑器里都是正常 Markdown，逐字可读。
+- 想换工具链（自己写脚本、喂给别的 agent）时，格式不绑死在插件上。
+
+没有引入 `.vsr` 这类私有扩展名，是刻意取舍：**私有扩展名会让人工编辑和第三方工具都变难**，而这里省下的那点"专业感"不值这个代价。
+
+## VSR DSL
+
+行首指令，格式 `@关键字 载荷`：
+
+| 指令 | 含义 | 示例 |
+| --- | --- | --- |
+| `@file` | 定位文件与行号 | `@file src/core/parse.ts 12-40` |
+| `@note` | 要点 | `@note 这里是唯一的调度入口` |
+| `@ask` | 提问（会被收集给 AI） | `@ask 这个重试次数从哪来？` |
+| `@answer` | 回答 | `@answer 来自配置项 retry.max` |
+| `@tag` | 自由标签 | `@tag 性能` |
+| `@status` | 状态标记 | `@status answered` |
+
+行号写法等价：`a.ts:12`、`a.ts 12`、`a.ts 12-40`，也支持 `@file path=a.ts line=12-40`。
+
+结构约定：
+
+- 一级标题 = 文档标题；二级标题（`## 1. 标题`）= 一个步骤 / 一条批注，**序号即顺序**。
+- 一个步骤可以有多个 `@file`，表示这一步要读这几处。
+- `@ask` 与 `@answer` 成对：提问在前，回答在后。没回答的提问会被单独收集成"待回答清单"。
+- 不认识的行首指令按普通正文处理，AI 偶尔写错也不会把文件搞坏。
+
+## 落盘结构
+
+```
+.vs-read-repo/
+  README.md          目录说明（自动生成）
+  plans/*.md         阅读计划，一份计划一个文件
+  notes/*.md         批注与提问，每个被读的文件一份，条目按提问顺序追加
+  export/*.md        导出的纯 Markdown（去掉指令标记）
+```
+
+文件名规则：`notes/` 里的文件名由被读文件的路径转义而来（`src/core/scheduler.ts` → `notes/src__core__scheduler.ts.md`），所以一份文件的所有批注天然聚在一起。
+
+## 用法
+
+1. **初始化**：命令面板 → `Read Repo: 初始化阅读仓库`。
+2. **要一份阅读顺序**：命令面板 → `Read Repo: 复制「AI 规划阅读顺序」提示词`。
+   提示词里带上了仓库的文件清单和 DSL 语法，粘给任意 AI 即可。
+3. **导入 AI 的结果**：命令面板 → `Read Repo: 从剪贴板导入阅读计划`。
+   导入前会校验（有没有步骤、`@file` 能不能解析），有问题会先告诉你。
+4. **按顺序读**：左侧「阅读计划」展开步骤，点任意文件条目 → 直接跳到那一行。
+   也可以在阅读视图（`打开阅读视图`）里点带下划线的路径。
+5. **边读边问**：在编辑器里选中几行 → 右键 `Read Repo: 对当前文件提问`（或 `添加批注`）。
+   提问按顺序追加进该文件的批注文档。
+6. **让 AI 回答**：`Read Repo: 复制未回答的问题` 或 `复制 AI 上下文（整个阅读仓库）`，
+   粘给 AI，把回答拿回来。
+7. **回填**：`Read Repo: 回填 AI 回答` → 选问题 → 粘贴回答 → 回答写回原条目。
+
+另外：`.vs-read-repo/` 里的 `@file` 路径在编辑器里**可以直接点**（DocumentLink），不用回侧栏。
+
+## 配置
+
+| 配置项 | 默认 | 说明 |
+| --- | --- | --- |
+| `vsr.rootDir` | `.vs-read-repo` | 阅读仓库目录（相对工作区根目录） |
+| `vsr.planPromptExtra` | `""` | 附加到规划提示词末尾的要求（阅读目标、偏好语言等） |
+| `vsr.planPromptFileLimit` | `400` | 规划提示词里附带的文件清单条数上限 |
+
+## 开发
+
+```bash
+npm install
+npm run typecheck     # tsc --noEmit（strict）
+npm run build         # esbuild 打包到 dist/extension.js
+npm test              # node --test（核心层纯函数单测，不需要开 VS Code）
+npm run verify        # typecheck + build + test
+npm run package       # 打 VSIX（@vscode/vsce）
+```
+
+跑起来看：
+
+```bash
+code --extensionDevelopmentPath=. <某个工作区>
+```
+
+### 代码分层
+
+```
+src/core/      纯函数：解析、编辑、上下文、渲染。不 import vscode，可直接 node --test
+src/storage/   落盘：读写 .vs-read-repo/
+src/views/     侧栏树 + 阅读视图 webview
+src/providers/ 文档链接（@file 可点击）
+src/extension.ts 命令注册与装配
+```
+
+核心层不依赖 `vscode` 是有意的：解析和编辑逻辑是这个扩展最容易出错的部分，脱离 GUI 单测才跑得快。
+
+## 已知边界
+
+- 单工作区（多根工作区只取第一个根）。
+- 批注按"被读的文件"归类，跨文件的同一问题会记在各自文件下。
+- 插件不自带 AI 调用：它负责把上下文准备好、把回答收回来，AI 本身用你习惯的工具。

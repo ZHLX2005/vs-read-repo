@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "scopeName": "text.html.markdown.vsr",
+  "injectionSelector": "L:text.html.markdown",
+  "patterns": [
+    {
+      "include": "#vsr-directive"
+    }
+  ],
+  "repository": {
+    "vsr-directive": {
+      "match": "^\\s*(@)(file|ask|answer|note|tag|status)\\b\\s*(.*)$",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.keyword.markdown"
+        },
+        "2": {
+          "name": "keyword.control.vsr"
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "^[^\\s:]+(:\\d+(-\\d+)?)?",
+              "name": "markup.underline.link.vsr"
+            },
+            {
+              "match": "^.*$",
+              "name": "string.unquoted.vsr"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

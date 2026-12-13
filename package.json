@@ -1,0 +1,219 @@
+{
+  "name": "vs-read-repo",
+  "displayName": "Read Repo — 大型开源项目阅读向导",
+  "description": "为大型开源项目生成有序阅读计划：AI 排顺序、侧栏一键跳转、对文件提问、批注透明落盘为 Markdown。",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Education"
+  ],
+  "keywords": [
+    "code reading",
+    "annotation",
+    "documentation",
+    "ai",
+    "markdown"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vsr",
+          "title": "Read Repo",
+          "icon": "media/activity-bar.svg"
+        }
+      ]
+    },
+    "views": {
+      "vsr": [
+        {
+          "id": "vsr.plans",
+          "name": "阅读计划"
+        },
+        {
+          "id": "vsr.notes",
+          "name": "批注与提问"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "vsr.init",
+        "title": "初始化阅读仓库",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.newPlan",
+        "title": "新建阅读计划",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.promptForPlan",
+        "title": "复制「AI 规划阅读顺序」提示词",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.importPlan",
+        "title": "从剪贴板导入阅读计划",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.addAnnotation",
+        "title": "对当前文件添加批注",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.askAboutFile",
+        "title": "对当前文件提问",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.applyAnswer",
+        "title": "回填 AI 回答",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.copyAiContext",
+        "title": "复制 AI 上下文（整个阅读仓库）",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.copyOpenQuestions",
+        "title": "复制未回答的问题",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.openLocation",
+        "title": "跳转到代码位置",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.openReadingView",
+        "title": "打开阅读视图",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.exportMarkdown",
+        "title": "导出为纯 Markdown",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.revealInExplorer",
+        "title": "在资源管理器中显示",
+        "category": "Read Repo"
+      },
+      {
+        "command": "vsr.refresh",
+        "title": "刷新",
+        "category": "Read Repo",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "vsr.newPlan",
+          "when": "view == vsr.plans",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vsr.promptForPlan",
+          "when": "view == vsr.plans",
+          "group": "navigation@2"
+        },
+        {
+          "command": "vsr.importPlan",
+          "when": "view == vsr.plans",
+          "group": "navigation@3"
+        },
+        {
+          "command": "vsr.copyAiContext",
+          "when": "view == vsr.notes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vsr.refresh",
+          "when": "view == vsr.plans || view == vsr.notes",
+          "group": "navigation@9"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "vsr.addAnnotation",
+          "when": "editorTextFocus",
+          "group": "1_vsr@1"
+        },
+        {
+          "command": "vsr.askAboutFile",
+          "when": "editorTextFocus",
+          "group": "1_vsr@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "vsr.addAnnotation",
+          "group": "1_vsr@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Read Repo",
+      "properties": {
+        "vsr.rootDir": {
+          "type": "string",
+          "default": ".vs-read-repo",
+          "description": "阅读仓库目录（相对工作区根目录）。所有内容都是普通 Markdown 文件，透明可读。"
+        },
+        "vsr.planPromptExtra": {
+          "type": "string",
+          "default": "",
+          "description": "附加到「AI 规划阅读顺序」提示词末尾的自定义要求（阅读目标、偏好语言等）。"
+        },
+        "vsr.planPromptFileLimit": {
+          "type": "number",
+          "default": 400,
+          "description": "生成规划提示词时，附带给 AI 的文件清单条数上限。"
+        }
+      }
+    },
+    "grammars": [
+      {
+        "language": "markdown",
+        "scopeName": "text.html.markdown.vsr",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "path": "./syntaxes/vsr-injection.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "watch": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/",
+    "verify": "npm run typecheck && npm run build && npm run test",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.2",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}
