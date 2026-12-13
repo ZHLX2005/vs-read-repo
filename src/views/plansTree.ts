@@ -2,6 +2,14 @@ import * as vscode from 'vscode';
 import type { RepoStore } from '../storage/store.ts';
 import { sectionLocations } from '../core/parse.ts';
 import { locationItem } from './items.ts';
+import type { SourceLocation } from '../core/types.ts';
+
+/** 步骤行右侧的定位摘要：路径 + 行号 */
+function describeLocation(loc: SourceLocation): string {
+  if (!loc.start) return loc.path;
+  const range = loc.end && loc.end !== loc.start ? `${loc.start}-${loc.end}` : `${loc.start}`;
+  return `${loc.path}:${range}`;
+}
 
 type Node =
   | { type: 'plan'; relPath: string }
@@ -66,7 +74,7 @@ export class PlansTreeProvider implements vscode.TreeDataProvider<vscode.TreeIte
           const id = `step:${node.relPath}:${section.line}`;
           this.nodes.set(id, { type: 'step', relPath: node.relPath, line: section.line });
           const item = new vscode.TreeItem(`${order}${section.title}`, vscode.TreeItemCollapsibleState.Collapsed);
-          item.description = locs.length ? locs[0].path : `${section.directives.length} 条指令`;
+          item.description = locs.length ? describeLocation(locs[0]) : `${section.directives.length} 条指令`;
           item.tooltip = new vscode.MarkdownString(
             [`**${order}${section.title}**`, '', ...locs.map((l) => `- \`${l.path}\``)].join('\n'),
           );

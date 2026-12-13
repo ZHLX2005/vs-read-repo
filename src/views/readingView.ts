@@ -1,8 +1,20 @@
 import * as vscode from 'vscode';
 import type { RepoStore } from '../storage/store.ts';
 import { renderDocument } from '../core/render.ts';
+import { buildAiContext } from '../core/context.ts';
+import { parseDocument } from '../core/parse.ts';
 
 const panels = new Map<string, ReadingViewPanel>();
+
+async function titleOf(store: RepoStore, relPath: string): Promise<string> {
+  const uri = store.absUri(relPath);
+  if (!uri) return relPath;
+  try {
+    return parseDocument(await store.read(uri)).title;
+  } catch {
+    return relPath.split('/').pop() ?? relPath;
+  }
+}
 
 export class ReadingViewPanel {
   private readonly disposables: vscode.Disposable[] = [];
@@ -32,7 +44,7 @@ export class ReadingViewPanel {
     }
     const panel = vscode.window.createWebviewPanel(
       'vsr.readingView',
-      relPath.split('/').pop() ?? relPath,
+      `阅读视图 · ${await titleOf(store, relPath)}`,
       { viewColumn: vscode.ViewColumn.Active, preserveFocus: false },
       { enableScripts: true, enableCommandUris: true, retainContextWhenHidden: true },
     );
@@ -62,11 +74,17 @@ export class ReadingViewPanel {
       await this.refresh();
       return;
     }
+    if (msg.type === 'openSource') {
+      const uri = this.store.absUri(this.relPath);
+      if (!uri) return;
+      const doc = await vscode.workspace.openTextDocument(uri);
+      await vscode.window.showTextDocument(doc, { preview: true });
+      return;
+    }
     if (msg.type === 'copyContext') {
       const docs = await this.store.listDocs();
-      const { buildAiContext } = await import('../core/context.ts');
       await vscode.env.clipboard.writeText(buildAiContext(docs));
-      vscode.window.showInformationMessage('AI 上下文已复制到剪贴板');
+      vscode.window.showInformationMessage(`AI 上下文已复制（${docs.length} 份文档）`);
     }
   }
 
@@ -82,6 +100,12 @@ export class ReadingViewPanel {
   body { font-family: var(--vscode-font-family); color: var(--vscode-foreground); padding: 0 24px 48px; line-height: 1.7; }
   .head { position: sticky; top: 0; background: var(--vscode-editor-background); padding: 16px 0 8px; border-bottom: 1px solid var(--vscode-panel-border); }
   .head h1 { font-size: 20px; margin: 0 0 8px; }
+  .toolbar { display: flex; gap: 8px; padding: 12px 0 4px; }
+  .toolbar button { font-family: var(--vscode-font-family); font-size: 12px; color: var(--vscode-button-foreground, #fff);
+    background: var(--vscode-button-background, #0e639c); border: 1px solid var(--vscode-contrastBorder, transparent);
+    border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  .toolbar button:hover { background: var(--vscode-button-hoverBackground, #1177bb); }
+  .toolbar .spacer { flex: 1; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); }
   .step { border: 1px solid var(--vscode-panel-border); border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
@@ -100,13 +124,18 @@ export class ReadingViewPanel {
 </style>
 </head>
 <body>
+<div class="toolbar">
+  <button id="copy">复制 AI 上下文</button>
+  <button id="open">打开原文</button>
+  <button id="refresh">刷新</button>
+  <span class="spacer"></span>
+</div>
 ${body}
 <script>
   const vscode = acquireVsCodeApi();
-  window.addEventListener('message', (event) => {
-    const msg = event.data;
-    if (msg && msg.type === 'command') { vscode.postMessage(msg); }
-  });
+  for (const [id, type] of [['copy', 'copyContext'], ['open', 'openSource'], ['refresh', 'refresh']]) {
+    document.getElementById(id).addEventListener('click', () => vscode.postMessage({ type }));
+  }
 </script>
 </body>
 </html>`;

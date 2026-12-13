@@ -53,17 +53,20 @@
       },
       {
         "command": "vsr.newPlan",
-        "title": "新建阅读计划",
+        "title": "新建计划",
+        "icon": "$(add)",
         "category": "Read Repo"
       },
       {
         "command": "vsr.promptForPlan",
-        "title": "复制「AI 规划阅读顺序」提示词",
+        "title": "复制规划提示词",
+        "icon": "$(lightbulb)",
         "category": "Read Repo"
       },
       {
         "command": "vsr.importPlan",
-        "title": "从剪贴板导入阅读计划",
+        "title": "导入阅读计划",
+        "icon": "$(download)",
         "category": "Read Repo"
       },
       {
@@ -83,7 +86,8 @@
       },
       {
         "command": "vsr.copyAiContext",
-        "title": "复制 AI 上下文（整个阅读仓库）",
+        "title": "复制 AI 上下文",
+        "icon": "$(copy)",
         "category": "Read Repo"
       },
       {

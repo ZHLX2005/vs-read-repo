@@ -67,8 +67,9 @@ function renderSection(section: Section): string {
 export function renderDocument(text: string): string {
   const doc: VsrDocument = parseDocument(text);
   const meta = doc.meta;
+  // 只留有信息量的元数据：kind/id/title 与标题重复，不上屏
   const metaRows = Object.entries(meta)
-    .filter(([k]) => k !== 'vsr')
+    .filter(([k]) => !['vsr', 'kind', 'id', 'title'].includes(k))
     .map(([k, v]) => `<span class="chip">${escapeHtml(k)}: ${escapeHtml(String(v))}</span>`)
     .join(' ');
 

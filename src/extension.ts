@@ -7,6 +7,7 @@ import { VsrDocumentLinkProvider } from './providers/documentLinks.ts';
 import { buildAiContext, buildOpenQuestionContext, collectOpenQuestions } from './core/context.ts';
 import { appendAnswer, appendEntry, ensureFrontMatter, notesTemplate, planTemplate, validateDoc } from './core/edit.ts';
 import { planPrompt } from './core/spec.ts';
+import { toPlainMarkdown } from './core/export.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
   const store = new RepoStore();
@@ -72,7 +73,8 @@ export function activate(context: vscode.ExtensionContext): void {
     const uris = await vscode.workspace.findFiles('**/*', '**/{node_modules,.git,dist,build,out,target,.next,vendor}/**', limit + 1);
     const fileList = uris
       .map((u) => vscode.workspace.asRelativePath(u, false).replace(/\\/g, '/'))
-      .filter((p) => !p.includes('/.'))
+      // 隐藏目录（含阅读仓库自己）与点文件不喂给 AI
+      .filter((p) => !p.split('/').some((seg) => seg.startsWith('.')))
       .sort();
     const extra = vscode.workspace.getConfiguration('vsr').get<string>('planPromptExtra') ?? '';
     const prompt = planPrompt({
@@ -314,33 +316,4 @@ export function slugify(input: string): string {
       .replace(/^-|-$/g, '')
       .toLowerCase() || 'doc'
   );
-}
-
-/** 去掉 front-matter，把指令行转成人类可读的纯 Markdown */
-export function toPlainMarkdown(text: string): string {
-  const lines = text.split(/\r?\n/);
-  const out: string[] = [];
-  let inFrontMatter = false;
-  let frontMatterDone = false;
-  for (const line of lines) {
-    if (!frontMatterDone && line.trim() === '---') {
-      if (inFrontMatter) {
-        frontMatterDone = true;
-        continue;
-      }
-      inFrontMatter = true;
-      continue;
-    }
-    if (inFrontMatter && !frontMatterDone) continue;
-    const m = /^[ \t]*@(file|ask|answer|note|tag|status)[ \t]*(.*)$/.exec(line);
-    if (m) {
-      const [kind, payload] = [m[1], m[2]];
-      const prefix =
-        kind === 'file' ? '📄' : kind === 'ask' ? '❓' : kind === 'answer' ? '💬' : kind === 'note' ? '📝' : '•';
-      out.push(`${prefix} ${payload}`);
-      continue;
-    }
-    out.push(line);
-  }
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }

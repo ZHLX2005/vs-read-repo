@@ -109,8 +109,31 @@ npm run package       # 打 VSIX（@vscode/vsce）
 跑起来看：
 
 ```bash
-code --extensionDevelopmentPath=. <某个工作区>
+code --extensionDevelopmentPath=. examples/sample-workspace
 ```
+
+### UI 实测脚本
+
+`scripts/verify-ui.mjs` 用 CDP 驱动**真实 VS Code** 跑一遍主流程并截图
+（点侧栏 → 展开步骤 → 跳到代码行 → 提问 → 复制上下文 → 打开阅读视图 →
+导入计划 → 回填回答 → 导出纯 Markdown → 复制规划提示词），
+落盘结果直接打印出来对照 `.vs-read-repo/`。
+
+```bash
+# 1) 用隔离 profile 起 VS Code（别用自己的配置目录）
+code --extensionDevelopmentPath=. \
+     --user-data-dir=<临时目录>/user-data \
+     --extensions-dir=<临时目录>/extensions \
+     --remote-debugging-port=9333 \
+     examples/sample-workspace
+
+# 2) 另开一个终端跑脚本
+node scripts/verify-ui.mjs .tool/shots
+```
+
+脚本依赖 Playwright，但不在项目依赖里：`scripts/cdp.mjs` 先找本地 `node_modules`，
+找不到就找本机常用的那个工具目录（见文件里的候选表）。截图证据在
+`D:\a_js\js_proj\nx-kv\.tool\present\262\`。
 
 ### 代码分层
 
