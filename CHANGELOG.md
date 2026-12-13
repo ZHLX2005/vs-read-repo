@@ -6,6 +6,16 @@
 
 ### 新增
 
+- **Bun 运行时与 UI 插件专题**：`docs/magpie/plans/bun-runtime.md` + `readings/bun-runtime.md`，
+  19 步回答四个问题：magpie 为什么选 Bun（把「文档明说的 / 结构逼出来的 / 反面证据」
+  分开写——文档只说 Bun 能直接跑 TypeScript、能当 npm 安装器；结构上 Go 桌面应用不能
+  要求装 Node，所以要能自下载自校验；反面证据是网关中间件故意不跑 Bun，跑 Go 里的 moejs）、
+  Bun 与 Node 在本仓库里观察得到的六处差别（证书、SOCKS 代理、`*_PROXY` 只读一次、
+  重定向、http2、Windows 写文件，每处都带补丁和 issue 号）、Bun 在 Go 里怎么下载校验
+  启动（固定版本 + 每平台 SHA-256 + 落盘校验 + 后台下载 + 有界等待 + PATH 兜底 +
+  state.json 四字段状态机 + 48 小时观察期 + 回退位）、UI 插件的两套实现（内置插件
+  同作用域 + 错误边界；社区页面随机 token + CSP + `sandbox="allow-scripts"` iframe +
+  postMessage 白名单）。
 - **沙箱专题阅读材料**：`docs/magpie/plans/host-sandbox.md` + `readings/host-sandbox.md`，
   17 步专讲 magpie 插件宿主的「沙箱、生命周期与起作用的点位」。先给出结论：magpie
   **没有**对插件代码做操作系统级沙箱（无 landlock/seccomp/AppContainer/受限令牌，
@@ -15,7 +25,7 @@
   `console` 的改写、`opens.js` preload、auth 文件的「读不到≠空」、钩子禁止清单、
   内存超界换宿主等点位，并指出唯一名副其实的沙箱是插件页面 iframe（且不覆盖同一包的
   请求钩子）。另标注一处文档口径不一致：`plugin-tools.md` 仍写「55s」，代码是 10 分钟。
-- 文档库组内主题从三个增至四个：`docs/magpie/README.md` 的主题表、`docs/README.md`
+- 文档库组内主题从三个增至五个：`docs/magpie/README.md` 的主题表、`docs/README.md`
   的目录树与根 `README.md` 的说明同步更新。
 - **完整阅读流程文档**：侧栏「阅读计划」每份计划那一行右侧新增 📖 按钮（标题栏也有
   `Read Repo: 打开完整阅读流程`）。点它把计划展开成一份 `export/<id>-flow.md`：
