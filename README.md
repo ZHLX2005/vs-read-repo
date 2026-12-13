@@ -161,10 +161,21 @@ cp package.json      ~/.vscode/extensions/local.vs-read-repo-0.1.0/package.json
 1. **开发宿主**（推荐写代码时用）：`code --extensionDevelopmentPath=<本仓库> <要读的工作区>`。
    它直接跑仓库里的 `dist/extension.js`，改完 `npm run build` 后 `Reload Window` 即可，不用复制；
    每次启动都会以「开发中的扩展」身份加载，和已安装版本同时存在、互不覆盖。
-2. **软链代替复制**：删掉 `~/.vscode/extensions/local.vs-read-repo-0.1.0`，把
-   `dist/` 和 `package.json` 软链到仓库（Windows 用 `mklink /J` 目录联接或管理员权限的符号链接），
-   之后 `npm run build` 写的就是 VS Code 读的那份。注意 `dist/` 被 `.gitignore` 忽略，
-   软链别提交。
+2. **软链代替复制**：删掉 `~/.vscode/extensions/local.vs-read-repo-0.1.0/dist` 与
+   `.../package.json`，用链接指回仓库（Windows 下 `dist` 用目录联接 `mklink /J`，
+   `package.json` 用文件符号链接 `mklink`；本机已开开发者模式，文件符号链接不需要管理员权限），
+   之后 `npm run build` 写的就是 VS Code 读的那份：
+
+   ```powershell
+   $ext = "$env:USERPROFILE\.vscode\extensions\local.vs-read-repo-0.1.0"
+   Remove-Item -Recurse -Force "$ext\dist"
+   Remove-Item -Force "$ext\package.json"
+   cmd /c mklink /J "$ext\dist" "D:\a_js\app_ext\vs-read-repo\dist"
+   cmd /c mklink "$ext\package.json" "D:\a_js\app_ext\vs-read-repo\package.json"
+   ```
+
+   注意 `dist/` 被 `.gitignore` 忽略，链接别提交。已安装目录里的 `media/`、`syntaxes/`
+   仍是打包快照——改了这两个目录要手动复制一次。
 
 `npm run watch` 会持续重建 `dist/extension.js`，但它**不会**帮你同步到已安装目录；
 配合上面第 1 或第 2 种方式才真正做到「改完就生效」。
