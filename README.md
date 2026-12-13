@@ -93,6 +93,11 @@
 
 这样「一个项目 = 一个组」：绑定哪个组，就只看哪个组的阅读计划，不用手输路径。
 
+本仓库自带一个现成的文档库示例：`docs/` 就是一个文档库根目录，里面只有一个组 `magpie`
+（`docs/magpie/plans/` 放阅读计划，`docs/magpie/notes/` 放源码解析）。想读 magpie 时，
+用 VS Code 打开 magpie 仓库，把 `vsr.libraryDir` 指向本仓库的 `docs` 目录即可：
+工作区名 `magpie` 与组名相同，插件会自动绑定，侧栏直接列出两份计划。
+
 ## 用法
 
 1. **初始化**：命令面板 → `Read Repo: 初始化阅读仓库`。
@@ -135,6 +140,34 @@ npm run package       # 打 VSIX（@vscode/vsce）
 ```bash
 code --extensionDevelopmentPath=. examples/sample-workspace
 ```
+
+### 怎么让日常用的 VS Code 跑上最新代码
+
+VS Code 里的 `local.vs-read-repo-0.1.0` 是**打包时复制进去的快照**，改了源码它不会自己更新。
+`package.json` 的 `main` 指向 `dist/extension.js`，所以「最新版」= 用当前源码重新构建并覆盖进去：
+
+```bash
+npm run build
+# 覆盖已安装的那份（版本号不变；路径按你的 VS Code 用户目录调整）
+cp dist/extension.js ~/.vscode/extensions/local.vs-read-repo-0.1.0/dist/extension.js
+cp package.json      ~/.vscode/extensions/local.vs-read-repo-0.1.0/package.json
+```
+
+然后命令面板 → `Developer: Reload Window`。改了 `contributes`（命令、视图、配置项）时**必须**
+一起覆盖 `package.json`，否则新命令不会出现。
+
+两个更省事的长期做法，任选其一：
+
+1. **开发宿主**（推荐写代码时用）：`code --extensionDevelopmentPath=<本仓库> <要读的工作区>`。
+   它直接跑仓库里的 `dist/extension.js`，改完 `npm run build` 后 `Reload Window` 即可，不用复制；
+   每次启动都会以「开发中的扩展」身份加载，和已安装版本同时存在、互不覆盖。
+2. **软链代替复制**：删掉 `~/.vscode/extensions/local.vs-read-repo-0.1.0`，把
+   `dist/` 和 `package.json` 软链到仓库（Windows 用 `mklink /J` 目录联接或管理员权限的符号链接），
+   之后 `npm run build` 写的就是 VS Code 读的那份。注意 `dist/` 被 `.gitignore` 忽略，
+   软链别提交。
+
+`npm run watch` 会持续重建 `dist/extension.js`，但它**不会**帮你同步到已安装目录；
+配合上面第 1 或第 2 种方式才真正做到「改完就生效」。
 
 ### UI 实测脚本
 
