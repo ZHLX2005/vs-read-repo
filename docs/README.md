@@ -11,10 +11,13 @@
     plans/                ← 阅读计划（有序步骤，@file 指向代码位置）
       plugin-system.md
       ui-backend.md
+      host-js.md
     readings/             ← 阅读批注：AI 生成的源码解析
       plugin-system.md
       ui-backend.md
+      host-js.md
     notes/                ← 我自己的批注与提问（只有你手写的内容）
+    export/               ← 生成的「完整阅读流程」等派生文档（不参与列表）
   other-repo/
     plans/
     readings/
@@ -25,7 +28,8 @@
 
 - `plans/` 放 AI 生成的阅读计划；
 - `readings/` 放 AI 生成的源码解析（侧栏「阅读批注」树）；
-- `notes/` **只放你自己记的批注和提问**（侧栏「批注与提问」树）。
+- `notes/` **只放你自己记的批注和提问**（侧栏「批注与提问」树）；
+- `export/` 放生成的派生文档（如「完整阅读流程」），不参与三棵树。
 
 这样侧栏不会被 AI 写的东西塞满，你的提问和批注始终只有你自己维护的那几条。
 

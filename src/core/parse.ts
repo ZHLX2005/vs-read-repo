@@ -3,9 +3,9 @@ import type { Directive, DirectiveKind, DocKind, Section, SourceLocation, VsrDoc
 
 const DIRECTIVE_RE = /^[ \t]*@([a-zA-Z][a-zA-Z0-9_-]*)[ \t]*(.*)$/;
 const HEADING_RE = /^[ \t]{0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/;
-const KNOWN_KINDS: DirectiveKind[] = ['file', 'ask', 'answer', 'note', 'tag', 'status'];
+const KNOWN_KINDS: DirectiveKind[] = ['file', 'ask', 'answer', 'note', 'tag', 'status', 'learn', 'habit'];
 
-/** `@ask`/`@answer`/`@note` 之后缩进 2 空格以上的行算载荷续行 */
+/** `@ask`/`@answer`/`@note`/`@learn`/`@habit` 之后缩进 2 空格以上的行算载荷续行 */
 const CONTINUATION_RE = /^[ \t]{2,}\S/;
 
 export function splitFrontMatter(text: string): { frontMatterRaw: string; body: string; bodyStartLine: number } {

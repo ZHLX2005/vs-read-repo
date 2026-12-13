@@ -4,3 +4,6 @@ dist/
 .tool/
 temp/
 .DS_Store
+
+# 生成物：增强阅读流程文档
+docs/**/export/

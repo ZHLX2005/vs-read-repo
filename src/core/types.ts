@@ -1,6 +1,6 @@
 /** VSR DSL —— 阅读仓库的纯数据模型。核心层不依赖 vscode，便于单测。 */
 
-export type DirectiveKind = 'file' | 'ask' | 'answer' | 'note' | 'tag' | 'status';
+export type DirectiveKind = 'file' | 'ask' | 'answer' | 'note' | 'tag' | 'status' | 'learn' | 'habit';
 
 export interface Directive {
   kind: DirectiveKind;

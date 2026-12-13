@@ -1,6 +1,6 @@
 /** 导出：去掉 front-matter，把指令行转成人类可读的纯 Markdown */
 
-const DIRECTIVE_RE = /^[ \t]*@(file|ask|answer|note|tag|status)[ \t]*(.*)$/;
+const DIRECTIVE_RE = /^[ \t]*@(file|ask|answer|note|tag|status|learn|habit)[ \t]*(.*)$/;
 
 const PREFIX: Record<string, string> = {
   file: '📄',
@@ -9,6 +9,8 @@ const PREFIX: Record<string, string> = {
   note: '📝',
   tag: '•',
   status: '•',
+  learn: '🎓',
+  habit: '🔁',
 };
 
 export function toPlainMarkdown(text: string): string {

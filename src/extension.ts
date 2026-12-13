@@ -8,6 +8,7 @@ import { buildAiContext, buildOpenQuestionContext, collectOpenQuestions } from '
 import { appendAnswer, appendEntry, ensureFrontMatter, notesTemplate, planTemplate, stripAiQuestions, validateDoc } from './core/edit.ts';
 import { planPrompt } from './core/spec.ts';
 import { toPlainMarkdown } from './core/export.ts';
+import { buildFlowDoc, flowFileName } from './core/flow.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
   const store = new RepoStore(context.workspaceState);
@@ -289,6 +290,55 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     await ReadingViewPanel.show(context, store, target);
+  });
+
+  /**
+   * 计划行上的按钮：把这份计划展开成「完整阅读流程」Markdown（每步能学到什么、
+   * 能养成什么习惯），写到 export/ 并打开。参数既可以是树条目（取 id 里的
+   * relPath），也可以是直接传进来的 relPath。
+   */
+  register('vsr.openFlowDoc', async (arg?: { id?: string; relPath?: string } | string) => {
+    const fromItem = typeof arg === 'object' && arg ? arg.id : undefined;
+    const relPath =
+      typeof arg === 'string'
+        ? arg
+        : arg?.relPath ??
+          (fromItem?.startsWith('plan:') ? fromItem.slice('plan:'.length) : undefined);
+    const docs = await store.listDocs();
+    const plans = docs.filter((d) => d.doc.kind === 'plan');
+    let plan = relPath ? plans.find((d) => d.relPath === relPath) : undefined;
+    if (!plan && !relPath) {
+      // 标题栏按钮没带参数：只有一份计划就直接用，多份让用户挑
+      if (plans.length === 1) plan = plans[0];
+      else if (plans.length > 1) {
+        const picked = await vscode.window.showQuickPick(
+          plans.map((p) => ({
+            label: p.doc.title,
+            description: `${p.doc.sections.filter((s) => s.level >= 2).length} 步`,
+            p,
+          })),
+          { title: '生成哪份计划的完整阅读流程？' },
+        );
+        plan = picked?.p;
+      }
+    }
+    if (!plan) {
+      vscode.window.showWarningMessage('没找到这份阅读计划，先刷新一下「阅读计划」树');
+      return;
+    }
+    // 不调 store.init()：生成流程文档不该顺带建 notes/ 等目录，store.write 会自己建 export/
+    const date = new Date().toISOString().slice(0, 10);
+    const markdown = buildFlowDoc(plan.doc, { group: store.group, date });
+    const uri = store.docUri(EXPORT_FOLDER, flowFileName(plan.doc));
+    if (!uri) return;
+    await store.write(uri, markdown);
+    refreshAll();
+    const doc = await vscode.workspace.openTextDocument(uri);
+    await vscode.window.showTextDocument(doc, { preview: true });
+    const steps = plan.doc.sections.filter((s) => s.level >= 2).length;
+    vscode.window.showInformationMessage(
+      `已生成「${plan.doc.title}」的完整阅读流程（${steps} 步）→ ${vscode.workspace.asRelativePath(uri)}`,
+    );
   });
 
   register('vsr.openNotesAt', async (relPath: string, line?: number) => {

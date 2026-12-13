@@ -32,6 +32,10 @@ function renderDirective(dir: Directive): string {
       return `<div class="answer"><span class="tag ok">答</span> ${escapeHtml(dir.text)}</div>`;
     case 'note':
       return `<div class="note"><span class="tag">记</span> ${escapeHtml(dir.text)}</div>`;
+    case 'learn':
+      return `<div class="learn"><span class="tag">学</span> ${escapeHtml(dir.text)}</div>`;
+    case 'habit':
+      return `<div class="habit"><span class="tag">习</span> ${escapeHtml(dir.text)}</div>`;
     case 'tag':
       return `<span class="chip">#${escapeHtml(dir.text)}</span>`;
     case 'status':

@@ -9,7 +9,7 @@
   ],
   "repository": {
     "vsr-directive": {
-      "match": "^\\s*(@)(file|ask|answer|note|tag|status)\\b\\s*(.*)$",
+      "match": "^\\s*(@)(file|ask|answer|note|tag|status|learn|habit)\\b\\s*(.*)$",
       "captures": {
         "1": {
           "name": "punctuation.definition.keyword.markdown"

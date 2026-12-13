@@ -110,6 +110,12 @@
         "category": "Read Repo"
       },
       {
+        "command": "vsr.openFlowDoc",
+        "title": "打开完整阅读流程",
+        "icon": "$(preview)",
+        "category": "Read Repo"
+      },
+      {
         "command": "vsr.exportMarkdown",
         "title": "导出为纯 Markdown",
         "category": "Read Repo"
@@ -167,6 +173,11 @@
           "group": "navigation@3"
         },
         {
+          "command": "vsr.openFlowDoc",
+          "when": "view == vsr.plans",
+          "group": "navigation@4"
+        },
+        {
           "command": "vsr.copyAiContext",
           "when": "view == vsr.notes",
           "group": "navigation@1"
@@ -203,6 +214,13 @@
         {
           "command": "vsr.initLibrary",
           "when": "vsr.libraryMode"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "vsr.openFlowDoc",
+          "when": "view == vsr.plans && viewItem == vsr.plan",
+          "group": "inline"
         }
       ]
     },
