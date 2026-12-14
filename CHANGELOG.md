@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+### 变更
+
+- **magpie 文档库按问题重组：九组专题 → 四篇**。旧的九组（插件系统、UI 后端、host.js、
+  沙箱、Bun、startOn、host.js 与 host.go、前端框架、moejs）内容仍然有效，但同一个问题要在
+  三四个文件里找答案。现在按用户真正问的三类问题重写成四篇，每篇「计划 + 源码解析」成对：
+  - `plans|readings/01-plugin-center.md`：插件中心与跨语言边界——内置插件（编译进二进制）、
+    社区插件（Bun 子进程）、moejs（进程内纯 Go 引擎）、UI 插件（同作用域 / 沙箱 iframe）
+    四层，各自的信任级别、失败半径与「没有操作系统级沙箱」的实证。
+  - `plans|readings/02-go-packages.md`：29 个直接依赖逐个说清「提供什么对象 / 本质是什么 /
+    magpie 用在哪」，含 4 个 `replace` 到 `third_party/` 的启动延迟定制（yaml.v3、jsonschema、
+    clipboard、govalidator），末尾附一条可复跑的 import 统计命令。
+  - `plans|readings/03-runtime-surface.md`：运行时提供了什么——四个 Core 服务、五个网关扩展点
+    （observer / router strategy / middleware / tool / budget，fail-open 与 fail-closed 的分界）、
+    社区插件的 `PluginInput` 与七个钩子、moejs 只装 `console`、`window.magpie`、
+    插件页面的三个只读权限，以及一张「怎么死」的上限表。
+  - `plans|readings/04-one-request.md`：一次请求的完整生命周期——加载期只做「14 个 init 注册
+    → Settle/Refresh → 执行 Apply → 网关接线」，编译 JS、下载 Bun、起子进程全部推迟到第一次
+    用到；请求期从 `serveAgent` 到 `Run.End` 的每一步，含池化、超时与中断清理时序、流式三模式。
+  372 处 `@file` 经 `line-ref --check` 全部通过（锚定 HEAD `6a9b0c26`）。
+  旧文件在 git 历史（`f6d1870` 及更早）里可随时取回；`export/` 是生成物，已清空。
+
 ### 新增
 
 - **按内容定位（定位器）**：`@file` 除了写行号，还可以写

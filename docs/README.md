@@ -9,25 +9,15 @@
 <文档库根目录>/
   magpie/                 ← 项目组（第一层每个目录就是一个组）
     plans/                ← 阅读计划（有序步骤，@file 指向代码位置）
-      plugin-system.md
-      ui-backend.md
-      host-js.md
-      host-sandbox.md
-      bun-runtime.md
-      host-starton.md
-      host-js-go.md
-      ui-framework-go.md
-      moejs.md
+      01-plugin-center.md
+      02-go-packages.md
+      03-runtime-surface.md
+      04-one-request.md
     readings/             ← 配套的源码解析（旧版目录：仍读入 AI 上下文，侧栏不再单独成树）
-      plugin-system.md
-      ui-backend.md
-      host-js.md
-      host-sandbox.md
-      bun-runtime.md
-      host-starton.md
-      host-js-go.md
-      ui-framework-go.md
-      moejs.md
+      01-plugin-center.md
+      02-go-packages.md
+      03-runtime-surface.md
+      04-one-request.md
     export/               ← 生成的「完整阅读流程」等派生文档（不参与列表）
   other-repo/
     plans/
