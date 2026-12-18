@@ -2,6 +2,8 @@
 
 功能脚本：`scripts/codemap.mjs`。产出：`expri/magpie/`（目录镜像 + AI 解读）。
 
+要从零给另一个仓库跑一遍，按流程走：`docs/codemap-sop.md`（五步 SOP + 验收清单 + 已知坑）。
+
 ## 一条命令生成
 
 ```bash
