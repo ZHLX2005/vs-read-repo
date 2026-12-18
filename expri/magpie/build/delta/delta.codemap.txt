@@ -1,0 +1,47 @@
+# 目录 codemap：build/delta
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| main.go | 211 | 源码 | delta makes a release's patches from the release before it, and the manifest th… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/update/delta` ← `github.com/yetone/magpie/internal/update/delta`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+发布构建的两个专业产物工具：`conpty` 拉取并校验 Windows 旧版本需要的 ConPTY，`delta` 为相邻版本生成 zstd 差分包和清单；它们都在发布前运行，产物直接进入安装包或更新链路，是“下载体积”和“旧系统兼容”两件事的守门人。
+
+## 目录职责
+
+`conpty/main.go` 从 nuget.org 取 `Microsoft.Windows.Console.ConPTY`，先校验 nuget 公布的 SHA-512，再把各架构的 `conpty.dll` 与 `OpenConsole.exe`（各自钉死的 SHA-256）写到 `internal/conptypair/<arch>/`，供 `-tags conptypair` 嵌入；已完整的文件不重复下载，目标是 Windows 11 24H2 之前的版本（#5205）。`delta/main.go` 为上一版到本版的每个可更新文件生成补丁：用外部 `zstd -19 --long --patch-from` 压缩，再用 magpie 自己的解码器回放校验，任何字节不一致即报错；同时写出 `internal/update/delta` 格式的清单，由 magpie-releases 的 publish job 在生成 `SHA256SUMS` 前调用。
+
+## 上下游语义
+
+`conpty` 依赖 `internal/conptypair`（输出目录与嵌入约定）；`delta` 依赖 `internal/proc`（并发执行 zstd）与 `internal/update/delta`（清单结构与补丁解码）。两者都是 `package main` 构建工具，不被项目内代码引用；调用方是根 `Makefile` 的 `conpty-pair` 目标和发布仓库的 publish job（本仓库之外），因此它们的变化只影响发布产物。
+
+## 阅读建议
+
+先读 `conpty/main.go` 的包注释和 `run()`，重点看 `whole()` 的幂等判断与两段哈希校验；再读 `delta/main.go` 的 `make1()` 与 `flag` 定义（`-version`、`-from`、`-base`、`-dist`、`-jobs`、`-level`）。两者都只在发布链路里运行，本地调试 `delta` 时注意系统里需要有 `zstd` 命令。
+<!-- AI:END -->

@@ -1,0 +1,150 @@
+# 目录 codemap：internal/appdir
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：49｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| follow.go | 106 | 源码 | - |
+| follow_other.go | 7 | 源码 | - |
+| follow_windows.go | 38 | 源码 | - |
+| userdirs.go | 136 | 源码 | - |
+| userdirs_other.go | 7 | 源码 | - |
+| userdirs_windows.go | 30 | 源码 | - |
+| blocked.go | 93 | 源码 | - |
+| blocked_windows.go | 12 | 源码 | - |
+| claude.go | 30 | 源码 | - |
+| claude_homes.go | 81 | 源码 | - |
+| dirkey_other.go | 19 | 源码 | - |
+| dirkey_unix.go | 33 | 源码 | - |
+| dirstat_other.go | 18 | 源码 | - |
+| dirstat_unix.go | 30 | 源码 | - |
+| link_other.go | 9 | 源码 | - |
+| link_windows.go | 85 | 源码 | - |
+| appdir.go | 392 | 源码 | Package appdir decides where magpie keeps its own files: the one place every ot… |
+| codex.go | 127 | 源码 | - |
+| env.go | 188 | 源码 | - |
+| held.go | 231 | 源码 | - |
+| hermes.go | 47 | 源码 | - |
+| join.go | 38 | 源码 | - |
+| launcher.go | 129 | 源码 | - |
+| minimax.go | 93 | 源码 | - |
+| move.go | 540 | 源码 | - |
+| runtime.go | 111 | 源码 | - |
+| t3code.go | 22 | 源码 | - |
+| zcode.go | 64 | 源码 | - |
+| 测试文件（21 个：appdir_test.go、blocked_test.go、claude_homes_test.go …） | 2180 | 测试 | - |
+
+## 对外暴露的符号（69 个）
+
+- `Portable` —— Portable is the data folder magpie keeps everything in, or "" when it
+- `UseExecutable` —— UseExecutable decides again as if magpie ran from exe ("" for an
+- `Resolve` —— Resolve is the data folder of a magpie run from exe, or "" when it isn't
+- `Passed` —— Passed is the data folder beside a magpie run from exe that holds
+- `Beside` —— Beside is the folder a portable magpie run from exe keeps its data folder
+- `Config` —— Config is the folder magpie keeps its settings, providers, usage and the
+- `Redirected` —— Redirected is the folder magpie keeps its files in when it is opened
+- `Cache` —— Cache is the folder for what magpie can fetch again (the models.dev
+- `Logs` —— Logs is the folder the desktop app writes its log in, where each system
+- `WebView` —— WebView is the folder the Windows webview (WebView2) keeps its profile
+- `WebViewNote` —— WebViewNote is the file beside an installed Windows magpie naming the
+- `SystemCache` —— SystemCache is the cache folder the OS names for magpie
+- `Blocked` —— Blocked is the folder that keeps magpie from writing its own files, or ""
+- `Own` —— Own says whether p is magpie's own folder or inside it: its config or
+- `Mine` —— Mine says whether this user owns p, so its mode can be put right without
+- `ClaudeDir` —— ClaudeDir is the folder Claude Code keeps its files in: settings.json,
+- `ClaudeDirIn` —— ClaudeDirIn is ClaudeDir with home as the user's home folder.
+- `ClaudeHomes` —— ClaudeHomes are every Claude Code folder of the user's, ClaudeDir first.
+- `ClaudeHomesIn` —— ClaudeHomesIn is ClaudeHomes with home as the user's home folder.
+- `CodexHome` —— CodexHome is the folder Codex CLI keeps its files in: config.toml,
+- `CodexHomeIn` —— CodexHomeIn is CodexHome with home as the user's home folder.
+- `CodexHomes` —— CodexHomes are every Codex folder of the user's on this computer:
+- `CodexHomesIn` —— CodexHomesIn is CodexHomes with home as the user's home folder.
+- `CodexCatalogHomesIn` —— CodexCatalogHomesIn also looks under accounts containers made by account
+- `DirStat` —— DirStat is os.Stat's mod time, size and whether path is a folder.
+- `Home` —— Home is the user's home folder, or an error when its variable is unset,
+- `LookupEnv` —— LookupEnv is os.LookupEnv for what magpie itself reads: a folder variable
+- `Getenv` —— Getenv is LookupEnv's value, "" for a variable unset or ignored.
+- `CheckEnv` —— CheckEnv is what main checks before anything is read or written: an
+- `GoneError` —— GoneError is a folder an agent's variable names that isn't there, so
+- `Error`
+- `Gone` —— Gone is a GoneError when dir, about to be made, is the folder an
+- `Proc` —— A Proc is a running process as a listing of every one saw it.
+- `HeldBy` —— HeldBy lists every running process, where a folder can't be renamed
+- `Holder` —— A Holder is a process whose command line names one of magpie's folders.
+- `String`
+- `HeldError` —— HeldError is why magpie's folder can't move now: what has files in it
+- `Unwrap`
+- `Holding` —— Holding is the processes in ps, but self and what it runs under, whose
+- `HermesHome` —— HermesHome is the folder Hermes Agent (Nous Research) keeps its files in:
+- … 其余 29 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/androiddns`
+- `internal/applog`
+- `internal/artifact`
+- `internal/autostart`
+- `internal/backup`
+- `internal/bridgesid`
+- `internal/catalog`
+- `internal/ccswitchlink`
+- `internal/claudecode`
+- `internal/claudemem`
+- `internal/claudetui`
+- `internal/cli`
+- `internal/clientapp`
+- `internal/codexcat`
+- `internal/daemon`
+- `internal/davsync`
+- `internal/desktopdir`
+- `internal/edit`
+- `internal/fx`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/mailbox`
+- `internal/maskrec`
+- `internal/memdistill`
+- `internal/memembed`
+- `internal/memory`
+- `internal/middleware`
+- `internal/omarchy`
+- … 另有 12 个
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+magpie 全部自有文件的“地址簿”：决定配置、缓存、日志、WebView 数据和各 agent 目录到底在哪，并处理便携模式、目录迁移与占用检测；几乎所有需要落盘的包都先向它要路径。
+
+## 目录职责
+
+`appdir.go`（392 行）是包文档与主逻辑：安装态用 `~/.config/magpie`（`XDG_CONFIG_HOME/magpie`）与 `~/.cache/magpie`，便携态（可执行文件旁的 `data` 目录或 `.portable` 标记）全部收进 `data/`；`Config`、`Cache`、`Logs`、`WebView`、`SystemCache`、`Blocked`、`Own`、`Mine` 是其他包最常用的入口。`move.go`（540 行）把配置与缓存迁到另一块磁盘并在原位留链接；`held.go`/`held_windows.go` 枚举占用目录的进程；`env.go`/`follow.go` 读取并跟随 agent 环境变量；`userdirs.go` 定位 Downloads/Desktop/Documents；`claude.go`/`claude_homes.go`、`codex.go`、`hermes.go`、`minimax.go`、`t3code.go`、`zcode.go` 给出各 agent 家的默认位置；`runtime.go`、`launcher.go`、`link_windows.go` 分别处理运行时目录、启动器路径与符号链接。
+
+## 上下游语义
+
+上游是 `internal/agentenv`（变量清单）与 `internal/testenv`。下游多达 40 余个：`internal/agent`、`internal/applog`、`internal/artifact`、`internal/autostart`、`internal/backup`、`internal/catalog`、`internal/cli`、`internal/daemon`、`internal/gateway`、`internal/gui`、`internal/library`、`internal/memory` 等——几乎所有需要落盘的包都依赖它。它本身不依赖具体业务，属于“基础设施的基础设施”。
+
+## 阅读建议
+
+先读 `appdir.go` 的包注释（详细解释了便携判定、以及避免把共享目录里的 `data` 误认成 magpie 数据的规则），再看 `Config()`/`Cache()`/`Portable()`/`Resolve()`；需要迁移时读 `move.go` 与 `held.go`；改某个 agent 的目录逻辑时按名字读 `claude.go`、`codex.go` 等。测试有 21 个文件、2180 行，改规则前先看对应 `_test.go`。
+<!-- AI:END -->

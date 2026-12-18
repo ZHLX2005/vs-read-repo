@@ -1,0 +1,45 @@
+# 目录 codemap：internal/iconproxy
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| iconproxy.go | 29 | 源码 | Package iconproxy names where magpie downloads a remote picture from. A plugin'… |
+| 测试文件（1 个：iconproxy_test.go …） | 36 | 测试 | - |
+
+## 对外暴露的符号（2 个）
+
+- `Base` —— Base is the proxy's endpoint. MAGPIE_ICON_PROXY replaces it, for tests.
+- `URL` —— URL is the address to fetch the picture at u through. One on usemagpie.ai
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/library`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/iconproxy` 决定远程图片（插件图标、导入链接图标、资料库图标）从哪儿下载：统一走 usemagpie.ai 的图片代理，不向图片作者暴露用户的 IP。
+
+## 目录职责
+`iconproxy.go`（29 行）导出 `Base`（默认 `https://usemagpie.ai/api/icon`，常量但测试可用 `MAGPIE_ICON_PROXY` 环境变量替换）与 `URL`（把任意图片地址 u 包装成经代理拉取的地址；已经在 usemagpie.ai 上的图片原样返回，避免代理再拉一次）。设计要点是「作者主机看到的是 Cloudflare 的地址，而不是用户地址」，代理只回传图片本身。单测试文件验证包装与绕过逻辑。
+
+## 上下游语义
+没有项目内上游，只读取环境变量。下游 `internal/library`（技能/插件图标）和 `internal/provider`（provider 图标）在渲染页面前调用 `URL`，确保所有第三方图片请求都经代理；代理端实现在站点仓库的 `site/worker.js`，不在本仓库。
+
+## 阅读建议
+读 `iconproxy.go` 全文即可；关注 `MAGPIE_ICON_PROXY` 覆盖与「usemagpie.ai 自有图片不代理」的分支，改默认端点时记得同步测试。
+<!-- AI:END -->

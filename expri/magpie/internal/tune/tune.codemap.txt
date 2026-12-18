@@ -1,0 +1,58 @@
+# 目录 codemap：internal/tune
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| tune.go | 574 | 源码 | Package tune works out, from what one user's agents really did, the settings th… |
+| 测试文件（1 个：tune_test.go …） | 304 | 测试 | - |
+
+## 对外暴露的符号（12 个）
+
+- `Call` —— Call is one model call of an agent's conversation, as tune replays it.
+- `FromCalls` —— FromCalls makes tune's calls of an agent's calls read from its files,
+- `Weights` —— Weights is what a vendor charges for each kind of token against one of
+- `WeightsFor` —— WeightsFor is the weights of the vendor of a model: Anthropic charges a
+- `Weigh` —— Weigh gives the weights a model's calls are replayed at: what magpie
+- `Point` —— Point is one setting tried and what the period would have cost with it,
+- `Facts` —— Facts are what a replay found of the user's habits, said beside the
+- `Compaction` —— Compaction is the window advised for one model of an agent.
+- `CompactOpts` —— CompactOpts says how an agent compacts: the windows it takes, and how
+- `Compact` —— Compact advises the window to compact at for one model's calls of an
+- `TTL` —— TTL is the cache lifetime advised for one part of Claude Code's calls:
+- `CacheTTL` —— CacheTTL advises Claude Code's cache lifetime for calls, all of the
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/tune` 根据某个用户 agent 的真实调用历史，回放并试算不同设置下的 token 成本，给出「该在多少上下文时压缩」「Claude Code 缓存保留多久」这类个性化建议。
+
+## 目录职责
+
+`tune.go`（574 行）是唯一源码，配套 `tune_test.go`。包注释讲清方法：把用户这段时间的每次模型调用逐条回放（同样的 prompt 按同样的幅度与时序增长，按设置决定压缩或命中缓存），按厂商计费权重换算 token 成本，选总成本最低的设置；结论只对「这个用户、这个 agent」成立。`Call` 是一次调用（时间、会话流、是否子 agent、模型、是否长上下文 `[1m]`、prompt/output/缓存写入/1 小时缓存写入数量、压缩耗时）；`FromCalls` 把 `internal/sessions` 的调用记录转成 `Call`（过滤失败与空 prompt）；`Weights`/`WeightsFor`/`Weigh` 定义各厂商相对普通输入 token 的价格（缓存读 1/10、缓存写多 1/4，1 小时的 2 倍，输出数倍）；`Point`/`Facts` 是某次试算的设置与结果；`Compaction`/`CompactOpts`/`Compact` 给出各模型的压缩窗口建议；`TTL`/`CacheTTL` 给出 Claude Code 各段调用的缓存寿命建议。
+
+## 上下游语义
+
+上游只有 `internal/sessions`（AUTO 段显示为该目录的 `github.com/yetone/magpie/internal/sessions` 导入），读取历史调用文件。下游 `internal/gui`（设置页/建议面板读取 Compact/CacheTTL 结果）。与 `internal/usage` 的区别：usage 统计实际花了多少，tune 用历史回放预测「换设置能省多少」。无配置、无网络，纯本地推算。
+
+## 阅读建议
+
+先读 `tune.go` 包注释的回放方法与「结论只对当前用户有效」的边界；再看 `Call`/`FromCalls` 的输入契约（尤其 `[1m]` 与子 agent 标记）；`WeightsFor` 的价格表是试算的关键参数；输出建议看 `Compact`/`CacheTTL`。
+<!-- AI:END -->

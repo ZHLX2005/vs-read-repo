@@ -1,0 +1,99 @@
+# 目录 codemap：internal/mcpauth
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：14｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| mcpauth.go | 1724 | 源码 | Package mcpauth signs magpie in to a remote MCP server that asks for an OAuth s… |
+| 测试文件（13 个：accounts_test.go、authorize_web_test.go、github_app_test.go …） | 2014 | 测试 | - |
+
+## 对外暴露的符号（38 个）
+
+- `Client` —— Client makes the sign-in's requests, through the proxy magpie's others
+- `Changed` —— Changed is called when a server is signed in or out, for the library to
+- `SetClockForTest` —— SetClockForTest has mcpauth read the time from fn until the returned
+- `ErrNotSignedIn` —— ErrNotSignedIn is a server magpie holds no sign-in for.
+- `ErrExpired` —— ErrExpired is a sign-in the server no longer takes: it has to be done again.
+- `ErrRateLimited` —— ErrRateLimited is a sign-in whose token endpoint turned its renewal away
+- `RateLimitError` —— RateLimitError is a renewal magpie won't ask for before At: the token
+- `Wait` —— Wait is how long is left of the wait, a second at least.
+- `Error`
+- `Is`
+- `Unwrap`
+- `ErrRenewalUnavailable` —— ErrRenewalUnavailable is a renewal waiting after a token endpoint outage.
+- `RenewalUnavailableError` —— RenewalUnavailableError gives the retry time and, on the failed request,
+- `ErrNoSignIn` —— ErrNoSignIn is a server that answered an agent's first request without
+- `ErrClientRefused` —— ErrClientRefused is a server whose authorization server turned magpie's
+- `ErrTurnedAway` —— ErrTurnedAway is a server whose address answered 403 with a web page
+- `UnreachableError` —— UnreachableError is a server magpie's first request to never got an
+- `ErrNoRegistration` —— ErrNoRegistration is a server whose sign-in doesn't let an app register
+- `Record` —— Record is magpie's sign-in to one server.
+- `Get` —— Get is the sign-in to the server by that name.
+- `Server` —— Server is a server magpie is signed in to, as its sign-in names it:
+- `Servers` —— Servers are the servers magpie is signed in to, by name.
+- `SignedIn` —— SignedIn says whether magpie holds a sign-in to the server by that name
+- `Status` —— Status is a server's sign-in as the page shows it.
+- `StatusOf` —— StatusOf is the sign-in to the server by that name at that URL.
+- `SignOut` —— SignOut forgets magpie's sign-in to the server.
+- `Forget` —— Forget forgets the sign-in to a server the library no longer has, which
+- `Account` —— Account is one of a server's sign-ins, as the page lists it.
+- `Accounts` —— Accounts are the sign-ins to the server by that name, in the order they
+- `InUse` —— InUse is the id of the sign-in in use, "" when there is none.
+- `Use` —— Use puts the sign-in by that id in use: what the gateway sends the
+- `RemoveAccount` —— RemoveAccount forgets one sign-in to the server. The one in use going
+- `Rename` —— Rename moves a sign-in to the server's new name.
+- `Token` —— Token is the access token for the server by that name, renewed first
+- `Renew` —— Renew renews the sign-in the server just refused stale, unless another
+- `Rejected` —— Rejected says the server refused access, a token magpie had just
+- `WebURL` —— WebURL is whether u is a web page a browser may be asked to open: http
+- `RoundTrip`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/mcpauth` ← `github.com/yetone/magpie/internal/mcpauth`
+- `internal/mcpauth/mcpauthtest` ← `github.com/yetone/magpie/internal/mcpauth/mcpauthtest`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/signinpage` ← `github.com/yetone/magpie/internal/signinpage`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/mcpauth/mcpauthtest`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/middleware` 与其测试样例 `internal/middleware/testdata` 实现 magpie 网关的 JS 中间件机制：插件声明的钩子在请求各阶段由 moejs 引擎执行。
+
+## 目录职责
+
+`middleware.go` 是核心（包注释说明「runs the gateway middleware plugins declare」），定义 `Run`（单次请求的中间件）、`Chain`（JS 中间件作为网关的一个 agent middleware）、`Serve`（注册已加载模块的策略）、`Reload`（丢弃后按需重载）。`account.go` 实现 `Account`（try 发往提供方前依次执行 onAccount），`points.go` 定义 `Points`/`Routing`（路由选择策略），`run.go` 提供 `Request`、`Tried`、`Wrap` 等钩子执行器与 `Reject`，`bigint.go` 处理大整数。`testdata/spread.gateway.js` 是 usemagpie.ai 文档中的示例：导出 `strategies`（fewest-tokens 排序）与 `onUsage`（记录慢请求）。
+
+## 上下游语义
+
+上游 `internal/plugin` 提供插件清单与加载，`internal/jsmod`/`gwmw` 提供 JS 模块与网关中间件抽象，`internal/provider`/`routes` 提供提供方与路由信息，`internal/usage` 提供用量数据，`internal/beat`/`settings` 提供心跳与配置，`moejs` 是外部 JS 引擎。下游 `internal/gateway` 在请求链中调用，`internal/gui` 展示中间件状态，`internal/cli` 与 `plugins/middleware` 也使用这套机制。
+
+## 阅读建议
+
+先读 `middleware.go` 的包注释与 `Run`、`Chain`，再读 `run.go` 理解各钩子的调用顺序；`points.go`/`account.go` 分别看路由与账号钩子；最后对照 `testdata/spread.gateway.js` 看插件侧导出的实际形态。
+<!-- AI:END -->

@@ -1,0 +1,50 @@
+# 目录 codemap：plugins/tools
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| tools.go | 31 | 源码 | Package tools serves the tools the user's plugins give (their OpenCode tool hoo… |
+| 测试文件（1 个：tools_test.go …） | 95 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/gwtool` ← `github.com/yetone/magpie/internal/gwtool`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+把用户插件提供的 OpenCode tool hook 汇总成一个「插件工具 MCP server」，让所有 agent 都能调用。
+
+## 目录职责
+
+`tools.go`（31 行）。`Register` 声明 `ID:"tools"`、`Requires:["gateway"]`、`Essential:true`、展示名 `Plugin tools`、`Opens:"plugins"`。`Apply` 在网关 tool point（P4）服务 `gwtool.PluginTools`，数据来源是 `internal/plugin` 的插件清单与 OpenCode tool hook；关掉后，这个 MCP server 不列任何工具，调用会回答「插件已关」，而插件的其他 hook（provider、auth）照常工作。
+
+## 上下游语义
+
+上游：`internal/gwtool`（工具点）、`internal/plugin`（插件与 hook 发现）、`internal/pluginrt`、`internal/testenv`。下游只有 `plugins/all`。MCP server 的具体实现在 `internal/gateway/tools_mcp.go`（文档 `docs/subsystems/plugin-tools.md`），本目录只负责挂载。
+
+## 阅读建议
+
+31 行一次读完；然后按包注释给的路径读 `internal/gateway/tools_mcp.go` 与 `internal/plugin` 的 hook 定义。排查「agent 看不到插件工具」时，先确认本插件开着、对应插件在 `plugins.json` 里启用且确实声明了 tool hook。
+<!-- AI:END -->

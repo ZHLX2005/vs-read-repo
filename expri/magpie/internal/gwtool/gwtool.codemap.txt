@@ -1,0 +1,48 @@
+# 目录 codemap：internal/gwtool
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| gwtool.go | 73 | 源码 | Package gwtool is the gateway's tool point (P3 of docs/subsystems/plugin-runtim… |
+
+## 对外暴露的符号（5 个）
+
+- `WebSearch` —— WebSearch is magpie's web search: the stand-in web_search tool, the
+- `PluginTools` —— PluginTools are the tools the user's plugins give (their OpenCode tool
+- `Gate` —— Gate makes every tool wait on Serve until stop: the gateway calls it as
+- `Serve` —— Serve serves the tool name until remove: its plugin calls it while it
+- `Served` —— Served says whether the tool name is offered and answered here now.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `plugins/search`
+- `plugins/tools`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gwtool` 是网关的「工具点」（P3 扩展点之三）：让 magpie 自己替模型回答某些工具调用，而不是转发给厂商。
+
+## 目录职责
+`gwtool.go`（73 行）导出两个工具名常量：`WebSearch`（`web_search`，plugins/search 提供的站内搜索替身，模型自身不会搜索时由它顶上）和 `PluginTools`（`plugin_tools`，用户插件经 OpenCode 工具钩子提供、通过 magpie 的工具 MCP 服务器发给所有 agent）。`Gate` 在网关启动时调用，使所有工具在进入点后等待 `Serve`；插件用 `Serve` 按工具名注册/注销，`Served` 报告某工具现在是否在此处提供与应答。关键行为：网关进程里未注册的工具既不提供也不应答；非网关进程（CLI、TUI）照旧全有——插件关掉只是不暴露，不影响本地使用。
+
+## 上下游语义
+没有项目内上游，是极小的注册表。下游 `internal/gateway` 启动时 `Gate`、请求时查 `Served`，`plugins/search` 与 `plugins/tools` 分别注册 `WebSearch` 与 `PluginTools`。插件关闭时，自带搜索的厂商仍能搜索，只是 magpie 不再提供自己的搜索；工具 MCP 服务器也不列出/执行任何插件工具。
+
+## 阅读建议
+读完 `gwtool.go` 全文即可，重点看 `gate` 全局结构与 `Gate`/`Serve`/`Served` 三者如何配合；把它与 `gwbudget`、`gwmw` 一起看，能拼出完整的 P3 插件点设计。
+<!-- AI:END -->

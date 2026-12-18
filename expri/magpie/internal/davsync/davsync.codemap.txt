@@ -1,0 +1,130 @@
+# 目录 codemap：internal/davsync
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：101｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| agents.go | 190 | 源码 | - |
+| archive.go | 197 | 源码 | - |
+| azblob.go | 600 | 源码 | - |
+| dav.go | 800 | 源码 | - |
+| davsync.go | 2588 | 源码 | Package davsync keeps magpie's setup the same on every computer through a WebDA… |
+| digest.go | 204 | 源码 | - |
+| gdrive.go | 1085 | 源码 | - |
+| github.go | 884 | 源码 | - |
+| join.go | 275 | 源码 | - |
+| lock.go | 70 | 源码 | - |
+| notbackup.go | 270 | 源码 | - |
+| own.go | 458 | 源码 | - |
+| park.go | 241 | 源码 | - |
+| plan.go | 514 | 源码 | - |
+| restore.go | 414 | 源码 | - |
+| s3.go | 339 | 源码 | - |
+| setuptext.go | 123 | 源码 | - |
+| stall.go | 181 | 源码 | - |
+| usage.go | 539 | 源码 | - |
+| 测试文件（82 个：123pan_test.go、agent_here_test.go、agentfiles_test.go …） | 18252 | 测试 | - |
+
+## 对外暴露的符号（73 个）
+
+- `ServeHTTP`
+- `Bucket` —— Bucket is the S3 sync's bucket, or the Azure Blob sync's container, for
+- `ErrNoObject` —— ErrNoObject is a name with nothing at it.
+- `SyncBucket` —— SyncBucket is the bucket (or container) sync keeps the backup in; false
+- `Where` —— Where names the bucket, its prefix and its server, as messages do.
+- `Put` —— Put writes data at name, over what is there.
+- `Get` —— Get reads what is at name, its first 16 MiB; ErrNoObject when there is
+- `Open` —— Open is what is at name as it is read, however large, and its size (-1
+- `Each` —— Each calls f with every object under prefix, a name as Put takes it
+- `Delete` —— Delete removes what is at name; nothing there is no error.
+- `Azure` —— Azure is whether c keeps the file in an Azure Blob Storage container.
+- `ParseAzureContainer` —— ParseAzureContainer reads a container's address as the Azure portal
+- `AzureContainerURL` —— AzureContainerURL is c's container as the Azure portal names it, with its
+- `String`
+- `Error`
+- `Every` —— Every is how often the gateway's magpie syncs.
+- `Parts` —— Parts, in the order they are told.
+- `Config` —— Config is the sync's setup, kept in sync.json beside magpie's other
+- `Manual` —— Manual is AutoEvery's never: sync runs only when asked.
+- `AutoChoices` —— AutoChoices are the minutes SetAuto takes, Manual first.
+- `Server` —— Server is where a Config syncs to, without what it syncs or the
+- `Kept` —— Kept is an inactive server, including setups saved before Servers existed.
+- `S3` —— S3 is whether c keeps the file in an S3 bucket rather than a WebDAV folder.
+- `GitHub` —— GitHub is whether c keeps the file in a GitHub repository.
+- `Kind` —— Kind is the server's kind, as the user reads it.
+- `Notice` —— Notice says what a sync replaced when a part had changed on both sides,
+- `Load` —— Load reads the setup; false when sync is off. The file's bytes are
+- `Configure` —— Configure turns sync on, or changes it. A password or passphrase left
+- `Check` —— Check is Configure's look at the address (and an S3 endpoint), for a
+- `SavedPassword` —— SavedPassword is Configure's look at the saved password for c, with c's
+- `RoundTrip`
+- `GDriveAvailable` —— GDriveAvailable is whether this build can sign in to Google Drive: it
+- `GDrive` —— GDrive is whether c keeps the file in Google Drive.
+- `GDriveAddress` —— GDriveAddress is the address for account's Drive, the magpie folder in
+- `GDriveAccount` —— GDriveAccount is the Google account a gdrive:// address is in; none for
+- `GDriveFolder` —— GDriveFolder is c's folder in My Drive, as the form shows it; none for
+- `GDriveSignIn` —— GDriveSignIn is how a sign-in to Google Drive went: Done when it ended,
+- `StartGDriveSignIn` —— StartGDriveSignIn starts a sign-in to Google Drive: Google's page for
+- `ErrBusy` —— ErrBusy is a wait for another magpie's sync that ran out of time.
+- `ServerFile` —— ServerFile is what the server held, or answered with, where the backup
+- … 其余 33 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/backup` ← `github.com/yetone/magpie/internal/backup`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/profile` ← `github.com/yetone/magpie/internal/profile`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/sigv4` ← `github.com/yetone/magpie/internal/sigv4`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+外部依赖：
+- `github.com/klauspost/compress/zstd`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/davsync` 是 magpie 的跨电脑设置同步引擎：通过 WebDAV 文件夹、S3 兼容桶、Azure Blob、GitHub 仓库或 Google Drive 备份并合并设置，备份离开本机前用口令加密，服务器只能看到它读不懂的密文，从而让多台电脑上的 magpie 配置保持一致，并在冲突时保留被替换的版本供恢复。
+
+## 目录职责
+
+101 个文件里，`davsync.go`（2588 行）是总控：`Config`（`sync.json` 配置）、`Load`、`Configure`、`Check`、`Server`/`Kept`、`Every`/`AutoChoices`，把设置拆成五部分——providers（含图片与分组）、settings、profiles、agents 的模型、library（instructions/MCP servers/skills）——分别判断只本地改过就推、只远端改过就拉、两边都改保留较新并在 `Notice` 里说明被替换的版本。
+
+## 上下游语义
+
+上游覆盖 `internal/provider`、`internal/backup`、`internal/settings`、`internal/library`、`internal/filememo`、`internal/plugin` 与 `internal/filelock` 等：它把各模块的数据打包、加密、上传、合并。下游是 `internal/cli`（`webdav`/`s3`/`github`/`azure`/`drive` 与 `sync` 命令）和 `internal/gui`（同步设置页与状态）。
+
+## 阅读建议
+
+先读 `davsync.go` 包注释，理解五部分拆分与三方合并规则；再读 `Config`/`Load`/`Configure`/`Check` 建立配置生命周期；然后读 `plan.go` 看冲突如何裁决；最后按你关心的后端读对应文件（`dav.go` 是 WebDAV，`s3.go`、`azblob.go`、`github.go`、`gdrive.go` 各有鉴权与分页细节）。82 个测试文件覆盖每个后端与合并边界，改同步策略前先跑相关测试。
+<!-- AI:END -->

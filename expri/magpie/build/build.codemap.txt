@@ -1,0 +1,49 @@
+# 目录 codemap：build
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 1 层｜文件数：4｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| dev.sh | 114 | 源码 | - |
+| leandeps.sh | 119 | 源码 | - |
+| pkg-shards.sh | 35 | 源码 | - |
+| race-shards.sh | 67 | 源码 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+开发与 CI 的构建辅助脚本目录：只放 shell 脚本，不是 Go 包，也不是任何库，负责给 `make dev` 提供前后端热重启编排，并给测试流水线提供分片工具，让单机开发与多 runner 的 CI 都能跑满 CPU，而不把复杂逻辑堆进 Makefile。
+
+## 目录职责
+
+`dev.sh` 是 `make dev` 的核心：窗口与托盘（shell）常驻，Go 改动只重建并重启后端；重启是热交接——新后端先在相同端口监听，旧后端收到 USR2 后停止接新请求、处理完在途请求再退出，构建失败则旧后端继续服务，相关变量是 `MAGPIE_ADDR`、`MAGPIE_DEV_UI`、`MAGPIE_DEV_BACKEND`、`MAGPIE_DEV_CONTROL`。`leandeps.sh` 给 Wails 与 go-toast 各打一个补丁副本（去掉反射调用），让桌面端二进制缩小约 9MB，并输出 `-modfile` 参数。`pkg-shards.sh I N` 按历史耗时把包测试分给 N 个 runner；`race-shards.sh DIR BIN N` 把测试二进制切成约 32 个用例的块，由 N 个进程动态领取。
+
+## 上下游语义
+
+本目录不 import 任何项目内代码，也不会被 Go 代码引用；它由根目录 `Makefile` 的 `dev`、`build-release`、`release-*`、`test` 目标调用，是构建系统的“手和脚”。上游是 Makefile 传入的环境变量与目录约定，下游是 `go build`/`go test` 进程本身；`dev.sh` 直接操作 `./magpie-dev` 与 `./magpie-dev-backend` 两个临时二进制，`leandeps.sh` 的产物放在 `.leandeps`。
+
+## 阅读建议
+
+先读 `dev.sh` 顶部 17 行注释，理解热交接与四组端口；再读 `leandeps.sh` 注释里两个反射调用为什么让链接器保留全部导出方法，这是“精简构建”的关键。只有在 CI 变慢时再看 `pkg-shards.sh` 与 `race-shards.sh`，两者都依赖固定的耗时表和 `RACE_CHUNK` 环境变量，改分片策略前先看文件头注释里的 issue 背景。
+<!-- AI:END -->

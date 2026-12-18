@@ -1,0 +1,52 @@
+# 目录 codemap：internal/codexsummary
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| codexsummary.go | 67 | 源码 | Package codexsummary is the compaction magpie answers Codex with when it compac… |
+| 测试文件（1 个：codexsummary_test.go …） | 21 | 测试 | - |
+
+## 对外暴露的符号（6 个）
+
+- `Mark` —— Mark begins the encrypted_content of a compaction item magpie made.
+- `Prefix` —— Prefix is Codex's own (Apache-2.0, openai/codex,
+- `Encrypted` —— Encrypted is the encrypted_content of magpie's compaction item for a
+- `Summary` —— Summary is the summary in a compaction item's encrypted_content: ours
+- `Message` —— Message is what a compaction item's encrypted_content is read as: ours
+- `UserMessage` —— UserMessage is a Responses input message of the user's.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/codexsummary` 定义 magpie 为 Codex 做压缩（compaction）时的私有封装格式：把 magpie 生成的 summary 编码进 Codex compaction item 的 `encrypted_content`，让 Codex 原样保存并在后续回合带回。没有这层封装，magpie 退出或断开后把该 item 发给 OpenAI 会被拒为 `invalid_encrypted_content`，会话无法继续。
+
+## 目录职责
+
+`codexsummary.go` 只有 67 行，由四个符号组成：`Mark = "magpie1:"` 是识别前缀；`Prefix` 是 Codex 官方本地压缩使用的 summary 前缀原文（来自 openai/codex 的 `summary_prefix.md`，Apache-2.0）；`Encrypted(summary)` 生成 base64 编码的 `encrypted_content`；`Summary(encrypted)` 解析回 summary 并返回 `ours`/`ok` 两个布尔；`Message`/`UserMessage` 把压缩结果还原成 Codex 能识别的 user message（Codex 通过 `is_summary_message` 识别这种前缀）。整个包没有内部依赖。
+
+## 上下游语义
+
+没有项目内上游依赖。下游只有 `internal/gateway`：当 magpie 自己压缩一段对话（使用 magpie 的模型或通过 magpie 账号跑 Codex 模型）时，gateway 用 `Encrypted` 构造 compaction item；下一次请求带回来时用 `Summary` 还原，并替换成以 `Prefix` 开头的 user message。导出会话时，`sessions.PortCodexRollouts` 会把它写回可读消息以保证 rollout 可移植。
+
+## 阅读建议
+
+67 行全部读完；重点看 `Prefix` 的原文为什么必须与 Codex 本地压缩完全一致（否则 Codex 不会把它当成 summary），以及 `Summary` 在解析失败时仍返回 `ours=true` 的约定。然后到 `internal/gateway` 搜索 `codexsummary.Encrypted`/`Summary` 的调用点。它与 `internal/claudeseal` 是同一模式的两个实例，可对照阅读。
+<!-- AI:END -->

@@ -1,0 +1,117 @@
+# 目录 codemap：internal/memory
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：32｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| alike.go | 293 | 源码 | - |
+| digest.go | 423 | 源码 | - |
+| import.go | 164 | 源码 | - |
+| memory.go | 846 | 源码 | Package memory is what the agents know from earlier conversations, kept once fo… |
+| project.go | 156 | 源码 | - |
+| promote.go | 417 | 源码 | - |
+| prune.go | 60 | 源码 | - |
+| reinforce.go | 122 | 源码 | - |
+| search.go | 488 | 源码 | - |
+| stats.go | 275 | 源码 | - |
+| store.go | 955 | 源码 | - |
+| sync.go | 253 | 源码 | - |
+| tidy.go | 222 | 源码 | - |
+| 测试文件（19 个：alike_test.go、digest_local_test.go、digest_test.go …） | 3699 | 测试 | - |
+
+## 对外暴露的符号（83 个）
+
+- `Vectors` —— Vectors, when set (memembed, with search by meaning switched on), is
+- `Alike` —— Alike is ms, one scope's memories, in groups of those that may say the
+- `Indented` —— Indented is a memory's text with its line breaks kept, each line after
+- `DigestOmitWhy` —— DigestOmitWhy reports whether published digests omit "(why: ...)" rationale
+- `SetDigestOmitWhy` —— SetDigestOmitWhy sets whether published digests omit "(why: ...)" rationale
+- `Publish` —— Publish makes what memory holds now the digest agents are given. It
+- `PublishDue` —— PublishDue publishes when the digest was last published more than a day
+- `Digest` —— Digest is the published digest an agent is given: the global part, the
+- `Waiting` —— Waiting is an imported candidate: what an import added To review
+- `Untouched` —— Untouched is an imported memory the user hasn't changed since: a tidy
+- `KeepImports` —— KeepImports puts in use every import still waiting under To review
+- `Importable` —— Importable is how many of ms Import would add now.
+- `Import` —— Import adds the memories of ms that aren't here yet, in use, and notes
+- `BenchmarkSnapshotCheck` —— BenchmarkSnapshotCheck is readShared's "has the folder changed" over a
+- `Kinds` —— Kinds are the kinds in the order a digest gives them.
+- `Global` —— Global is the scope of a memory that holds everywhere. A project's is
+- `GlobalKinds` —— GlobalKinds are the kinds a new memory with no scope given holds
+- `DefaultScope` —— DefaultScope is where a new memory of kind goes when no scope is given:
+- `MaxText` —— MaxText is the longest a memory's text may be: one fact, not a document.
+- `Memory` —— Memory is one thing known.
+- `Source` —— Source is where a memory was said or found.
+- `Automated` —— Automated is the tag of a memory found in what a program wrote, not the
+- `Driven` —— Driven says every source of m that says who wrote it was a program:
+- `Project` —— Project is a project memories are kept for: a git repository by its
+- `DismissedFor` —— DismissedFor is the newest n texts (norm) of distilled memories the user
+- `Dismissed` —— Dismissed is the last n texts (norm) of distilled memories the user
+- `ErrNotFound` —— ErrNotFound is a memory id that isn't there.
+- `All` —— All is every memory, in every state, newest change first, and the
+- `Get` —— Get is the memory with id.
+- `Input` —— Input is a memory as a caller gives it: to Save a new one, or to Edit
+- `Unwrap`
+- `IsInvalid` —— IsInvalid says err is a memory Save turned away as not one that can be
+- `CleanTags` —— CleanTags are tags as kept: trimmed, lower case, no "#", each once, in
+- `Save` —— Save adds a memory from origin, with src where it came from (nil for
+- `Confirms` —— Confirms is how many conversations must propose a distilled memory for
+- `NoteProject` —— NoteProject records a project memories may be kept for, for its name to
+- `Edit` —— Edit changes the memory with id. An edit by the user (byUser) makes it
+- `SetStatus` —— SetStatus gives the user's status to the memories with ids, in one
+- `Forget` —— Forget sets the memory with id aside (archived): out of searches and
+- `Remove` —— Remove deletes the memories with ids for good.
+- … 其余 43 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/dirent` ← `github.com/yetone/magpie/internal/dirent`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `gopkg.in/yaml.v3`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/backup`
+- `internal/browsermcp`
+- `internal/claudemem`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/memdistill`
+- `internal/memembed`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/mcpauth` 及其测试包 `mcpauthtest`、`internal/oidc` 及其测试包 `oidctest` 负责 magpie 对外部服务的认证：MCP 服务器的 OAuth 登录，以及 CI 用 OIDC 令牌换网关密钥。
+
+## 目录职责
+
+`mcpauth/mcpauth.go` 实现远端 MCP 服务器的 OAuth 登录全流程（`Client`、`Record`、`Token`、`Renew`、`SignOut`、`RoundTrip`），处理令牌过期、限流与重试，并暴露 `Status`、`Accounts` 等页面数据。`mcpauthtest/fake.go` 提供一个本地假服务器（`Fake`、`New`、`SignIn`、`Revoke`、`Throttle`、`FailRenewals`），模拟授权、吊销与令牌端点故障。`oidc/rules.go` 定义 OIDC 准入规则（`Rule`、`Add`、`Match`、`DefaultTTL`），`verify.go` 验证令牌与签发方密钥（`Claims`、`Client`、`Now`）。`oidctest/oidctest.go` 用 httptest TLS 服务模拟签发方（`Issuer`、`New`、`AddKey`、`Sign`）。
+
+## 上下游语义
+
+上游 `internal/settings` 提供配置，`internal/filelock`/`internal/filememo`/`internal/lastgood`/`internal/steady` 持久化登录状态，`internal/netproxy` 走代理发请求，`internal/proc` 启动浏览器，`internal/redact` 脱敏，`internal/edit` 与 `signinpage` 提供页面交互。下游 `internal/gateway` 在转发 MCP 请求时取令牌，`internal/gui` 展示登录状态，`internal/library` 与 `cli` 管理规则。
+
+## 阅读建议
+
+先读 `mcpauth.go` 包注释与 `Record`/`Token`，再读 `mcpauthtest/fake.go` 看真实流程如何被测出来；OIDC 侧先读 `rules.go` 的 `Rule`/`Match`，再读 `verify.go` 与 `oidctest.go` 理解验证细节。
+<!-- AI:END -->

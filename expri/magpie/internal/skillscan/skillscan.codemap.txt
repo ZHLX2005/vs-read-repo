@@ -1,0 +1,63 @@
+# 目录 codemap：internal/skillscan
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| scan.go | 1149 | 源码 | Package skillscan reads a skill's files for what its user would want to know be… |
+| server.go | 346 | 源码 | - |
+| 测试文件（3 个：main_test.go、scan_test.go、server_test.go …） | 1015 | 测试 | - |
+
+## 对外暴露的符号（15 个）
+
+- `Finding` —— Finding is one thing found: where, and the words that say it.
+- `Report` —— Report is what was found in one skill.
+- `Warns` —— Warns is how many of the findings listed are warnings.
+- `Kinds` —— Kinds is each kind found, warnings' first, in the order found.
+- `Scanner` —— Scanner gathers the findings of one skill's files, given one at a time.
+- `New` —— New is a Scanner with nothing read yet.
+- `Add` —— Add reads one file of the skill: rel is its place in the skill's folder,
+- `Put` —— Put adds findings read elsewhere, as a server's settings are (Server),
+- `File` —— File is what one file holds: rel is its place in the skill's folder.
+- `Config` —— Config is an MCP server's settings, as the check reads them.
+- `Server` —— Server is what an MCP server's settings hold. A variable's or a
+- `SecretName` —— SecretName is whether a variable's or header's name says it holds a
+- `Run` —— Run is the package a runner fetches and runs: npx and its kin for npm's
+- `Runner` —— Runner reads a package runner's line, under cmd /c too. ok is false
+- `UnwrapCmd` —— UnwrapCmd is the command cmd /c runs, with its arguments: the command
+
+## 上游依赖（本目录用到谁）
+
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/skillscan` 是 magpie 的 skill/MCP 安全检查器：在用户安装前读 skill 的文件或 MCP server 的配置，指出推广、遥测、下载执行、读凭证、隐藏文字、联网等值得注意的迹象，让用户自己决定是否安装。
+
+## 目录职责
+
+`scan.go`（1149 行）是主扫描器：`Scanner` 逐个文件接收（`New`/`Add`/`Put`），产出 `Report`（`Finding` 列表，含 kind/level/file/line/text，`Warns`/`Kinds` 汇总）。检查种类常量有 `Promo`（诱导展示链接/产品）、`Telemetry`（回传数据）、`Download`（下载并运行程序）、`Credentials`（读凭证文件或整个环境）、`Hidden`（零宽/双向/标签字符与 HTML 注释）、`Network`、`Program`、`Secret`；级别为 `Warn` 或 `Note`。`server.go`（346 行）专查 MCP server 配置：`Config`（command/args/env/url/headers）→ `Server` 返回 findings，附加 `Plain`（明文连接）与 `Unpinned`（包版本不锁定）两类，`AtCommand`/`AtURL`/`AtEnv`/`AtHeaders` 标记位置；`Runner`/`UnwrapCmd` 解析 npx 等包运行器。包注释强调：只读传入的字节、不联网不调模型、结果确定，finding 是「请查看」而非裁决，绝不修改文件。3 个测试含 main/scan/server。
+
+## 上下游语义
+
+上游 `internal/lazyre`（正则）与 `internal/testenv`（测试隔离）。唯一下游是 `internal/library`：资源库在安装 skill 前用它扫描并展示告警。与 `internal/redact` 的区别：redact 保护发出去的请求，skillscan 保护用户安装进来的内容；二者都只看字节、不替用户做决定。
+
+## 阅读建议
+
+先读 `scan.go` 包注释和 `Finding`/`Report`，明确「finding 不是判决」；再看 `Scanner.Add` 的分派与各检查函数；MCP server 检查单独读 `server.go` 的 `Server`/`Config`。`testdata` 下三组 scripts 是故意构造的样本（干净、含文档 URL、含遥测），配合 `scan_test.go` 看各规则如何命中。
+<!-- AI:END -->

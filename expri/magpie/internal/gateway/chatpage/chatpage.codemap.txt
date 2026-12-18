@@ -1,0 +1,43 @@
+# 目录 codemap：internal/gateway/chatpage
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| chat-demo-v0.1.1.zip | - | 资源 | - |
+| magpie.js | 324 | 源码 | magpie's addition to DeepSeek's chat page: the key on this computer, which of m… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gateway/chatpage` 放的是「DeepSeek 聊天页本地演示」的浏览器注入脚本：`magpie.js` 给这个静态页接上本机 magpie 的密钥、模型选择与绘图的图片。
+
+## 目录职责
+`magpie.js`（324 行，IIFE）在页面加载时把 `chat-demo:api-key` 写入 localStorage，从 `magpie_chat_model` cookie 读用户选的模型并写入 `magpie:chat-model`，从而在页面只请求一个 DeepSeek 模型时由 magpie 回答所选模型；启动时覆盖旧密钥，避免已禁用密钥卡住输入框；`chat-demo-v0.1.1.zip` 是被注入的静态页压缩包。注意脚本区分 loopback 与远程访问：本机不需要用户输入密钥，远程仍需启用网关密钥。
+
+## 上下游语义
+这个子目录没有项目内 import 关系，也不被其他 Go 目录引用——它是给外部演示页准备的资源，由网关静态托管/注入；其「上游」是浏览器 localStorage 与 cookie 这些页面侧状态，「下游」是聊天页发出的 API 请求，最终落到父目录 `internal/gateway` 的路由与鉴权上。
+
+## 阅读建议
+先读 `magpie.js` 文件头的说明与三个常量（KEY、COOKIE、PICKED），再确认 loopback 判断与「每次加载都覆盖密钥」的分支。改它之前先确认对应 zip 里页面的 DOM 类名是否仍然匹配。
+<!-- AI:END -->

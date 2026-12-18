@@ -1,0 +1,49 @@
+# 目录 codemap：internal/claudelock
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| claudelock.go | 101 | 源码 | Package claudelock takes the mkdir locks Claude Code holds while it saves its f… |
+
+## 对外暴露的符号（3 个）
+
+- `ErrHeld` —— ErrHeld is a lock Claude Code held past Wait.
+- `Config` —— Config takes the lock Claude Code saves the config file path under: at
+- `Take` —— Take makes the lock directory path, waiting while another holds it and
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/library`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/claudelock` 复刻 Claude Code 自己使用的 mkdir 锁：在 magpie 修改 `~/.claude.json` 或刷新登录凭证之前，先按 Claude Code（2.1.316 内置的 proper-lockfile）的规则取得锁目录，避免与 Claude Code 同时写配置造成损坏。一个目录锁存在即表示被持有，移除即释放；持有者定期 touch，过久未 touch 视为持有者已死可接管。
+
+## 目录职责
+
+`claudelock.go` 只有 101 行，导出 `ErrHeld`（等待超时的错误）、`Config`（对配置文件真实路径加 `.lock` 目录并加锁）和 `Take(path, stale)`（通用的 mkdir 锁获取）。关键常量：`Wait = 20 * time.Second`（刷新锁通常只被占用一次 token 请求的时间）、`RefreshStale = 60 * time.Second`（`.oauth_refresh.lock`/`~/.claude.lock`）、`ConfigStale = 10 * time.Second`（`~/.claude.json`）。持锁者每 2 秒 touch 一次；文件所在目录还不存在时（Claude Code 从未运行）没有锁可等。
+
+## 上下游语义
+
+没有项目内上游依赖，只依赖标准库的 `os`、`path/filepath`、`time`。下游是 `internal/library` 和 `internal/provider`：前者在改 Claude Code 的配置、技能或代理设置时加锁，后者在刷新 OAuth 凭证或写 `~/.claude.json` 时加锁。它不决定写什么内容，只保证同一时刻只有一个进程在写，是跨进程互斥的最薄一层，错误重试依赖 `ErrHeld`。
+
+## 阅读建议
+
+直接通读 `claudelock.go` 全部 101 行即可，先看包注释理解 mkdir 锁与 touch/stale 的语义，再看 `Take` 的轮询与接管逻辑、`Config` 对真实路径的解析。注意两种 stale 常量不要混用：刷新锁可以等 60 秒，配置锁 10 秒就应视为陈旧。调用方的错误处理依赖 `ErrHeld`，修改 `Wait` 会直接影响用户在 Claude Code 保存时的等待体验。
+<!-- AI:END -->

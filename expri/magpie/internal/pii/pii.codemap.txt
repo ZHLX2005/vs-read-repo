@@ -1,0 +1,124 @@
+# 目录 codemap：internal/pii
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：39｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| arch.go | 51 | 源码 | - |
+| astrlink.go | 457 | 源码 | - |
+| cache.go | 357 | 源码 | - |
+| device.go | 144 | 源码 | - |
+| external.go | 201 | 源码 | - |
+| fetch.go | 366 | 源码 | - |
+| find.go | 1044 | 源码 | - |
+| folder.go | 413 | 源码 | - |
+| helper_runner.go | 212 | 源码 | - |
+| ocr.go | 157 | 源码 | - |
+| pii.go | 357 | 源码 | Package pii runs Settings → Privacy's local model, which finds what the masking… |
+| pluginmodeloptions.go | 54 | 源码 | - |
+| pluginmodels.go | 161 | 源码 | - |
+| pluginmodelweights.go | 47 | 源码 | - |
+| rosetta.go | 15 | 源码 | - |
+| serve.go | 799 | 源码 | - |
+| 测试文件（23 个：arch_test.go、astrlink_test.go、bounded_test.go …） | 4975 | 测试 | - |
+
+## 对外暴露的符号（57 个）
+
+- `Remove`
+- `Find`
+- `Backend`
+- `HasNPU`
+- `Close`
+- `BenchmarkCacheSaveFewNew` —— BenchmarkCacheSaveFewNew is a full cache (20,000 answers) written
+- `Device` —— Device is a GPU pf-serve can run on, as it lists it.
+- `CPU` —— CPU is the device that keeps pf-serve on the CPU.
+- `SetDevice` —— SetDevice keeps d as where Privacy Filter runs, and moves a pf-serve
+- `Devices` —— Devices are the GPUs Privacy Filter can run on here, and whether they
+- `ID`
+- `ManagesWeights`
+- `Generation`
+- `Supported`
+- `Size`
+- `Cancel`
+- `MinScore`
+- `Installed`
+- `Download`
+- `Now`
+- `Warm`
+- `Stop`
+- `Fetch` —— Fetch is fetch for another package's pinned file (memembed's model):
+- `ServeHTTP`
+- `FindContext` —— FindContext is Find for a caller that may stop waiting: when ctx ends
+- `Bounded` —— Bounded is ctx for a request that doesn't wait for every text it has
+- `IsBounded` —— IsBounded says whether ctx is Bounded.
+- `Partial` —— Partial is Find's error when its caller stopped waiting (ctx ended)
+- `Error`
+- `Unwrap`
+- `Root` —— Root is the folder the models are kept in: the user's (settings
+- `RootOf` —— RootOf is Root as s names it: for a state whose folder and whether the
+- `Custom` —— Custom says the user picked the folder.
+- `Moving` —— Moving is the state of the move: under way, how far, why the last one
+- `MoveState` —— MoveState is the move's state.
+- `MoveTo` —— MoveTo moves the models to the folder to ("" or magpie's cache: back to
+- `Read`
+- `BenchmarkKnown`
+- `RoundTrip`
+- `OCRName` —— OCRName is the reader's name, as Settings and the log show it.
+- … 其余 17 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/applog` ← `github.com/yetone/magpie/internal/applog`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/pii/guard` ← `github.com/yetone/magpie/internal/pii/guard`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/rosetta` ← `github.com/yetone/magpie/internal/rosetta`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/winarm` ← `github.com/yetone/magpie/internal/winarm`
+
+外部依赖：
+- `golang.org/x/sys/cpu`
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `internal/imgmask`
+- `internal/masking`
+- `internal/memembed`
+- `internal/redact`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/memdistill`、`internal/memembed` 与 `internal/memory` 构成 magpie 的长期记忆层：保存事实、按语义检索，并用模型定期蒸馏会话。
+
+## 目录职责
+
+`memory/memory.go` 定义 `Memory`、`Save`、`Edit`、`Forget` 等核心操作，`store.go` 负责持久化，`digest.go`/`publish` 生成注入 agent 的摘要，`search.go` 提供检索，`import.go`/`promote.go`/`tidy.go` 管理导入、提升与整理，另有 19 个测试文件。`memdistill/memdistill.go` 读取已结束的会话并让模型提炼记忆（`Run`、`Dream`、`Set`、`Undo`），`dream.go` 管理夜间整理，`mark.go` 标记自动化来源。`memembed/memembed.go` 实现按语义搜索（`On`、`Set`、`Keep`、`Index`、`Embed`），`vectors.go` 管理向量；模型下载到 `Root`，状态写在 `StatePath`。
+
+## 上下游语义
+
+上游 `internal/sessions` 提供会话数据，`internal/provider` 提供模型请求通道，`internal/access` 控制访问，`internal/filelock`/`internal/appdir`/`internal/lastgood` 负责文件持久化，`internal/usage` 计费，`memembed` 依赖 `pii/guard` 的嵌入模型。下游 `internal/gateway` 在请求时取用记忆，`internal/gui` 展示与管理；`backup`、`cli`、`library`、`davsync` 等也会读写记忆。
+
+## 阅读建议
+
+先读 `memory/memory.go` 的包注释与 `Memory`/`Save`，再读 `store.go` 理解落盘格式；接着看 `memdistill.go` 的 `Run` 与 `memembed.go` 的 `On`/`Keep`；`digest.go` 适合在理解注入 agent 的内容时再读。
+<!-- AI:END -->

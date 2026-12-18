@@ -1,0 +1,60 @@
+# 目录 codemap：internal/settingsapi
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| settingsapi.go | 677 | 源码 | Package settingsapi is what the Settings page's save writes: the fields POST /a… |
+| 测试文件（3 个：clockzone_test.go、fallback_test.go、settingsapi_test.go …） | 788 | 测试 | - |
+
+## 对外暴露的符号（8 个）
+
+- `Keys` —— Keys are the settings POST /api/settings saves from what it is sent, by
+- `Choices` —— Choices are the values a setting with a closed set takes, for
+- `Field` —— Field is the struct field of settings.Settings saved under the JSON name
+- `Value` —— Value is key's value in s, as it is saved.
+- `Known` —— Known says whether key is one Apply saves.
+- `Body` —— Body is what the Settings page sends to set key to value (its JSON) and
+- `Apply` —— Apply is POST /api/settings: body read over the settings saved now
+- `Merge` —— Merge is the settings body sets over cur: the page's own choices from
+
+## 上游依赖（本目录用到谁）
+
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+- `internal/settingsmcp`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/settingsapi` 是设置页保存动作的后端：定义 `POST /api/settings` 接受哪些字段、如何校验，以及 `Apply` 如何把改动落到 `settings.json`，CLI 与窗口共用同一条路径。
+
+## 目录职责
+
+`settingsapi.go`（677 行）是唯一实现，配套 3 个测试。`Keys` 是保存写入的 JSON 字段名清单（按 `magpie settings list` 顺序），分组覆盖外观（theme/contrast/accent/lang…）、托盘与菜单栏、用量与提醒、网络（proxy/updateSource）、隐私（redact*/noStats/otel）、预热与签到、模型选择（replyModel/vision/imageGen/searcher/fallback…）、更新策略等；`Choices` 给出各字段的合法值集合（如 `theme`→`settings.Themes`、`codexWarmup`→off/week/all），`settings.Save` 会据此拒绝非法值。`Field` 把 JSON 名映射到 `settings.Settings` 的结构字段，`Value` 读当前值，`Known` 判断字段是否由 Apply 保存，`Body` 构造请求体，`Apply` 执行校验与保存，`Merge` 把页面提交合并到当前设置（页面自己的选择由其他路由管理）。测试确保 Keys 与实际写入字段一一对应（`TestKeysAreWhatTheSaveWrites`）。
+
+## 上下游语义
+
+上游 `internal/settings`（字段定义与校验列表）、`internal/gateway`（保存后生效的路由配置）、`internal/provider`/`internal/catalog`（模型与插件可选项）、`internal/testenv`。下游 `internal/gui`（设置页保存）、`internal/cli`（`magpie settings set`）、`internal/settingsmcp`（MCP 的设置工具复用 Apply）。包注释指出：CLI 与窗口共用 Apply，保证 `magpie settings set` 与页面保存走完全相同的校验与存储。
+
+## 阅读建议
+
+先读 `settingsapi.go` 包注释和 `Keys`/`Choices` 列表（这是「哪些设置对外可改」的清单）；再看 `Field`/`Value` 的反射映射与 `Apply`/`Merge` 流程；改设置字段时先在这里加 Key 与 Choice，再到 `internal/settings` 加字段，否则页面、CLI、MCP 三者会不一致。
+<!-- AI:END -->

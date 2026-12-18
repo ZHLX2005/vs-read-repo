@@ -1,0 +1,47 @@
+# 目录 codemap：plugins/sessions
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| sessions.go | 31 | 源码 | Package sessions is the Sessions page: the agents' past conversations, to read,… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Sessions 页插件：浏览、搜索、恢复、导出各 agent 过去的会话。
+
+## 目录职责
+
+`sessions.go`（31 行）。`Register` 声明 `ID:"sessions"`、`Requires:["window"]`，`InUse` 读 `settings.LoadChecked()` 的 `GatewayConversations`：只要设置还在要求网关记录会话，插件就保持开启。关掉只让页面离开窗口；网关是否继续记录由 Settings 决定，两者独立。没有 `Settings` 结构、没有配置文件。
+
+## 上下游语义
+
+上游：`internal/pluginrt`、`internal/settings`（`LoadChecked`、`GatewayConversations`）。下游只有 `plugins/all`。会话数据的采集与存储属于 `internal/sessions`（本目录不 import 它）；导出与检索的 API 在 `internal/usageapi` 与 gateway 一侧。页面只是读数据。
+
+## 阅读建议
+
+31 行一遍读完；然后看 `internal/settings` 里 `GatewayConversations` 的语义，再去 `internal/sessions` 看会话文件如何被索引。判断「页面不见了」先看插件开关，判断「会话没记」去看 Settings。
+<!-- AI:END -->

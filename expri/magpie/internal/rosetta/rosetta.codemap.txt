@@ -1,0 +1,52 @@
+# 目录 codemap：internal/rosetta
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| rosetta_darwin.go | 20 | 源码 | Package rosetta says whether magpie runs under Rosetta: an Intel build on Apple… |
+| rosetta_other.go | 9 | 源码 | - |
+
+## 对外暴露的符号（1 个）
+
+- `Translated` —— Translated says this process runs under Rosetta. A failed read (an
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/sys/unix`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/pii`
+- `internal/update`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/rosetta` 用两个平台文件判断当前进程是否运行在 Rosetta 2 翻译下（Apple 芯片上的 Intel 构建），让 magpie 对性能与下载架构做相应处理。
+
+## 目录职责
+
+只有两个源码文件：`rosetta_darwin.go`（20 行）和 `rosetta_other.go`（9 行），没有配置与资源。darwin 版用 `unix.SysctlUint32("sysctl.proc_translated")` 读取系统翻译标记，`sync.OnceValue` 保证只读一次且并发安全；读取失败（真 Intel Mac 上该 sysctl 不存在）视为原生。其他平台的实现恒为 false。唯一导出符号是变量 `Translated func() bool`。包注释点明实际影响：Rosetta 下本地脱敏模型等重代码慢数倍、无 CoreML，且默认会拉取 Intel 架构的下载物，除非调用方主动处理。
+
+## 上下游语义
+
+没有项目内上游依赖，只用 `golang.org/x/sys/unix`。下游是 `internal/gui`（可能提示性能/架构）、`internal/pii`（本地模型是否可用/快慢）、`internal/update`（下载架构选择）。这是「平台能力探测」类小包：不改状态、不缓存到磁盘，调用方在启动时读一次即可。
+
+## 阅读建议
+
+先读 `rosetta_darwin.go` 包注释理解为什么需要它（不是兼容性报错，而是性能与架构选择）；再看 `Translated` 的 `sync.OnceValue` 实现；对比 `rosetta_other.go` 的空实现，理解 Go 构建标签的平台分流套路。
+<!-- AI:END -->

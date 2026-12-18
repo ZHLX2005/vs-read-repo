@@ -1,0 +1,59 @@
+# 目录 codemap：plugins/all
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| all.go | 21 | 源码 | Package all registers every built-in plugin. Only magpie's main imports it: cor… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `plugins/budget` ← `github.com/yetone/magpie/plugins/budget`
+- `plugins/gateway` ← `github.com/yetone/magpie/plugins/gateway`
+- `plugins/groups` ← `github.com/yetone/magpie/plugins/groups`
+- `plugins/library` ← `github.com/yetone/magpie/plugins/library`
+- `plugins/middleware` ← `github.com/yetone/magpie/plugins/middleware`
+- `plugins/otel` ← `github.com/yetone/magpie/plugins/otel`
+- `plugins/redact` ← `github.com/yetone/magpie/plugins/redact`
+- `plugins/rotation` ← `github.com/yetone/magpie/plugins/rotation`
+- `plugins/routing` ← `github.com/yetone/magpie/plugins/routing`
+- `plugins/search` ← `github.com/yetone/magpie/plugins/search`
+- `plugins/sessions` ← `github.com/yetone/magpie/plugins/sessions`
+- `plugins/tools` ← `github.com/yetone/magpie/plugins/tools`
+- `plugins/usage` ← `github.com/yetone/magpie/plugins/usage`
+- `plugins/warmups` ← `github.com/yetone/magpie/plugins/warmups`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+内置插件的唯一注册点：用 14 个空白 import 把每个 `plugins/*` 的 `init()` 拉起来，让它们向 `internal/pluginrt` 注册自己。
+
+## 目录职责
+
+`all.go` 仅 21 行，全是 `_ "github.com/yetone/magpie/plugins/..."`。它的约束写在包注释里：只有 magpie 的 main 导入它；core 永不 import 插件，插件之间也永不互相 import——这条纪律保证插件可独立开关、可被裁掉。这里没有任何逻辑、配置或导出符号，增删一个内置插件就改这一个文件。
+
+## 上下游语义
+
+上游是全部 14 个插件包（budget、gateway、groups、library、middleware、otel、redact、rotation、routing、search、sessions、tools、usage、warmups），它们各自在 `init()` 里调 `pluginrt.Register`。下游是 `internal/gui`（仓库 main 侧）——它是唯一导入本包的地方。这个目录是「插件架构」的边界本身：跨越它去直接 import 某个插件，就破坏了插件体系。
+
+## 阅读建议
+
+21 行一次读完，重点记住包注释那两句话（core 不 import 插件、插件不 import 插件）。要理解每个插件做什么，顺着 import 去读对应的 `plugins/<name>/<name>.go`；要理解注册表本身，去 `internal/pluginrt` 看 `Manifest` 与 `Register`。
+<!-- AI:END -->

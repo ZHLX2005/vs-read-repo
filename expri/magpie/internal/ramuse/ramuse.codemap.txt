@@ -1,0 +1,53 @@
+# 目录 codemap：internal/ramuse
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| ramuse.go | 291 | 源码 | Package ramuse says what this magpie holds in memory and where: its own process… |
+| 测试文件（1 个：ramuse_test.go …） | 141 | 测试 | - |
+
+## 对外暴露的符号（5 个）
+
+- `Part` —— A Part is memory held in one place. Kind is "app" (magpie's own
+- `Use` —— Use is a reading. Total is the processes' sum; Heap is magpie's Go
+- `Read` —— Read reads it all: the processes, and the heap by package.
+- `Processes` —— Processes reads the processes and the heap's size, without the heap's
+- `HeapByPackage` —— HeapByPackage splits the heap in use, as of the last collection, by the
+
+## 上游依赖（本目录用到谁）
+
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/ramuse` 是 magpie 的进程内存读数器：按来源统计自身、窗口、插件与其他子进程的内存，并按 Go 包切分自身堆，供「设置 › 关于」与 `magpie heap` 使用。
+
+## 目录职责
+
+`ramuse.go`（291 行）是唯一实现，另有 `ramuse_test.go`。`Part` 描述一处内存（`kind` 为 `app`/`window`/`plugins`/`other`/`rest`，堆分解时为 `pkg`），`Use` 汇总 `Total`、`Parts`、`Heap`、`Uses`；`Read()` 一次读全（进程 + 按包堆），`Processes()` 只读进程与堆大小，`HeapByPackage()` 按分配来源切分堆。`shownOthers = 5` 限制具名的「其他程序」数量，其余并入 `rest`。包注释强调读数只在点击时发生，不做轮询——这与用量/额度展示的刷新策略不同。
+
+## 上下游语义
+
+上游只依赖 `internal/proc` 的 `AppMemory`（按 PID 读取进程内存）和 Go 标准库的 `runtime/metrics`。下游是 `internal/cli`（`magpie heap`）、`internal/gateway`、`internal/gui`（设置页的 About 面板）；只读、无配置、无持久化，调用方决定何时触发。
+
+## 阅读建议
+
+先读 `ramuse.go` 包注释，明确四种 Kind 的含义与「点击时读、不轮询」的约定；再看 `Read`/`Processes`/`HeapByPackage` 的分工；测试 `ramuse_test.go` 展示如何伪造进程读数。要看进程枚举本身，转到 `internal/proc`。
+<!-- AI:END -->

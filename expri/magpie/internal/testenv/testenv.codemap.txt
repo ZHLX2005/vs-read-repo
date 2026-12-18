@@ -1,0 +1,108 @@
+# 目录 codemap：internal/testenv
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：21｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| bun.go | 93 | 源码 | - |
+| deadaddr.go | 43 | 源码 | - |
+| docsindex.go | 111 | 源码 | - |
+| eager.go | 64 | 源码 | - |
+| leftdir.go | 98 | 源码 | - |
+| offline.go | 63 | 源码 | - |
+| program.go | 222 | 源码 | - |
+| testenv.go | 383 | 源码 | Package testenv gives a package's tests a home of their own, on every OS: HOME,… |
+| vendor.go | 49 | 源码 | - |
+| vendorproxy.go | 160 | 源码 | - |
+| 测试文件（11 个：bun_test.go、deadaddr_test.go、docsindex_test.go …） | 805 | 测试 | - |
+
+## 对外暴露的符号（23 个）
+
+- `MinBun` —— MinBun is the oldest Bun magpie runs plugins on: plugin.BunVersion,
+- `Bun` —— Bun is the bun on PATH for a test that runs plugins with it (as
+- `DeadAddr` —— DeadAddr is a loopback address ("127.0.0.1:port") a connect is refused
+- `DocsIndexStale` —— DocsIndexStale compares the docs pages under root's site/public with
+- `EagerRegexps` —— EagerRegexps lists each package-level regexp.MustCompile (or Compile,
+- `TempDir` —— TempDir is t.TempDir with a cleanup that names what is left when the
+- `Helper`
+- `Cleanup`
+- `Errorf`
+- `Offline` —— Offline keeps the package's tests off the network: http.DefaultTransport
+- `RemovePrograms` —— RemovePrograms deletes the pool, after the tests: Run does it, and a
+- `NoTestLog` —— NoTestLog keeps a package's tests from writing go test's test log, the
+- `ClearProxy` —— ClearProxy unsets the machine's proxy variables. Isolate calls it before
+- `Main` —— Main runs the package's tests in a home of their own and exits with
+- `Run` —— Run is Main for a TestMain with more to set up: it isolates, runs the
+- `RunIn` —— RunIn is Run with setup called on the temporary home before the tests,
+- `Isolate` —— Isolate points the home and the config, cache and data folders into a
+- `SetHome` —— SetHome makes dir the home for one test, on every OS: HOME, and
+- `StandIns` —— StandIns writes a failing program for each name in bin. On macOS each
+- `Zone` —— Zone sets time.Local for the test, and puts it back after. It first
+- `CompactEnv` —— CompactEnv sets the process's environment again to only what it holds
+- `FakeVendor` —— FakeVendor serves h as the vendor of the fake plugin
+- `VendorProxy` —— VendorProxy is a proxy on 127.0.0.1 that carries what targets holds
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+
+## 下游引用者（谁在用本目录）
+
+- ``
+- `internal/access`
+- `internal/agent`
+- `internal/appdir`
+- `internal/applog`
+- `internal/artifact`
+- `internal/autostart`
+- `internal/backup`
+- `internal/budget`
+- `internal/catalog`
+- `internal/ccswitchlink`
+- `internal/claudecode`
+- `internal/claudemem`
+- `internal/claudetui`
+- `internal/cli`
+- `internal/clientapp`
+- `internal/coderun`
+- `internal/codexcat`
+- `internal/codexrelay`
+- `internal/daemon`
+- `internal/davsync`
+- `internal/dirent`
+- `internal/edit`
+- `internal/egress`
+- `internal/fasttools`
+- `internal/filelock`
+- `internal/filememo`
+- `internal/fx`
+- `internal/gateway`
+- `internal/gatewaymode`
+- … 另有 51 个
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/testenv` 是 magpie 测试的基础设施：为每个包的测试搭一个隔离的临时家目录与环境变量，让测试绝不碰到运行测试的真实用户的 home、agent 配置与系统代理。
+
+## 目录职责
+
+`testenv.go`（383 行）是核心：包注释指出只设 HOME 不够（Windows 的 Go 从 USERPROFILE 读家目录，测试会撞上真实的 `~/.claude`）；`Isolate` 把 `HOME`/`USERPROFILE`/`XDG_*`/`APPDATA`/`LOCALAPPDATA` 全部指向新建临时目录，清掉 agent 自己的变量（`agentenv.Vars`），把 keychain 工具与 agent CLI 换成失败桩；`Main(m)` 供 `TestMain` 一行调用，`Run`/`RunIn` 供有额外 setup 的测试，`SetHome`/`TempDir`/`Helper`/`Cleanup`/`Errorf` 是测试辅助；`Offline` 把 `http.DefaultTransport` 设成拒绝网络，`DeadAddr` 给一个连接必被拒绝的回环地址；`EagerRegexps` 列出包级正则编译点供静态检查；`NoTestLog` 关闭 go test 的测试日志（`#8401`：library 的 3230 万行日志让 CI 卡 426 秒）；`Marker = "MAGPIE_TEST_SANDBOX"` 让测试重启的子进程继承沙箱而不重复隔离。周边文件：`bun.go`（`Bun`/`MinBun` 找 Bun）、`program.go`（`RemovePrograms`/`StandIns` 管理假程序）、`vendor.go`/`vendorproxy.go`（`FakeVendor`/`VendorProxy` 假供应商）、`docsindex.go`（`DocsIndexStale` 检查文档索引）、`offline.go`/`deadaddr.go`/`leftdir.go`/`eager.go`/`clockzone.go` 等。11 个测试文件。
+
+## 上下游语义
+
+上游只有 `internal/agentenv`（变量清单）。下游几乎全仓：AUTO 段列出 100+ 目录（access、agent、appdir、gateway、gui、library、provider、settings、tui… 甚至仓库根的空串条目），因为几乎所有包的 `*_test.go` 都在 `TestMain` 里调用它。它是测试期的横切关注点，不进入生产二进制。
+
+## 阅读建议
+
+先读 `testenv.go` 包注释与 `Isolate`/`Main`，理解「一个临时家目录 + 假程序 + 断网」三位一体；再看 `Offline`/`DeadAddr` 与 `NoTestLog` 的适用时机；给新包写测试时，第一行 `TestMain` 就该是 `testenv.Main(m)`。
+<!-- AI:END -->

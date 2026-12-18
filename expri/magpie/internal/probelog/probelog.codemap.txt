@@ -1,0 +1,60 @@
+# 目录 codemap：internal/probelog
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| probelog.go | 238 | 源码 | Package probelog writes down the requests magpie sends a provider on its own be… |
+| 测试文件（1 个：probelog_test.go …） | 106 | 测试 | - |
+
+## 对外暴露的符号（12 个）
+
+- `Row` —— Row is one request written down.
+- `Sink` —— Sink takes each row; nil writes nothing. usage sets it to its log.
+- `With` —— With marks ctx: the requests sent under it are of kind, for provider (its
+- `WithModel` —— WithModel is ctx with the model the requests under it ask, for a ctx
+- `Kind` —— Kind is the kind ctx is marked with, "" for none.
+- `Taken` —— Taken is ctx with its requests already written down by its caller, so
+- `Pending` —— Pending is whether a request sent under ctx is still to be written down:
+- `Note` —— Note writes down one request under ctx's mark, sent to u (a URL; only
+- `NoteResult` —— NoteResult writes down one request that isn't sent through an HTTP
+- `Transport` —— Transport writes down each request sent through next under a marked
+- `RoundTrip`
+- `Unwrap` —— Unwrap is the transport under it, for code that looks for netproxy's.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/netproxy`
+- `internal/provider`
+- `internal/usage`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+记录 magpie「自己」（而非某个 agent 的轮次）发给 provider 的探测请求——编辑器里的 Test、API 检测、模型列表刷新——把它们作为带 `usage.SourceProbe` 标记的请求日志行落账，但不计入任何用量或费用统计。想查「为什么测试请求没出现在日志里」，看本目录。
+
+## 目录职责
+
+`probelog.go`（238 行，文件头注释把场景说得很清楚）定义一个 `Row`（Time / Kind / Provider / Account / Model / Host / Endpoint / Status / Millis / Error），三个 Kind 常量：`KindTest = "provider_test"`、`KindDetect = "api_detect"`、`KindList = "model_list"`。核心机制是 context 标记 + 去重：`With` 把 kind 和 provider 写进 ctx，`WithModel` 再补模型，`Note` / `NoteResult` 写一行（带 URL，只记下 host 与 endpoint），`Pending` 判断请求是否还没落账，`Taken` 让调用方声明「已记过」，避免同一请求被记两次。落账通道是包级变量 `Sink func(Row)`——注释直说「usage sets it to its log」，nil 时什么也不写；`Transport` 包装 `http.RoundTripper`，在请求发出时自动落账，`RoundTrip` 是实现，`Unwrap` 让外部（netproxy）能找到底层 transport。测试 probelog_test.go 约 106 行。没有配置文件；关键旋钮是 Sink 由谁注入，以及「列表请求被应答时在 usage 里走 quietProbe 不记」的约定。
+
+## 上下游语义
+
+本目录没有项目内上游依赖，是叶子包。三个下游各有明确角色：`internal/provider` 在编辑器 Test、Detect APIs、按模型探测时用 `With` 标记 ctx、用 `Note` / `NoteResult` 落账，并说明「谁先发谁记」（provider.Do 或 transport）；`internal/netproxy` 接住 `Transport` 包装过的 HTTP client，让经过代理的请求也能被记录；`internal/usage` 设置 `Sink` 指向真正的请求日志，并负责把探测行排除在用量/费用汇总之外。三者合起来构成「打标记 → 拦截记录 → 汇聚到日志但不计费」的闭环。
+
+## 阅读建议
+
+先读 `probelog.go` 文件头 13 行注释（三种探测场景、Sink 归属、去重约定），再看 `Row` 与三个 Kind 常量，然后按 `With` → `Note` / `NoteResult` → `Transport.RoundTrip` 的顺序理解一次请求从标记到落账的路径，最后看 `Pending` / `Taken` 如何防重复。想知道「模型列表刷新为什么不刷屏」时，顺着注释里的 `usage.quietProbe` 去 internal/usage 里对照。
+<!-- AI:END -->

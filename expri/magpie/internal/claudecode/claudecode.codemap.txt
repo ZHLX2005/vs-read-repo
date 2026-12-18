@@ -1,0 +1,83 @@
+# 目录 codemap：internal/claudecode
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：11｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| claudecode.go | 498 | 源码 | Package claudecode finds the Claude Code magpie's Claude subscription runs, and… |
+| keep.go | 131 | 源码 | - |
+| own.go | 172 | 源码 | - |
+| preload.go | 160 | 源码 | - |
+| runs.go | 65 | 源码 | - |
+| 测试文件（6 个：claudecode_test.go、download_off_test.go、keep_test.go …） | 1223 | 测试 | - |
+
+## 对外暴露的符号（20 个）
+
+- `Base` —— Base is where Anthropic publishes Claude Code's builds, as its installer
+- `Root` —— Root is the folder magpie keeps the Claude Code it downloaded in, one
+- `Downloaded` —— Downloaded is the Claude Code magpie downloaded and its version, or ""
+- `Find` —— Find is the Claude Code to run on this machine: the user's own (on PATH
+- `InstallHint` —— InstallHint is what an error about a missing Claude Code adds: how to
+- `DownloadOff` —— DownloadOff is whether magpie downloads no Claude Code of its own:
+- `InstallCommand` —— InstallCommand is Anthropic's own one-line installer for this system,
+- `Hint` —— Hint is what an error about a missing Claude Code ends with: InstallHint
+- `ErrDownloadOff` —— ErrDownloadOff is a download refused because the user turned magpie's
+- `Platform` —— Platform is the name Anthropic's manifest gives the build for goos/goarch
+- `Release` —— Release is a build of Claude Code for this machine, as the manifest
+- `Latest` —— Latest asks for the newest release (the "latest" channel, Claude Code's
+- `Install` —— Install downloads r into Root, checks its size and SHA-256 against the
+- `Write`
+- `Remove` —— Remove deletes every Claude Code magpie downloaded: its cache folder
+- `Kept` —— Kept is whether magpie's cache holds anything of Claude Code's (a
+- `KeepCurrent` —— KeepCurrent keeps the Claude Code magpie downloaded at Claude Code's
+- `Own` —— Own is this machine's own Claude Code, the newest of them when it has
+- `VersionOf` —— VersionOf is the version of the Claude Code at path, as `claude
+- `ForRuns` —— ForRuns is the Claude Code the Claude subscription's runs start: the
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/libc` ← `github.com/yetone/magpie/internal/libc`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/stall` ← `github.com/yetone/magpie/internal/stall`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/provider`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/claudecode` 管理 magpie 为 Claude 订阅运行的那份 Claude Code：优先使用用户机器上已有的版本，需要时从 Anthropic 官方发布渠道下载一份，并持续把它保持在最新、且能加载 magpie 注入的 preload tap 的版本。它让服务器或容器这类没有 Claude Code 的机器也能跑订阅会话。
+
+## 目录职责
+
+`claudecode.go`（498 行）提供 `Base`（Anthropic 发布地址）、`Root`（magpie 缓存目录）、`Downloaded`、`Find`（最终该运行的路径）、`Own`/`VersionOf`（找系统里多个 `claude` 并选最新）、`Latest`/`Install`（读 manifest 校验 SHA-256 与大小后落盘）、`Remove`、`KeepCurrent`。
+
+## 上下游语义
+
+上游是 `internal/appdir`、`internal/lazyre`、`internal/libc`、`internal/netproxy`、`internal/proc`、`internal/settings`、`internal/stall`（下载停滞检测）与 `internal/testenv`。
+
+## 阅读建议
+
+先读 `claudecode.go` 包注释和 `Find`/`Own`/`Install`，理解『用户自有优先、下载仅兜底、校验后入缓存』的主线；再读 `runs.go` 与 `preload.go`，这是最容易踩坑的兼容性问题——新版 Claude Code 不加载 tap 会导致流式回复失效；最后看 `keep.go` 的更新节奏。测试里 `download_off_test.go`、`keep_test.go` 覆盖了开关与更新逻辑。
+<!-- AI:END -->

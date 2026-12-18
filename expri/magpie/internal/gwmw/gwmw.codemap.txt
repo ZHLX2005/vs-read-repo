@@ -1,0 +1,74 @@
+# 目录 codemap：internal/gwmw
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| gwmw.go | 337 | 源码 | Package gwmw is the gateway's middleware point (P3 of docs/subsystems/plugin-ru… |
+| 测试文件（1 个：gwmw_test.go …） | 113 | 测试 | - |
+
+## 对外暴露的符号（26 个）
+
+- `Info` —— Info is what an agent middleware is told of a request.
+- `Caller` —— Caller is the agent a request came from, as the gateway records it:
+- `Reject` —— Reject is a request a middleware turned away: the agent gets Status with
+- `Agent` —— Agent is a middleware on agents' requests.
+- `Run` —— Run is an agent middleware on one request.
+- `To` —— To is the provider a request is tried on, as a middleware is told it.
+- `Tried` —— Tried is a Run that also changes the body each provider the request is
+- `Account` —— Account is the subscription account a request is about to be tried on,
+- `Accounts` —— Accounts is a Run asked, before each try, whether the account it goes
+- `Masker` —— Masker masks what magpie sends to a vendor and puts the values back in
+- `Hit` —— Hit is one value a masker found, told without the value: its kind,
+- `Unread` —— Unread is a Hit's Action for an image sent as written because its text
+- `Blocks` —— Blocks says hits have a value the user asked to hold a request back
+- `Teller` —— Teller is a Masker that says what it masked too, for the record of
+- `ContextTeller` —— ContextTeller is a Teller whose masking can wait (for a local model's
+- `Use` —— Use registers an agent middleware until remove; those registered run in
+- `Agents` —— Agents are the agent middlewares registered now, in their order.
+- `Mask` —— Mask serves m until remove. Registering one while another is served
+- `Refresh` —— Refresh sets what the gateway asks when masking is wanted and no masker
+- `AgentsWanted` —— AgentsWanted is Agents; with none, when want says some are (plugins.json
+- `ForgetRefreshForTest` —— ForgetRefreshForTest lets the next Served refresh at once, as it would a
+- `ErrUnmasked` —— ErrUnmasked is the error a request gets when masking is wanted and
+- `Served` —— Served is the masker that serves now. With none, one refresh is asked
+- `Masking` —— Masking is the masker for a request: nil, nil when masking isn't wanted;
+- `JSON`
+- `Text`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `internal/masking`
+- `internal/middleware`
+- `internal/plugin`
+- `plugins/middleware`
+- `plugins/redact`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gwmw` 是网关的「中间件点」（P3 扩展点之二）：让插件在请求经过网关时改写它，并把厂商的响应按脱敏规则还原后交回用户。
+
+## 目录职责
+`gwmw.go`（337 行）有两个位置，失败策略不同：`Agent` 处理 agent 发来的请求（路由前）与回给 agent 的答复，插件经 `Use` 注册 `Agent`/`Run`，`Run` 若同时实现 `Tried` 则对每个尝试的 provider 改写请求体，`Accounts` 可在试账号前跳过某个账号；这条路径 fail-open，中间件失败则保持原样。`Masker` 处理发给厂商的内容（按设置脱敏，回来时还原值），由 redact 插件注册，这条路径 fail-closed：需要脱敏却没有 masker 或 masker 失败就不发送。`Info`/`Caller`/`To`/`Account` 描述请求上下文，`Hit`/`Unread`/`Blocks`/`Teller`/`ContextTeller` 描述命中项与回写语义，`Mask`/`Served`/`Refresh`/`AgentsWanted` 管服务生命周期，`ErrUnmasked` 是脱敏缺失时的错误。
+
+## 上下游语义
+本目录没有项目内上游（纯接口与注册表）。下游很广：`internal/gateway` 在请求链上调用，`internal/middleware`/`internal/masking`/`internal/plugin` 提供实现，`internal/gui` 展示配置状态，`plugins/middleware` 与 `plugins/redact` 是注册方。一句话：agent 侧求稳（失败放行），厂商侧求安全（失败阻断）。
+
+## 阅读建议
+先读 `gwmw.go` 头部对两条路径与失败策略的说明，再分别读 `Agent`/`Run` 与 `Masker` 的接口定义；`gwmw_test.go` 专门验证注册、刷新与失败分支，改注册表前先看它。
+<!-- AI:END -->

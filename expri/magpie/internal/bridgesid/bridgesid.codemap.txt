@@ -1,0 +1,49 @@
+# 目录 codemap：internal/bridgesid
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| bridgesid.go | 185 | 源码 | Package bridgesid names the Claude Code sessions the Claude subscription bridge… |
+| 测试文件（1 个：bridgesid_test.go …） | 109 | 测试 | - |
+
+## 对外暴露的符号（2 个）
+
+- `New` —— New is a session id for a bridge run: a version 4 UUID that Is knows.
+- `Is` —— Is says id is a session New made on this computer.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/claudetui`
+- `internal/gateway`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Claude 订阅桥接会话的“身份证”：为 bridge 运行产生的 Claude Code 会话生成可验证的 UUID，让本地会话读取器把它们与用户自己的会话区分开，避免同一个请求被当成两条记录重复计费。
+
+## 目录职责
+
+`bridgesid.go`（185 行）：`New()` 生成 v4 UUID，最后六个字节是前十个字节的 keyed hash；密钥是本机配置文件里的随机文件 `claude-bridge-session-key`；`Is(id)` 无需维护列表即可校验，因为只有本机持有密钥。`key` 缓存带 10 秒 `recheck`，原因是列目录时每个 Claude Code 会话文件都会问一次 `Is`。`bridgesid_test.go` 覆盖生成、校验与密钥丢失/重建。
+
+## 上下游语义
+
+上游只有 `internal/appdir`（定位并存放密钥文件）。下游是 `internal/claudetui` 与 `internal/gateway`：会话读取器用 `Is` 过滤 bridge 会话，网关用它判断哪些请求已经被计过费，从而避免同一请求在“Claude Code · Local session”里再算一次。由于校验无状态，它不需要任何数据库或清单文件。
+
+## 阅读建议
+
+先读包注释（iwinux 反映的重复计费案例），再看 `New`/`Is` 的构造方式；重点理解“无状态校验”这个设计以及密钥文件丢失后的行为（missing/recheck 分支）。改动任何一行格式都会让旧会话无法识别，需要谨慎。
+<!-- AI:END -->

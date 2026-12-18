@@ -1,0 +1,85 @@
+# 目录 codemap：internal/memdistill
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：15｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| dream.go | 358 | 源码 | - |
+| mark.go | 86 | 源码 | - |
+| memdistill.go | 1358 | 源码 | Package memdistill reads the agents' finished conversations and asks a model wh… |
+| provider_renamed.go | 31 | 源码 | - |
+| 测试文件（11 个：dream_test.go、held_test.go、hermes_test.go …） | 2567 | 测试 | - |
+
+## 对外暴露的符号（24 个）
+
+- `Dreaming` —— Dreaming says a tidy is going in this process (Running says so too).
+- `SetDream` —— SetDream switches the nightly tidy on or off. Switched on, the first is
+- `Dreams` —— Dreams says a tidy is due at t: switched on, and none done since the
+- `Dream` —— Dream tidies memory now, switched on or not, with the model picked or
+- `Undo` —— Undo puts back what the last tidy changed, as far as the user hasn't
+- `Mark` —— Mark tags memory.Automated each memory distilled from words a program
+- `Complete` —— Complete sends one request to model, asked to reason at effort ("" the
+- `Agent` —— Agent is the agent id the model requests are made as (gateway.TokenFor),
+- `State` —— State is distill.json.
+- `Cursor` —— Cursor is where a session's last read ended: the parts numbered below
+- `Path` —— Path is distill.json; a variable for tests.
+- `Running` —— Running says a run is going in this process.
+- `Progress` —— Progress is how many sessions the run going has gone through, of how
+- `Stop` —— Stop ends the run going in this process, if any: the request in flight
+- `ErrRunning` —— ErrRunning is a run asked for while one is going.
+- `Load` —— Load reads distill.json; a missing file is the default (off). One that
+- `Ranges` —— Ranges are the ranges, in days, reading can be set to look back: Back's
+- `Set` —— Set switches distilling on or off and picks its model ("" automatic).
+- `SetRange` —— SetRange picks how far back reading looks: one of Ranges, from now. A
+- `SetEffort` —— SetEffort picks the reasoning level the model is asked at, "" for its
+- `SetKeep` —— SetKeep picks whether what is found is in use at once (on) or waits
+- `Result` —— Result is what one run did.
+- `Run` —— Run reads up to PerRun of the sessions due, if switched on, with auto
+- `ReadAll` —— ReadAll is Run over every session due, for a run the user asked for:
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+外部依赖：
+- `modernc.org/sqlite`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/mcpauth` 及其测试包 `mcpauthtest`、`internal/oidc` 及其测试包 `oidctest` 负责 magpie 对外部服务的认证：MCP 服务器的 OAuth 登录，以及 CI 用 OIDC 令牌换网关密钥。
+
+## 目录职责
+
+`mcpauth/mcpauth.go` 实现远端 MCP 服务器的 OAuth 登录全流程（`Client`、`Record`、`Token`、`Renew`、`SignOut`、`RoundTrip`），处理令牌过期、限流与重试，并暴露 `Status`、`Accounts` 等页面数据。`mcpauthtest/fake.go` 提供一个本地假服务器（`Fake`、`New`、`SignIn`、`Revoke`、`Throttle`、`FailRenewals`），模拟授权、吊销与令牌端点故障。`oidc/rules.go` 定义 OIDC 准入规则（`Rule`、`Add`、`Match`、`DefaultTTL`），`verify.go` 验证令牌与签发方密钥（`Claims`、`Client`、`Now`）。`oidctest/oidctest.go` 用 httptest TLS 服务模拟签发方（`Issuer`、`New`、`AddKey`、`Sign`）。
+
+## 上下游语义
+
+上游 `internal/settings` 提供配置，`internal/filelock`/`internal/filememo`/`internal/lastgood`/`internal/steady` 持久化登录状态，`internal/netproxy` 走代理发请求，`internal/proc` 启动浏览器，`internal/redact` 脱敏，`internal/edit` 与 `signinpage` 提供页面交互。下游 `internal/gateway` 在转发 MCP 请求时取令牌，`internal/gui` 展示登录状态，`internal/library` 与 `cli` 管理规则。
+
+## 阅读建议
+
+先读 `mcpauth.go` 包注释与 `Record`/`Token`，再读 `mcpauthtest/fake.go` 看真实流程如何被测出来；OIDC 侧先读 `rules.go` 的 `Rule`/`Match`，再读 `verify.go` 与 `oidctest.go` 理解验证细节。
+<!-- AI:END -->

@@ -1,0 +1,52 @@
+# 目录 codemap：internal/plugin/testdata/langwords
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 4 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| index.js | 34 | 源码 | A plugin giving its sign-in words in other languages, magpie's own fields besid… |
+| package.json | 7 | 配置 | - |
+
+## 对外暴露的符号（2 个）
+
+- `Quince`
+- `Pear`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: opencode-langwords-auth
+- type: module
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata` 下验证「插件自定义的登录界面呈现」的夹具：多语言文案、provider 开关（auth.options）、自定义图标与提示，都是 magpie 自己扩展的字段，用来测试窗口如何把插件的 auth 声明画成表单。
+
+## 目录职责
+
+三个夹具都带 `package.json`（分别 name 为 `opencode-langwords-auth`、`opencode-options-auth`、`opencode-ownicon-auth`，type module），表明它们按 OpenCode 插件包形态加载。`langwords/index.js`（34 行）导出 `Quince` 与 `Pear`：`Quince` 在 method 的 label、prompt 的 message、option 的 label/hint 上同时给英文与 `{zh, zh-TW, ja, de}` 翻译，还故意混入非字符串、空串和列表值，验证宿主「只收字符串、丢掉空值/非对象」的过滤规则；`Pear` 完全不给翻译，作为回退到英文的对照。`options/index.js`（45 行）导出 `Optco` 与 `Plain`：`Optco` 用 magpie 自有字段 `auth.options` 声明 provider 开关，并在 `config` 钩子里让 beta-model 只在 beta 开关打开时出现（模拟 WorkBuddy 的「仅免费模型」开关），key 校验的 `check` 则按 `input.magpie.options` 当场读取开关值；`Plain` 作为无开关对照。`ownicon/index.js`（28 行）导出 `Lemon` 与 `Lime`：`Lemon` 用 `data:image/svg+xml;base64` 给 provider 自定义图标，并给 API key 方式加 label 与 placeholder，同时设置 `maxConcurrency: 3`、`maxAccounts: 4`；`Lime` 故意给出非法值（`javascript:alert(1)` 图标、小数 maxConcurrency、字符串 maxAccounts、数字 placeholder），验证宿主会拒绝并回退到 `package.json` 里的 `magpie.icon` 等配置。
+
+## 上下游语义
+
+三者都是 testdata 叶子夹具，无项目内上下游；由认证/窗口相关测试加载，观察 magpie 如何把 auth 钩子翻译成 UI 元数据。外部依赖为零或仅 Node 内置（本组只有 `btoa` 这类全局函数）。`package.json` 是它们唯一的配置文件，也是图标/并发上限的回退来源。
+
+## 阅读建议
+
+按 langwords → options → ownicon 顺序读，每个都先读文件头注释（它把「哪些是 magpie 自有字段、哪些值会被丢掉」写在最前面），再对照导出符号看合法值与故意非法值。读 options 时留意 `filtersModels` / `placement` / `confirm` 这些开关字段；读 ownicon 时把 `Lemon` 与 `Lime` 成对看，非法值的回退路径才是测试重点。
+<!-- AI:END -->

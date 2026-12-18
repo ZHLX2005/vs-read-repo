@@ -1,0 +1,50 @@
+# 目录 codemap：native/privacy-filter
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| .gitignore | 2 | 其他 | - |
+| CMakeLists.txt | 17 | 文档 | - |
+| build.sh | 144 | 源码 | - |
+| mingw.cmake | 12 | 其他 | - |
+| pf-serve.cpp | 282 | 源码 | pf-serve runs OpenAI's Privacy Filter for magpie's masking (internal/pii): a pr… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+OpenAI Privacy Filter 的本地推理服务 `pf-serve`：作为独立进程跑，让 1.6 GB 模型可以靠结束进程释放，GPU 驱动崩了也带不走网关。
+
+## 目录职责
+
+`pf-serve.cpp`（282 行）实现协议与设备选择：命令行 `pf-serve <model.gguf> [threshold]` 或 `--devices`；启动时把模型加载到 GPU（`PF_DEVICE` 可指定 `cpu`、Vulkan 设备 id 或 `auto`），先跑几段文本编译 kernel，然后写一行 JSON 报告设备与耗时；之后从 stdin 读「u32 长度 + UTF-8 文本」的请求，回「u32 计数 + 每段的 start/end/score/标签」，小端。`build.sh`（144 行）负责交叉构建：锁定 privacy-filter.cpp 与 ggml 的 commit，给 Vulkan 目标额外产出 CPU 版 `pf-serve`，x86 目标再产 `pf-serve-base`（仅 SSE4.2，供老 CPU/Rosetta 用）；`CMakeLists.txt`/`mingw.cmake` 是构建骨架。
+
+## 上下游语义
+
+项目内没有 Go 目录 import 它；关系在运行时——`internal/pii` 把 `pf-serve` 作为子进程拉起、按上述二进制协议通信，`internal/pii` 的 `fullX86` 逻辑决定何时换 `pf-serve-base`。产物由发布构建打进包里，与 `internal/maskrec`、`internal/masking` 一起构成屏蔽链路。
+
+## 阅读建议
+
+先读 `pf-serve.cpp` 顶部注释（协议全文都在），再看 `main` 里的设备选择与启动预热；构建侧读 `build.sh` 前 30 行注释即可掌握目标矩阵。这是全仓库少见的 C++ 目录，改动协议必须同步 `internal/pii`。
+<!-- AI:END -->

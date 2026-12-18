@@ -1,0 +1,77 @@
+# 目录 codemap：internal/filememo
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：14｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| watch.go | 88 | 源码 | - |
+| watch_darwin.go | 219 | 源码 | - |
+| watch_fsnotify.go | 65 | 源码 | - |
+| filememo.go | 376 | 源码 | Package filememo keeps what was parsed from a file until the file changes, so a… |
+| 测试文件（10 个：filememo_test.go、filememo_windows_test.go、idle_test.go …） | 845 | 测试 | - |
+
+## 对外暴露的符号（10 个）
+
+- `Hold` —— Hold has a file found unchanged not looked at again, for a request that
+- `Forget` —— Forget has every file looked at again on its next read: magpie wrote
+- `Written` —— Written is closed by the next write magpie makes (Forget), or by
+- `Gen` —— Gen is moved on by every Forget: what is built from files read here, and
+- `Look` —— Look has the file at path looked at on its next read, even while a
+- `DropKind` —— DropKind lets go of what was kept of every file read as kind: the next
+- `OthersEvery` —— OthersEvery is how often a loop that follows magpie's files (Written)
+- `Watch` —— Watch has a change another process makes to one of paths seen at once,
+- `BenchmarkWatchOthersFolderWrites` —— BenchmarkWatchOthersFolderWrites is a write to a file beside the
+- `Close` —— Close lets go of the kqueue and every descriptor watched.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `github.com/fsnotify/fsnotify`
+- `golang.org/x/sys/unix`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/awake`
+- `internal/catalog`
+- `internal/clientapp`
+- `internal/codexcat`
+- `internal/davsync`
+- `internal/edit`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/mcpauth`
+- `internal/middleware`
+- `internal/otlp`
+- `internal/plugin`
+- `internal/pluginrt`
+- `internal/provider`
+- `internal/settings`
+- `internal/usage`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/filememo` 给「反复读同一份文件」的页面做进程内备忘录：文件没变就复用上次解析结果，变了才重读，避免每次请求都走一遍磁盘和 JSON 解析。
+
+## 目录职责
+`filememo.go` 是核心：按路径缓存解析后的值与读到的原始字节，用修改时间、大小和原始字节比对来识别变化（Linux 时间戳粒度粗，一 tick 内同大小两次写入也能靠 raw 字节区分）；`Hold`/`Forget` 管理请求期间的一致性，`Written` 在 magpie 下次写入时关闭，`Gen` 每次 Forget 递增，`Look` 强制下次重看，`DropKind` 按类别丢弃，`OthersEvery` 是跟随外部写入的轮询间隔。`watch.go`、`watch_darwin.go`、`watch_fsnotify.go` 用 kqueue / fsnotify 盯住外部进程对已读文件的改动，`Watch`、`Close` 管理监听；10 个测试覆盖时间与并发边界。
+
+## 上下游语义
+上游 `internal/steady` 提供稳定的时钟/轮询节奏，`internal/testenv` 和 fsnotify、x/sys/unix 支撑测试与平台监听。下游极广——`internal/agent`、`internal/catalog`、`internal/gateway`、`internal/gui`、`internal/library`、`internal/plugin`、`internal/settings`、`internal/usage` 等都用它在多次读取间保持「同一份文件同一份内容」，是设置与状态读取的公共加速层。
+
+## 阅读建议
+先读 `filememo.go` 头部与 entry 结构，再看 `Hold`/`Forget`/`Gen` 的代际语义，最后按平台读 `watch_darwin.go` 或 `watch_fsnotify.go`。注意它只缓存「解析结果」，不缓存文件本身；判断变化靠时间戳+大小+字节三重证据。
+<!-- AI:END -->

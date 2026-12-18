@@ -1,0 +1,86 @@
+# 目录 codemap：internal/profile
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：11｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| details.go | 195 | 源码 | - |
+| profile.go | 467 | 源码 | Package profile stores named snapshots of every agent's settings, and of who ge… |
+| 测试文件（9 个：defaults_test.go、details_test.go、detect_unknown_test.go …） | 1073 | 测试 | - |
+
+## 对外暴露的符号（25 个）
+
+- `Group` —— Group is what a profile holds for one agent, to be read before it is
+- `Models` —— Models is a model list as a profile's details tell it: how many models
+- `Item` —— Item is one saved field. Value "" is the agent's own default, or, with
+- `Details` —— Details is what p holds, by agent: the agents magpie knows in the order it
+- `DetailsIn` —— DetailsIn is Details over all, the agents a page already built for its
+- `Profile` —— Profile is every agent's fields, and the library's setup.
+- `MarshalJSON` —— MarshalJSON writes the fields and the library's setup side by side.
+- `UnmarshalJSON` —— UnmarshalJSON reads what MarshalJSON writes, and a profile of before,
+- `Path` —— Path is the profiles file.
+- `Load` —— Load reads every profile.
+- `Names` —— Names lists profiles alphabetically.
+- `Fields` —— Fields captures the current value of every detected agent's fields,
+- `FieldsKnown` —— FieldsKnown is Fields, or an error when an agent's look hasn't answered
+- `ModelLists` —— ModelLists captures every detected agent's model list, one the user never
+- `Snapshot` —— Snapshot captures every detected agent's fields and model list, and the
+- `Save` —— Save stores p under name, replacing any existing profile.
+- `Delete` —— Delete removes a profile.
+- `Rename` —— Rename moves what old held onto to, changing only its key in
+- `Applied` —— Applied is what applying a profile did.
+- `Apply` —— Apply puts back the agents' model lists p carries, writes every field in
+- `ApplyFields` —— ApplyFields writes every value in p that differs from what is set now.
+- `InUse` —— InUse reports whether p is the setup in use now: applying it would change
+- `Summary` —— Summary renders a profile's non-default models as a short one-line description.
+- `LongSummary` —— LongSummary is Summary, and what the profile gives out from the library.
+- `Report` —— Report is what applying a profile did to the library, a line each, for
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/backup`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gui`
+- `internal/tui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/profile` 是 magpie 的「配置快照」层：把每个 agent 的字段、模型列表和资源库的搭配打包成命名 profile，让整套设置一键切换。
+
+## 目录职责
+
+`profile.go` 定义 `Profile`（`Fields` 是 `agent.field`→值，`Library` 是 `library.Setup` 的资源库搭配，`Models` 是各 agent 的模型列表），`MarshalJSON`/`UnmarshalJSON` 把后两者以 `library`/`models` 键与字段并排存储，兼容旧版纯字段快照；提供 `Path`、`Load`、`Names`、`Save`、`Delete`、`Rename`、`Apply`、`ApplyFields`、`InUse`、`Summary`、`Report` 等。`details.go` 的 `Group`、`Models`、`Item`、`Details`/`DetailsIn` 把快照转成设置页可读的展示结构。关键旋钮是 `libraryKey`/`modelsKey` 两个特殊键（无点号，不与 agent 字段冲突）。
+
+## 上下游语义
+
+上游 `internal/settings`/`internal/agent`/`internal/provider` 提供字段与模型来源，`internal/library` 提供资源库搭配，`internal/edit`/`internal/lastgood` 负责文件安全写入，`internal/catalog`/`internal/agentenv`/`internal/appdir` 提供目录与探测，`internal/testenv` 供测试隔离。下游 `internal/cli`（`magpie profile` 命令）、`internal/gui`（设置页）、`internal/tui`、`internal/backup`、`internal/davsync` 用它列出、应用与备份整套配置。
+
+## 阅读建议
+
+先读 `profile.go` 包注释和 `Profile` 结构，搞清三类数据如何共存；接着看 `Save`/`Apply` 的写入与应用路径，再看 `details.go` 的展示分组；注意旧快照没有 `library`/`models` 键时的兼容分支。
+<!-- AI:END -->

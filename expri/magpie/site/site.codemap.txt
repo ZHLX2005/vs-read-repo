@@ -1,0 +1,145 @@
+# 目录 codemap：site
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 1 层｜文件数：60｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| contributors*（4 个：contributors-aliases.txt、contributors-exclude.txt、contributors-same.txt …） | 670 | 文档 | - |
+| credits-cli.mjs | 610 | 源码 | The people magpie's history credits (credits.mjs), from git and GitHub. node si… |
+| credits.mjs | 1045 | 源码 | Who magpie's releases came from: the people a commit credits, read from what is… |
+| docs-index.mjs | 47 | 源码 | docs-index.mjs writes everything built from the docs pages: public/llms-full.tx… |
+| docs-index.sums | 379 | 其他 | - |
+| package-lock.json | 108 | 配置 | - |
+| package.json | 11 | 配置 | - |
+| search-index.mjs | 87 | 源码 | search-index.mjs builds public/search/<lang>.json, what the docs' search (publi… |
+| search.browser.mjs | 168 | 源码 | The docs' search in real browsers: Chromium and WebKit, each docs language, wid… |
+| sitemap-dates.tsv | 381 | 其他 | - |
+| sitemap.mjs | 67 | 源码 | sitemap.mjs builds public/sitemap.xml: the home page in each language and every… |
+| .gitignore | 7 | 其他 | - |
+| card.browser.mjs | 528 | 源码 | A contributor's card (/c/<id>: cards.js, public/card.js) and the wall's links t… |
+| cards.js | 390 | 源码 | A contributor's card: usemagpie.ai/c/<id>, <id> being their row's id on the con… |
+| chan.browser.mjs | 111 | 源码 | The home page's Latest/Stable control in real browsers: each button's words sit… |
+| d1stub.mjs | 29 | 源码 | A D1 database stood in for by node:sqlite, for the site's tests: the prepared s… |
+| deck.browser.mjs | 943 | 源码 | The deck (/cards: cards.js deckPage, public/deck.js, public/deck.css) in real b… |
+| entry.mjs | 16 | 源码 | - |
+| files.js | 285 | 源码 | A release's files on R2 (the RELEASES bucket), GitHub behind them. github.com's… |
+| groups.js | 1156 | 源码 | Shared routing groups (docs/subsystems/providers-accounts.md, "Routing groups")… |
+| i18n.js | 658 | 源码 | The home page in other languages. public/index.html is written in English, each… |
+| indexnow.mjs | 56 | 源码 | indexnow.mjs tells Bing (and the other IndexNow engines: Yandex, Naver, Seznam)… |
+| libshares.js | 696 | 源码 | Shared instructions and rules: a magpie user's instructions or rule, served to … |
+| live.js | 876 | 源码 | Live shared artifacts (docs/subsystems/artifacts.md, "Live sharing"): a shared … |
+| livedb.js | 897 | 源码 | A shared artifact's document store, for the Durable Object that holds one share… |
+| llms-full.mjs | 96 | 源码 | llms-full.mjs builds public/llms-full.txt: every English docs page's article as… |
+| md.js | 190 | 源码 | Markdown as a shared rule or set of instructions is written, for the pages that… |
+| og.mjs | 101 | 源码 | Draws the share pictures (public/img/og.png and og-<lang>.png, 2400x1260): the … |
+| partners.js | 164 | 源码 | The add sheet's Partners: the services that pay to be listed first in magpie's … |
+| pluginpage.js | 498 | 源码 | Shared plugin landing page (usemagpie.ai/p/<spec>): opening a shared plugin lin… |
+| pluginstats.js | 169 | 源码 | Discover's counts (the app's internal/stats/plugins.go): how many computers use… |
+| r2stub.mjs | 92 | 源码 | An R2 bucket binding for the tests: what files.js asks of R2 (get with range an… |
+| shares.js | 895 | 源码 | Shared artifacts (docs/subsystems/artifacts.md, "Sharing"): a page an agent pub… |
+| signin.browser.mjs | 130 | 源码 | A live share's sign-in sheet in real browsers: a guest by name, then the same g… |
+| sponsors.js | 29 | 源码 | The sponsors' own links on usemagpie.ai's "Sponsored by" and in the READMEs' Sp… |
+| wall.browser.mjs | 215 | 源码 | The contributors page's virtualized table, finder, row links and replay in real… |
+| worker.js | 1702 | 源码 | usemagpie.ai. Releases live on GitHub (yetone/magpie-releases); this worker tur… |
+| wrangler.jsonc | 53 | 配置 | usemagpie.ai: the static site in public/, plus worker.js for the update feed an… |
+| 测试文件（19 个：credits.test.mjs、daily.test.mjs、deck.test.mjs …） | 8039 | 测试 | - |
+
+## 对外暴露的符号（155 个）
+
+- `WORDS`
+- `langOf`
+- `NAMES`
+- `titleOf`
+- `number`
+- `clean`
+- `browserShot`
+- `sameLook`
+- `ogImage`
+- `page`
+- `deckPage`
+- `log`
+- `PLUGINS_GIT`
+- `PLUGINS_DIST`
+- `pluginsClone`
+- `npmVersions`
+- `distIndex`
+- `pluginCommits`
+- `aliases`
+- `toLookUp`
+- `honoured`
+- `discordJoins`
+- `xOfLink`
+- `discordOfLink`
+- `same`
+- `excluded`
+- `authors`
+- `commitLogins`
+- `profiles`
+- `xAccounts`
+- `MAINTAINERS`
+- `MAGPIE`
+- `PLUGINS`
+- `parseBody`
+- `bodyRefs`
+- `commitRefs`
+- `parse`
+- `refKey`
+- `authorKey`
+- `unlinked`
+- … 其余 115 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `site` ← `./credits.mjs`、`./cards.js`、`./groups.js` 等 23 处
+- `site/deck` ← `./deck/build.mjs`
+
+外部依赖：
+- `@cloudflare/puppeteer`
+- `node:assert/strict`
+- `node:child_process`
+- `node:crypto`
+- `node:fs`
+- `node:fs/promises`
+- `node:http`
+- `node:module`
+- `node:os`
+- `node:path`
+- `node:sqlite`
+- `node:test`
+- `node:url`
+- `node:zlib`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- dependencies: @cloudflare/puppeteer
+- devDependencies: three
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`usemagpie.ai` 整站：一个 Cloudflare Worker（`worker.js`）提供更新 feed、下载与共享服务，静态页在 `public/`，数据在 R2/D1/Durable Objects。
+
+## 目录职责
+
+`worker.js`（1702 行）是路由中枢：`/api/latest`（stable/daily 两个通道）、`/api/notes`、`/api/partners`、`/go/<id>/...` 计费跳转、`/api/icon` 等；`files.js` 把发行文件镜像到 R2（以 SHA-256 为准，缺失回源 GitHub 302）；`groups.js`/`libshares.js`/`shares.js`/`live.js`/`livedb.js` 是共享路由组、规则、工件与实时数据的服务端；`pluginpage.js`/`pluginstats.js` 是插件落地页与用量统计；`i18n.js` 多语首页；`credits.mjs`/`cards.js`/`contributors-*.txt` 贡献者与卡片；`docs-index.mjs`/`search-index.mjs`/`llms-full.mjs`/`sitemap.mjs`/`indexnow.mjs`/`og.mjs` 产出 llms.txt、搜索索引、sitemap、IndexNow 与分享图；`*.browser.mjs` 是用 `@cloudflare/puppeteer` 的真浏览器测试；`wrangler.jsonc` 声明绑定。`package.json` 只有 `@cloudflare/puppeteer` 依赖与 `three`（dev）。
+
+## 上下游语义
+
+项目内它只引用自己（`./credits.mjs`、`./groups.js` 等）和 `site/deck` 的构建产物；没有 Go 目录引用它。反过来，它是 magpie 的发布与分发面：`internal/update` 读的 `/api/latest` 就是这里产出的，README 的赞助位来自 `sponsors.js`。`site/deck` 是它的一张页面。
+
+## 阅读建议
+
+先读 `worker.js` 顶部注释里的路由表（等于 API 文档），再读 `files.js` 理解「R2 优先、GitHub 兜底」的分发不变量；然后按主题读 `groups.js`/`shares.js`/`live.js`，最后看构建脚本与 `.browser.mjs` 测试。`wrangler.jsonc` 里的 bucket/namespace 绑定是部署前必须核对的关键配置。
+<!-- AI:END -->

@@ -1,0 +1,120 @@
+# 目录 codemap：internal/access
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：45｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| provider_keys.go | 352 | 源码 | - |
+| provider_renamed.go | 86 | 源码 | - |
+| access.go | 1250 | 源码 | Package access keeps the named API keys issued by the gateway. |
+| account_groups.go | 335 | 源码 | - |
+| accounts.go | 484 | 源码 | - |
+| issue.go | 581 | 源码 | - |
+| join.go | 149 | 源码 | - |
+| limit.go | 385 | 源码 | - |
+| mcp.go | 108 | 源码 | - |
+| model_moved.go | 56 | 源码 | - |
+| models.go | 428 | 源码 | - |
+| 测试文件（34 个：access_test.go、account_groups_test.go、accounts_exclude_test.go …） | 4391 | 测试 | - |
+
+## 对外暴露的符号（112 个）
+
+- `Prefix`
+- `Managed`
+- `Named` —— Named: secret has a named gateway key's form (sk-magpie-…), or is the
+- `Key`
+- `RoutingSmart` —— RoutingSmart is a key's Routing for Smart: a group's own routing ""
+- `CleanRouting` —— CleanRouting is a key's group routing as it is kept: "" to follow the
+- `CleanRedact` —— CleanRedact is a key's masking setting as it is kept: "" to follow
+- `CleanTier` —— CleanTier is a key's service tier as it is kept: "" to follow the
+- `MaxKeyConcurrency` —— MaxKeyConcurrency is the most MaxConcurrency a key may have, as a
+- `MaxKeySessions` —— MaxKeySessions is the most MaxSessions a key may have.
+- `SessionIdle` —— SessionIdle is how long a conversation counts as active after its last
+- `Identity` —— Identity is the gateway key a request came with, its budget, the
+- `SpentScope` —— SpentScope is a limit of some models with nothing left until Reset.
+- `SpentOn` —— SpentOn is the spent limit that counts model ("<provider>/<model>"),
+- `WithIdentity`
+- `Caller`
+- `Path`
+- `List` —— List never returns credentials; only the administrator's copy action does.
+- `LANSecret` —— LANSecret is the key magpie shares the gateway on the local network with
+- `Default` —— Default says secret is the sharing key magpie itself made (the default
+- `Export` —— Export returns credentials only for the encrypted backup bundle.
+- `Restore` —— Restore replaces the gateway credentials when restoring their settings.
+- `Change`
+- `Now` —— Now is when Update sets or resets a limit. A variable for the tests.
+- `Update` —— Update writes the named key store atomically.
+- `AccountGroup` —— AccountGroup is a named set of accounts and keys, of any providers
+- `GroupMark` —— GroupMark starts an entry of a key's account list that names an
+- `IsGroupEntry` —— IsGroupEntry says the entry names an account group, "@<id>" or "!@<id>".
+- `GroupsPath` —— GroupsPath is where the account groups are kept.
+- `AccountGroups` —— AccountGroups are the account groups, in the order they were made.
+- `ExportGroups` —— ExportGroups are the account groups for a backup; RestoreGroups puts
+- `RestoreGroups`
+- `SaveAccountGroup` —— SaveAccountGroup adds g (no ID) or changes the group with g's ID: its
+- `RemoveAccountGroup` —— RemoveAccountGroup removes the group id. A group a gateway key names is
+- `ExpandGroups` —— ExpandGroups is accounts with each account group put in its place, for
+- `GroupNames` —— GroupNames maps each group entry a key's list may hold, "@<id>", to
+- `FindAccountGroup` —— FindAccountGroup is the group ref names, by its id or name, in any case.
+- `CleanAccounts` —— CleanAccounts is a key's account list as kept (#905): each entry
+- `ExcludeMark` —— ExcludeMark starts an entry's account to keep the key off it:
+- `Excluded` —— Excluded says the entry keeps an account out, "<provider>/!<ref>".
+- … 其余 72 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/capre` ← `github.com/yetone/magpie/internal/capre`
+- `internal/dayzone` ← `github.com/yetone/magpie/internal/dayzone`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/backup`
+- `internal/browsermcp`
+- `internal/budget`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/gui`
+- `internal/gwbudget`
+- `internal/imagemcp`
+- `internal/library`
+- `internal/memdistill`
+- `internal/oidc`
+- `internal/oidc/oidctest`
+- `internal/usageapi`
+- `plugins/budget`
+- `plugins/gateway`
+- `plugins/redact`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+网关具名 API key 的完整生命周期：发放、存储、鉴权、模型/账户/MCP 白名单、预算限额、账户分组与改名迁移，是 gateway 判断“这个请求是谁、能花多少、能用什么”的唯一数据源，也是管理界面所有密钥操作的底座。
+
+## 目录职责
+
+`access.go` 是核心：`Key` 结构、`Update`/`List`/`Authenticate`、`Identity`/`WithIdentity`/`Caller`，密钥形如 `sk-magpie-key-`，存放在 `settings.Dir()/caller-keys.json`，用 `internal/edit` 原子写、`internal/filelock` 加锁。`issue.go` 支持过期、可转授的短期 key；`limit.go` 实现日/周/月日历窗口、`days`/`hours` 周期、token/成本/缓存读限额与按模型限定；`models.go`/`provider_keys.go` 维护模型白名单（`NoModels`、`re:` 正则、`<provider>/*`）；`accounts.go`/`account_groups.go` 维护账户列表与 `@组`/`!@组` 语法；`mcp.go` 限定 MCP server 与 tool；`join.go` 管理局域网加入密码；`provider_renamed.go`/`model_moved.go` 在改名时同步引用。
+
+## 上下游语义
+
+上游是 `internal/provider`（账户与模型 id）、`internal/settings`（存放目录）、`internal/edit`/`internal/filelock`（原子写与锁）、`internal/dayzone`（本地时区窗口）、`internal/capre`。下游很广：`internal/gateway` 用它鉴权和计费，`internal/budget`/`gwbudget` 读写限额，`internal/backup` 导入导出，`internal/oidc` 发身份，`internal/gui`/`internal/cli` 提供管理界面，`plugins/gateway`、`plugins/budget`、`plugins/redact` 也在使用。它是典型的“所有请求路径都依赖、自己只依赖存储与 provider 元数据”的底层包。
+
+## 阅读建议
+
+先读 `access.go` 顶部 30 行和 `Key`/`Update`/`Authenticate`，弄清凭据形态与存储位置；再读 `limit.go` 的 `Limit` 结构（周期、`Since`、`Models`、`Account`）以及 `limitList`/`setLimits`；最后按需看 `models.go`、`accounts.go`、`mcp.go` 三套白名单。测试有 34 个文件、4400 行，改行为时先找同名 `*_test.go` 的场景，而不是从头写。
+<!-- AI:END -->

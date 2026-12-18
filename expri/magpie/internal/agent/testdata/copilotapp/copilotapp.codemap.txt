@@ -1,0 +1,46 @@
+# 目录 codemap：internal/agent/testdata/copilotapp
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 4 层｜文件数：1｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| schema.sql | 11 | 源码 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/agent` 的测试夹具目录：把第三方应用自己的解析器、SQLite schema 和 agent 插件原样搬进来，让 magpie 的适配代码对着“真货”做回归测试，而不是对着手写的猜测。
+
+## 目录职责
+
+`aionui/deeplink-2.2.2.js` 是从 AionUi 2.2.2 的 app.asar 逐字节拷出的 `aionui://` 解析与表单预填逻辑，供 `aionui_test.go` 解析 magpie 生成的链接；`cherrystudio/providers-import-2.1.10.js` 来自 Cherry Studio v2.1.10 源码，验证导入链接；`copilotapp/schema.sql` 是 GitHub Copilot 1.6.2（user_version 233）的 `~/.copilot/data.db` 表结构，`copilot_app_test.go` 用 `//go:embed` 建库测试；`pidesktop/schema.sql` 是 PI-Desktop 0.23.0（user_version 33）的 `pi.sqlite` 结构；`opencode/drive-plugin.mjs` 以 OpenCode 的方式驱动 magpie 插件（v1/v2 config hook 与模型转换）；`yi-agent/yi-agent.agent.js` 是 Yi Agent 的官方 magpie agent 插件，验证 `agent`/`connect` 导出。
+
+## 上下游语义
+
+这些文件不被任何生产代码 import，只被 `internal/agent` 的测试通过 `//go:embed` 或子进程读取；上游是各自第三方应用的发布产物（每个文件头注释都写明版本与来源），下游是 `aionui_test.go`、`cherrystudio_test.go`、`copilot_app_test.go`、`pidesktop_test.go`、`plugged_yi_test.go` 等测试。它们的作用是把“对方格式变了”变成可复现的失败。
+
+## 阅读建议
+
+先读各文件头部注释：每个文件都写清了来源版本、拷贝范围和对应测试名。调试某个适配器时直接运行对应测试，看它如何用夹具对比 magpie 的输出；升级第三方应用版本时替换夹具并同步测试断言。`opencode/drive-plugin.mjs` 还能本地手工运行：`node drive-plugin.mjs <plugin> <mode>`。
+<!-- AI:END -->

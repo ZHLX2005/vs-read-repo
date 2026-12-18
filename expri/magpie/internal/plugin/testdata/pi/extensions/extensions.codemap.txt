@@ -1,0 +1,54 @@
+# 目录 codemap：internal/plugin/testdata/pi/extensions
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 5 层｜文件数：1｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| fakepi.ts | 223 | 源码 | A pi extension as pi's own examples write one (custom-provider-anthropic): a pr… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `@earendil-works/pi-ai`
+- `@earendil-works/pi-coding-agent`
+- `@earendil-works/pi-tui`
+- `node:child_process`
+- `node:fs`
+- `node:path`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/pi/extensions` 下的单个夹具 `fakepi.ts`，按 pi 官方示例的写法实现一个 pi 扩展（自定义 provider + 流式输出 + OAuth + 命令/工具），用来测试 magpie 对 pi 生态扩展的识别与「忽略其中无关部分」的行为。
+
+## 目录职责
+
+`fakepi.ts`（223 行，文件头注释说明它仿的是 pi 示例 custom-provider-anthropic）导出零个符号——它是一个按要求注册副作用的扩展模块：定义一个 `stream(model, context, options)` 用 `@earendil-works/pi-ai` 的 `createAssistantMessageEventStream` 造流式响应，把传入的最后一条消息内容、system 消息、usage 计数（input 11、cacheRead 3 等）按 pi 的 done 事件格式写回去；例如消息里含 "late" 时模拟 anthropic-messages 先推 start 再推 done 的时序。扩展还包含一个 OAuth 登录（在 pi 的 terminal UI 上询问，用 `@earendil-works/pi-coding-agent` 的 `readStoredCredential` / `VERSION`），一个用 API key 登录的变体，一个命令和一个工具（注释明确说 magpie 不用它们），以及 `session_start` 钩子里在登录后补一个 model。外部依赖 `@earendil-works/pi-ai`、`@earendil-works/pi-coding-agent`、`@earendil-works/pi-tui` 和 `node:child_process` / `node:fs` / `node:path`；无配置文件。注意本目录位于 `internal/plugin/testdata/pi/` 之下，codemap 把 `./lib/deva-*` 那类同目录 import 解析为自环的情况在别处出现，这里没有项目内上游/下游。
+
+## 上下游语义
+
+作为 testdata 叶子夹具，没有项目内上下游；由 pi 插件（Bun 运行时）相关测试加载。它检验的是：magpie 能读取 pi 扩展定义、接入自定义 provider 的流、并把扩展里与 magpie 无关的命令/工具安全地忽略。三个 `@earendil-works/*` 依赖是 pi 自己的 SDK，说明夹具刻意保持与真实 pi 扩展一致。
+
+## 阅读建议
+
+先读文件头 6 行注释（它点明「自定义 provider、OAuth、命令/工具 magpie 不用、session_start」四件事），再读 `stream()` 看 pi 的流事件形状，然后跳到 OAuth 与 `session_start` 部分。之所以导出符号为 0，是因为扩展靠注册而非 export 起作用——不要把「没有导出」当成空文件；对照真实 pi 示例读会更顺。
+<!-- AI:END -->

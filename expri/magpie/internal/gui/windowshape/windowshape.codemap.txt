@@ -1,0 +1,50 @@
+# 目录 codemap：internal/gui/windowshape
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| doc.go | 10 | 源码 | Package windowshape measures a Mac window for the GUI's tests: the radius of it… |
+| windowshape_darwin.go | 176 | 源码 | - |
+
+## 对外暴露的符号（8 个）
+
+- `Shape` —— Shape is how a window's frame looks, in points.
+- `Of` —— Of measures the NSWindow w. Call it on the main thread.
+- `TitlebarMenu` —— TitlebarMenu is the menu a right-click on w's title bar, by its traffic
+- `BeginSheet` —— BeginSheet shows a sheet height points tall on w. Call it on the main
+- `SheetTop` —— SheetTop is how far below w's top its sheet begins.
+- `EndSheet` —— EndSheet takes the sheet off w.
+- `FirstPress` —— FirstPress presses w once, and lets go, x points from its left and y from
+- `FlipIncreaseContrast` —— FlipIncreaseContrast turns Increase contrast, for this process alone, to
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gui/windowshape` 给 Mac 上的 GUI 测试提供真实的 NSWindow 几何与交互能力：量窗口圆角、触发标题栏菜单、显示/收起 sheet、按键并切换辅助功能选项。
+
+## 目录职责
+`doc.go` 说明包用途，`windowshape_darwin.go`（176 行）在 Darwin 构建下实现全部能力：`Shape` 描述窗口边框（以 point 为单位）、`Of` 量取 NSWindow（必须在主线程调用）、`TitlebarMenu` 取标题栏右键菜单（按红绿灯按钮定位）、`BeginSheet`/`SheetTop`/`EndSheet` 控制 sheet 的高度与位置，`FirstPress` 在指定坐标按下并释放，`FlipIncreaseContrast` 只为本进程切换「增加对比度」。没有配置文件；只有 Mac 构建有实现，其他平台由 GUI 侧的处理分支绕开。
+
+## 上下游语义
+没有项目内上游，只依赖 macOS/Objective-C 桥接；唯一的下游是 `internal/gui`，浏览器回归测试需要知道 Mac 窗口的真实形状与标题栏布局时调用它。它不是 Wails 应用本身的一部分，而是测试用的平台探针。
+
+## 阅读建议
+先读 `doc.go` 再读 `windowshape_darwin.go`，特别注意 `Of`/`BeginSheet` 标注的「必须在主线程调用」；在非 Mac 平台不要直接引用这些符号，调用方需自行做平台分支。
+<!-- AI:END -->

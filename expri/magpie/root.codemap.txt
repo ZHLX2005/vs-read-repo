@@ -1,0 +1,84 @@
+# 目录 codemap：magpie（仓库根）
+
+> 源码仓库：magpie｜本目录在仓库中的层级：根｜文件数：18｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| .dockerignore | 10 | 其他 | - |
+| .gitattributes | 7 | 其他 | - |
+| .gitignore | 18 | 其他 | - |
+| README.md | 321 | 文档 | - |
+| README.zh-CN.md | 321 | 文档 | - |
+| go.mod | 137 | 配置 | - |
+| go.sum | 494 | 配置 | - |
+| AGENTS.md | 146 | 文档 | - |
+| CLAUDE.md | 3 | 文档 | - |
+| Dockerfile | 94 | 配置 | - |
+| LESSONS.md | 2480 | 文档 | - |
+| LICENSE | 22 | 其他 | - |
+| Makefile | 205 | 配置 | - |
+| THIRD_PARTY_NOTICES | 709 | 其他 | - |
+| main.go | 29 | 源码 | magpie — one place to pick every agent's model. The commands live in internal/c… |
+| 测试文件（3 个：lazyre_test.go、lean_test.go、main_test.go …） | 429 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/cli` ← `github.com/yetone/magpie/internal/cli`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/notices` ← `github.com/yetone/magpie/internal/notices`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**Dockerfile**
+
+- FROM golang:1.26-alpine AS build
+- FROM node:24.22.3-trixie-slim AS node
+- FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
+- FROM debian:13-slim
+-     CMD ["/magpie", "healthcheck"]
+- EXPOSE 3425 3430
+- ENTRYPOINT ["/magpie"]
+- CMD ["serve"]
+
+**Makefile**
+
+- targets: .PHONY、assets-pack、conpty-pair、build、cli、build-release、install、test、test-ui、app、icons、release、release-cli、release-windows、release-linux、clean、dev、dev-once
+
+**go.mod**
+
+- module github.com/yetone/magpie
+- go 1.26.8
+- 直接依赖 29 个：github.com/MoeForge/moejs v0.1.0、github.com/charmbracelet/bubbles v0.21.1、github.com/charmbracelet/bubbletea v1.3.10、github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834、github.com/clipperhouse/uax29/v2 v2.5.0、github.com/coder/websocket v1.8.14、github.com/dlclark/regexp2 v1.11.5、github.com/fsnotify/fsnotify v1.9.0、github.com/gen2brain/h265 v0.2.4、github.com/go-ole/go-ole v1.3.0、github.com/godbus/dbus/v5 v5.2.2、github.com/google/uuid v1.6.0
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+magpie 仓库的根目录：整个 Go 二进制的进程入口、构建与发布契约都在这里，真正的命令实现位于 `internal/cli`。读它只需回答三件事——程序从哪里启动、版本与第三方声明怎么进入二进制、各平台安装包由哪些脚本产出；它同时承载贡献者约定（`AGENTS.md`、`CLAUDE.md`、`LESSONS.md`）与第三方许可文本。
+
+## 目录职责
+
+`main.go` 只有 29 行：通过 `-ldflags -X main.version=…` 注入版本，用 `//go:embed THIRD_PARTY_NOTICES` 带上 moejs 声明，然后调用 `cli.Main(version)`。`Makefile` 是关键旋钮：`build`、`build-release`、`assets-pack`、`conpty-pair` 等目标，以及 `TAGS=production`、`LEAN=grpcnotrace`、`packedassets`/`nogui` 等构建形态；`Dockerfile` 用 golang:1.26-alpine 构建，落到 debian:13-slim 并暴露 3425/3430。`go.mod` 声明 module `github.com/yetone/magpie` 与 Go 1.26.8；根目录三个测试守住惰性正则、精简构建和 moejs 声明版本。
+
+## 上下游语义
+
+上游只有 `internal/cli`（整棵命令树与各子系统的装配点）、`internal/lazyre`（首次使用才编译的正则，测试要求全仓注册数不少于 500）、`internal/notices`（第三方声明文本）与 `internal/testenv`（测试沙箱）。本目录是 `package main`，项目内没有其他目录引用它；它是所有 `internal/*` 与 `plugins/*` 依赖汇聚后的最终出口——`main.go` 还通过空导入 `plugins/all` 把内置插件注册进 `internal/pluginrt`。
+
+## 阅读建议
+
+先读 `main.go`（两分钟看清入口），再读 `Makefile` 头部注释与 `build`、`build-release`、`release-*` 目标，理解 `production`、`nogui`、`packedassets`、`grpcnotrace` 几个 tag 各自决定什么。改构建行为先看 `Makefile` 与 `Dockerfile`；想知道 CLI 命令怎么落到代码，直接转去 `internal/cli`。`AGENTS.md` 与 `LESSONS.md` 动手前值得扫一遍，`README.md` 只用于理解产品定位。
+<!-- AI:END -->

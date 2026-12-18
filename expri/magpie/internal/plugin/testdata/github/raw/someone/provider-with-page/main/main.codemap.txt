@@ -1,0 +1,50 @@
+# 目录 codemap：internal/plugin/testdata/github/raw/someone/provider-with-page/main
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 8 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| index.mjs | 2 | 源码 | - |
+| package.json | 10 | 配置 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: opencode-provider-with-page
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/github/raw` 下的远端夹具，模拟 someone/provider-with-page 插件：一个「带页面但实现为空」的最小 provider 插件包，用来测试插件发现与页面关联路径。
+
+## 目录职责
+
+`index.mjs`（2 行）只有默认导出一个空对象 `export default {}`，没有任何 auth/config/search 钩子或逻辑；它存在的意义是「有一个可被识别的插件入口文件」。`package.json`（10 行）是唯一配置文件，AUTO 段解析出 name 为 `opencode-provider-with-page`（没有 type 字段）。目录名中的 `with-page` 暗示测试关注的是「provider 插件页面」相关的场景，但从本目录的代码看，它刻意不提供真实内容——与同组的 magpie-model-lab 夹具（index.mjs 也是 `export default {}` 的 page service 占位）属于同一类「空模块占位」素材。
+
+## 上下游语义
+
+本目录是 testdata 叶子夹具，无项目内上游依赖、无下游引用者、无导出符号（AUTO 段显示解析到的导出为 0，因为默认导出空对象不被脚本记为命名符号）。它由 GitHub raw 插件加载/页面关联相关测试按需使用，验证宿主遇到这种「有清单、有入口、但入口是空对象」的远端包时不会出错。外部依赖为零。
+
+## 阅读建议
+
+先看 `index.mjs` 的 2 行，确认它确实是空占位；再看 `package.json` 的 name。读这类夹具的关键不是找逻辑，而是理解它在测试里扮演「满足发现条件的最小包」这一角色；和 magpie-model-lab 的 `index.mjs`（同样是 `export default {}`）对照看，能确认这是有意为之的测试模式，而不是遗漏。
+<!-- AI:END -->

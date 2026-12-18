@@ -1,0 +1,62 @@
+# 目录 codemap：internal/settingsmcp
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| settingsmcp.go | 601 | 源码 | Package settingsmcp is the tools of magpie's settings MCP server (gateway.Setti… |
+| 测试文件（1 个：settingsmcp_test.go …） | 287 | 测试 | - |
+
+## 对外暴露的符号（11 个）
+
+- `Hidden` —— Hidden are the settings whose values are never read here: a proxy's
+- `Writable` —— Writable are the settings set_setting changes, each with what it is:
+- `UnmarshalJSON`
+- `Config` —— Config is get_config's answer.
+- `Agent` —— Agent is an agent found on this computer.
+- `AgentField`
+- `Provider` —— Provider is a provider or subscription, with no key, token, header or
+- `Group` —— Group is a routing group.
+- `Model` —— Model is one model list_models gives.
+- `Models` —— Models is list_models' answer.
+- `Setting` —— Setting is one setting list_settings gives.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/settingsapi` ← `github.com/yetone/magpie/internal/settingsapi`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/settingsmcp` 是 magpie 设置 MCP 服务器（`magpie mcp settings`）的工具集：让 agent 免密钥读取 magpie 的配置概况，并通过受控工具修改模型相关设置。
+
+## 目录职责
+
+`settingsmcp.go`（601 行）是唯一实现，配套 1 个测试。包注释明确边界：只读配置、不碰任何 key/token/cookie/代理密码，不增删登录、不迁移订阅、不改网关密钥或分组、不接管 agent 连接。工具包括 `get_config`、`list_models`、`list_settings`、`set_setting`、`set_agent_model`（常量定义）；`Hidden` 列出永不读出的设置（proxy/pluginProxy/updateProxy/syncProxy/otel/redactWords）；`Writable` 列出 `set_setting` 可改的字段及说明（replyModel、vision/imageGen/videoGen/speechToText/textToSpeech 等模型选择，groupSink/groupFirstToken/groupPatience/fallback 等路由兜底，imageTimeout/classifyTimeout 等超时）。返回结构有 `Config`、`Models`/`Model`、`Setting`、`Agent`/`AgentField`、`Provider`、`Group`；`UnmarshalJSON` 供工具参数解码。`init()` 把 `tools{}` 注册到 `gateway.SettingsMCP`。
+
+## 上下游语义
+
+上游 `internal/gateway`（挂载 MCP 路径与工具框架）、`internal/settings`/`internal/settingsapi`（读与写设置，写走 Apply）、`internal/agent`（agent 字段与模型选择）、`internal/provider`（供应商与模型列表）、`internal/testenv`。没有项目内下游消费者——它本身是网关暴露给外部 MCP 客户端的入口，`magpie mcp settings` 直接调用。与 `internal/settingsapi` 的分工：那里是所有设置的真实写入点，这里只开放模型/路由相关的安全子集。
+
+## 阅读建议
+
+先读 `settingsmcp.go` 包注释的「做什么/绝不做什么」两段，这是安全边界；再看 `Hidden`/`Writable` 清单理解暴露面；然后看五个工具的注册与 `Config`/`Models` 返回结构。要确认某设置是否真的可改，对照 `internal/settingsapi.Keys` 与这里的 `Writable`。
+<!-- AI:END -->

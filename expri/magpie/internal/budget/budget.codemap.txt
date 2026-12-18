@@ -1,0 +1,76 @@
+# 目录 codemap：internal/budget
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：13｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| budget.go | 1031 | 源码 | Package budget holds each gateway key to its own limit (#585): what a key has u… |
+| hold_price.go | 126 | 源码 | - |
+| 测试文件（11 个：account_stop_test.go、account_test.go、all_of_test.go …） | 1486 | 测试 | - |
+
+## 对外暴露的符号（20 个）
+
+- `BenchmarkAll`
+- `BenchmarkReadEach` —— BenchmarkReadEach is how All answered before AllOf: the ledger read
+- `Forget` —— Forget drops what is kept in memory, as a restart would.
+- `Append` —— Append writes rec to usage.jsonl and, for a key's call, counts it
+- `AppendWith` —— AppendWith is Append for a row with an Extra to tell on its line
+- `Status` —— Status is a key's limit and what it has used of it.
+- `Of` —— Of is key k's status now of its first limit, nil when it has no limit.
+- `All` —— All is key k's status now of each of its limits (#2227), in the
+- `AllOf` —— AllOf is All for each of keys, in their order, from one pass over the
+- `Spend` —— Spend is what a key has used in a window, its limits or none: its
+- `Spending` —— Spending is what a key has used today, this month and in all, as the
+- `AllWithSpend` —— AllWithSpend is AllOf, and each key's Spending, from the same pass
+- `Binding` —— Binding is the one of a key's statuses that holds it most: of those
+- `Refusal` —— Refusal is why a key's request was turned away.
+- `Error` —— Error says it as a client is told: the key, what it used of which
+- `RetryAfter` —— RetryAfter is how long until the window resets, in whole seconds;
+- `ResetAt` —— ResetAt is when the window resets; when that isn't known, when to ask
+- `Limiter` —— Limiter is Reserve as the gateway's budget point asks it
+- `Reserve` —— Reserve lets a request of who's in, holding a reservation for it until
+- `HoldPrice` —— HoldPrice is holdPrice for the gateway's other holds: what a token of
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/gwbudget` ← `github.com/yetone/magpie/internal/gwbudget`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `plugins/budget`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/budget` 是 gateway key 的额度与准入账本：它按 `usage.jsonl` 累计每个 key 在各自窗口内用了多少 token、花了多少钱，并在请求进入 upstream 之前用『已用 + 预留』判断是否放行，对应 #585、#1509、#2227 等一串额度相关需求。它处在请求进入模型前的必经路径，把额度规则集中在一个地方，避免每个调用方各写一套。
+
+## 目录职责
+
+`budget.go`（1031 行）是全部规则所在：`Status`/`Of`/`All`/`AllOf` 计算一个或多个限额的当前状态；`Spend`/`Spending`/`AllWithSpend` 汇总窗口内消耗；`Reserve`/`Limiter` 做请求级预留，流式回复结束时按 vendor 上报的 usage 结算；`Binding`/`Refusal`/`RetryAfter`/`ResetAt` 生成拒绝原因与重试时间。限额支持日历窗口、N 天周期、账号窗口（`provider.AccountWindow`）及 `access.Limit.UsedPct` 份额。
+
+## 上下游语义
+
+上游各有分工：`internal/access` 定义 `Limit` 结构与窗口种类，`internal/provider` 提供订阅账号窗口读数，`internal/usage` 提供 `usage.jsonl` 记录与价格，`internal/catalog` 提供模型价格，`internal/gwbudget` 提供网关侧预算辅助，`internal/settings`/`internal/testenv` 提供配置与测试环境。下游是 `internal/gateway`（每个请求准入）、`internal/cli`（`magpie budget` 等命令）、`internal/gui`（用量与额度页面）以及 `plugins/budget`。它处在请求进入模型前的必经路径上。
+
+## 阅读建议
+
+务必先完整读 `budget.go` 顶部的规则注释——它把窗口、重置、预留、流式结算、账号份额等边界情况列得很细，是理解所有函数的前提；再按 `Reserve → Append/AppendWith → Status/AllOf` 的顺序读主流程；最后读 `hold_price.go`。测试目录里 `account_stop_test.go`、`all_of_test.go` 等 11 个文件基本是一份行为规格，改规则前先跑它们。
+<!-- AI:END -->

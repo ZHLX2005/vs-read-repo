@@ -1,0 +1,80 @@
+# 目录 codemap：internal/mtls
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| local.go | 244 | 源码 | - |
+| mtls.go | 462 | 源码 | Package mtls is magpie's own certificate authority for mutual TLS (hhdaxia on X… |
+| 测试文件（2 个：local_test.go、mtls_test.go …） | 382 | 测试 | - |
+
+## 对外暴露的符号（25 个）
+
+- `LocalCAFile` —— LocalCAFile is the local CA's certificate (NODE_EXTRA_CA_CERTS takes it).
+- `HasLocalCA` —— HasLocalCA: the local CA was made, and not removed.
+- `LocalIPRanges` —— LocalIPRanges are the addresses the local CA may sign for: loopback,
+- `LocalNames` —— LocalNames are the DNS names the local CA may sign for, from this
+- `LoadLocalCA` —— LoadLocalCA is the local CA, nil (and no error) when none was made.
+- `LocalCA` —— LocalCA is the local CA, made on first use.
+- `RemoveLocalCA` —— RemoveLocalCA deletes the local CA and its key.
+- `LocalScopeName` —— LocalScopeName: the local CA's constraints let it sign for the DNS
+- `LocalScopeIP` —— LocalScopeIP: the local CA's constraints let it sign for ip.
+- `LocalServerCert` —— LocalServerCert is a server certificate the local CA signs for names
+- `Store` —— Store is the CA kept in Dir: ca.pem, ca-key.pem and clients.json, the
+- `Client` —— Client is a client certificate issued: Name the device's, as the user
+- `Good` —— Good: issued, not revoked and not run out at now.
+- `CAFile` —— CAFile is the CA's certificate, the file a device trusts the server by.
+- `HasCA` —— HasCA: the CA was made.
+- `CA` —— CA is the store's CA, made on first use.
+- `Pool` —— Pool is the CA as a pool a server verifies client certificates by.
+- `Issued` —— Issued is a client certificate as it was issued, with its key: the
+- `Issue` —— Issue signs a client certificate for the device name. One issued
+- `List` —— List is every certificate issued, the newest first.
+- `Revoke` —— Revoke takes back the good certificates of the device name, or the one
+- `Admits` —— Admits says whether cert, a client certificate the CA's pool verified,
+- `ServerCert` —— ServerCert is a server certificate the CA signs for names and ips, with
+- `Export` —— Export writes what a device needs to dir/magpie-<name>: client.pem,
+- `WriteFile` —— WriteFile is writeFile, for the certificate Settings imports.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/net/publicsuffix`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/netproxy`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/notices`、`internal/otlp` 与 `internal/omarchy` 是三个面向运行环境的功能模块：分别承载第三方声明、OpenTelemetry 导出，以及 Omarchy 桌面环境的集成。
+
+## 目录职责
+
+`notices/notices.go` 只有 9 行，导出变量 `Text`（即 THIRD_PARTY_NOTICES），由 main 包注入。`otlp/otel.go` 等 `otel*` 文件实现 exporter（`Exporter`、`StartOTel`、`Serve`、`New`，配置 `OTelEvery`、`Bodies`），`request.go` 提供 `RoundTrip`，把网关请求、ledger 用量与 agent 会话观察以 OTLP 发出；`Begin`/`End`/`Attempt` 记录 span。`omarchy/omarchy.go` 检测并适配 Omarchy 桌面（`Detect`、`Theme`、`ThemeDir`、`Vars`、`WidgetID`、`AddWidget`、`KeepWidget`），`hypr.go`/`niri.go`/`umbriel.go` 处理三种合成器下的面板定位（`PanelAt`、`NiriPanel`、`UmbrielPanel`），`widget.go` 管理状态栏部件。
+
+## 上下游语义
+
+`notices` 被根包、`cli`、`gui` 引用以展示第三方声明；`otlp` 上游是 `internal/usage`、`sessions`、`catalog`、`netproxy`、`redact`、`settings`，下游 `internal/gateway` 与 `plugins/otel` 使用；`omarchy` 上游 `appdir`/`proc`/`testenv`，下游 `gateway` 与 `gui` 用它定位下拉面板和读取主题色。
+
+## 阅读建议
+
+`notices.go` 一眼即可；`otlp` 先读 `otel.go` 的 `Exporter`/`Serve` 再看 `request.go` 的 `RoundTrip`；`omarchy` 先读 `omarchy.go` 的 `Detect`/`Theme`，再按合成器读 `hypr.go`/`niri.go`/`umbriel.go`。
+<!-- AI:END -->

@@ -1,0 +1,59 @@
+# 目录 codemap：internal/plugin/testdata/github/raw/miaocell/magpie-agent-deva/main
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 8 层｜文件数：3｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| deva.agent.js | 35 | 源码 | Deva is an Electron desktop client. Its providers are a JSON array in ~/.deva/c… |
+| index.mjs | 164 | 源码 | The Bun side of the plugin. Magpie's Agents page writes what was picked into ~/… |
+| package.json | 30 | 配置 | - |
+
+## 对外暴露的符号（3 个）
+
+- `agent`
+- `connect`
+- `devaAgent`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/plugin/testdata/github/raw/miaocell/magpie-agent-deva/main` ← `./lib/deva-config.mjs`、`./lib/deva-secrets.mjs`、`./lib/deva-files.mjs`
+
+外部依赖：
+- `node:fs`
+- `node:path`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: magpie-agent-deva
+- type: module
+- scripts: test
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/github/raw` 下的远端夹具，模拟 miaocell/magpie-agent-deva 插件：把 magpie Agents 页面上勾选的模型同步到 Electron 客户端 Deva 自己的配置文件里，是「agent 适配器（connect-only 类型）」的完整样本。
+
+## 目录职责
+
+`deva.agent.js`（35 行）文件头说明 Deva 把 provider 放在 `~/.deva/config.json` 的 JSON 数组里且只在启动时读一次，所以这里只记录用户勾选（`agent` 符号：id `deva`、dir `~/.deva`、config `~/.deva/.magpie-agent.json`、format json、ua `["Deva"]`，并带内嵌 PNG 图标与中文 notice）；因为没有 `model` 字段，这是一个 connect-only agent，Agents 页显示整个模型列表让用户逐项勾选。`connect()` 把网关地址、key 和勾选的模型数组写成 Deva 能消费的结构。`index.mjs`（164 行）是「Bun 侧」：文件头详述 magpie 把勾选写进 `~/.deva/.magpie-agent.json` 后，这里用 `./lib/deva-config.mjs` 的 `restore`/`selectionFrom`/`syncSelection`、`./lib/deva-secrets.mjs` 的 `secretHolds`、`./lib/deva-files.mjs` 的 `devaRunning`/`readJson`/`writeJson`/`setProviderSecret` 等把它应用到 Deva 的配置——config.json 可在 Deva 运行时写并每 tick 复查（Deva 会用内存副本覆盖），但 secrets.json 必须等 Deva 退出后再写，否则会被覆盖；用 `Symbol.for("magpie.deva-agent.adapter.v1")` 做一次性启动守卫，`POLL_MS = 2000` 轮询；写 provider key 是因为网关对未知 key 给出整个模型目录、对 magpie 发的 key 只给勾选模型。`package.json`（30 行）name 为 `magpie-agent-deva`、type module、scripts test。AUTO 段把 `./lib/deva-*.mjs` 的自引用解析为本目录上游——它们是同目录的子模块，与本目录同属一个夹具。
+
+## 上下游语义
+
+本目录在 testdata 里仍是叶子夹具，不被项目内代码 import；AUTO 段里的「上游」其实是它自己引用同目录的 lib 辅助模块（`./lib/deva-config.mjs`、`./lib/deva-secrets.mjs`、`./lib/deva-files.mjs`），用于配置同步、密钥处理与文件读写。下游为空，由 agent 适配器相关测试加载，验证 connect-only agent 的勾选→应用流程。外部依赖只有 `node:fs`、`node:path`。
+
+## 阅读建议
+
+先读 `deva.agent.js` 文件头 9 行（connect-only、为什么不直接写 Deva 配置的理由），再读 `index.mjs` 文件头 10 行（config 与 secrets 的写入时机差异），然后顺着 `start()` 看同步主循环。`index.mjs` 里的 `./lib/*` 模块不在本目录清单内（属于更深层的 lib 目录），读到相关调用时去源码仓库对应位置查看即可。
+<!-- AI:END -->

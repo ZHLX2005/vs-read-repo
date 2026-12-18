@@ -1,0 +1,45 @@
+# 目录 codemap：internal/gitaddr
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| gitaddr.go | 63 | 源码 | Package gitaddr reads the user part of a git address, so what magpie keeps of o… |
+| 测试文件（1 个：gitaddr_test.go …） | 49 | 测试 | - |
+
+## 对外暴露的符号（2 个）
+
+- `WithoutUser` —— WithoutUser is addr without the user part of an http(s) address, the
+- `HasPassword` —— HasPassword is whether addr is an http(s) address with a password in
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/library`
+- `internal/plugin`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gitaddr` 只做一件事：把 http(s) git 地址里的用户段（常被用户填成 token）抹掉，防止密钥被写进 magpie 保存的文件。
+
+## 目录职责
+`gitaddr.go`（63 行）用 `strippable` 表标记需要去用户段的协议：http、https、git+http、git+https（bun/npm 用）；`WithoutUser` 把 `https://ghp_…@host/group/repo` 变成 `https://host/group/repo`，其余部分原样保留；`HasPassword` 报告地址是否带了密码。SSH 地址保留用户（那是登录身份），git://、file:// 等不含秘密的协议也不动。单一测试文件覆盖协议矩阵。
+
+## 上下游语义
+没有项目内上游，是纯字符串处理工具。下游 `internal/library`（写 `library.json`）、`internal/plugin`（写 `plugins.json` 与 bun 的 `package.json`）在保存用户填的 git 地址前调用它，堵住 #8178/#8194 这类「token 被当成用户名存下来」的泄露路径。
+
+## 阅读建议
+读 `gitaddr.go` 全文即可（不到 70 行），重点看 `strippable` 白名单与 `WithoutUser` 的保留语义；核对调用方是否在「保存前」而不是「展示前」调用。
+<!-- AI:END -->

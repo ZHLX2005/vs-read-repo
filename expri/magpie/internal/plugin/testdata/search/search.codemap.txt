@@ -1,0 +1,51 @@
+# 目录 codemap：internal/plugin/testdata/search
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 4 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| index.js | 37 | 源码 | A plugin giving web search APIs (the search hook), which magpie lists beside Ta… |
+| package.json | 7 | 配置 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: opencode-search-example
+- type: module
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata` 下覆盖「非认证类插件钩子」的夹具：页面服务、登录结束态、卡死插件、tools、search/searchauth，模拟真实社区插件的各种钩子形态与异常行为。
+
+## 目录职责
+
+`pageservice/index.js`（22 行，`PageService`）模拟 page-chat（#5187）那种「页面与宿主服务通信」的插件：插件 load 时按 `options.port` 或 `$PAGESVC_PORT` 起一个 `node:http` 服务监听 127.0.0.1，端口被占就每 200ms 重试；配套 `page.html`（2 行）是页面入口，`package.json` name 为 `magpie-pageservice-test`。`signinend/index.js`（79 行，`SignInEndPlugin`）模拟登录以各种方式结束（#5016/plugins#658）：`wait(signal)` 每 50ms 检查 `$HOME/go`，共 1200 次，期间监听 abort（写 aborted/returned 标记到 HOME），对应 AStudio「等桌面 app 会话文件」；还有忽略宿主放弃与听从放弃两种 authorize 结果、以及没有回调就失败的 authorize。`stuck/index.js`（75 行，`StuckPlugin`）模拟 vendor 永远放行的登录/钩子：按 `$STUCK_LOAD`、`$STUCK_MODELS`、`$STUCK_USAGE` 让插件函数、models 钩子、usage 钩子各自永不返回，同时把传进来的 signal 与 abort 是否到达写到 `$STUCK_TRACE`，`$STUCK_PID` 写自己的 pid 用于验证 magpie 退出后进程是否残留（#7146）。`tools/index.js`（96 行，`ToolsExample`）用最小 zod 替身（z._zod.def / safeParse）演示 OpenCode 的 tool 钩子，magpie 通过插件 tools MCP server 把这些工具提供给所有 agent；依赖 `@opencode-ai/plugin`。`search/index.js`（37 行，默认导出）模拟 search 钩子：`fake` 与 `own` 两个搜索源、一个 read 钩子，按 key 区分配额耗尽（429/402）、boom、hang、非列表返回等分支，不真发网络请求。`searchauth/index.js`（43 行，默认导出）是带登录的搜索：`seekco` 是有 auth.refresh 但无 models 的 provider，`r-slow` 慢 3 秒、`r-hold` 等 `$SEARCHAUTH_HOLD` 文件，搜索结果用 `ctx.getAuth()` 回答，query 为 `rotate` 时通过 `client.auth.set` 存新 token。除 pageservice 带 package.json 外，其余无配置文件，全靠环境变量驱动。
+
+## 上下游语义
+
+均为 testdata 叶子夹具，无项目内上下游；由搜索/认证/插件生命周期相关测试注入。它们映射到宿主的具体能力：pageservice 对应插件 load 与页面服务端口协商，signinend/stuck 对应登录流程的取消与卡死防护，tools 对应插件工具到 MCP server 的转换，search/searchauth 对应搜索钩子与带认证搜索的上下文传递。外部依赖多为 `node:fs`、`node:http` 或 `@opencode-ai/plugin`。
+
+## 阅读建议
+
+按 pageservice（最短）→ signinend → search → searchauth → tools → stuck 的顺序读，每个先看文件头注释里标出的 issue 号与环境变量，再找对应的导出符号。读 stuck 时特别注意它如何区分「三种钩子分别卡住」并在 `$STUCK_TRACE` 里记录 signal；读 tools 时关注 z 替身如何模仿 zod 4 的 `_zod.def` 结构，那正是宿主解析工具参数所依赖的形状。
+<!-- AI:END -->

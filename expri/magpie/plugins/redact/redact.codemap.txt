@@ -1,0 +1,52 @@
+# 目录 codemap：plugins/redact
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| redact.go | 59 | 源码 | Package redact is Settings → Privacy's masking: secrets, personal data and the … |
+| 测试文件（1 个：redact_test.go …） | 89 | 测试 | - |
+
+## 对外暴露的符号（1 个）
+
+- `InUse` —— InUse is 1 while the settings ask for anything to be masked; settings
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/masking` ← `github.com/yetone/magpie/internal/masking`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+隐私屏蔽插件（Settings → Privacy）：把密钥、个人数据和用户原话以占位符发给厂商，回来再还原。
+
+## 目录职责
+
+`redact.go`（59 行）。`Register` 声明 `ID:"redact"`、`Requires:["settings","gateway"]`、`Essential:true`。`Apply` 在网关 middleware point（P3）挂上 `masking.Masker`，这个点 fail-closed：设置要求屏蔽的请求在没有 masker 时不会发出。`InUse` 返回 1 表示「有任何一项要屏蔽」，读不出设置也算开启。注意边界：日志与归档的擦除（`redact.Scrub`）是 core 的，无论设置如何都会做，不归本插件管。
+
+## 上下游语义
+
+上游：`internal/masking`（Masker 与规则）、`internal/gwmw`（middleware 点）、`internal/access`、`internal/pluginrt`、`internal/settings`、`internal/testenv`。下游只有 `plugins/all`。它和 `plugins/middleware` 共用 middleware point：JS 中间件与屏蔽器同时开启时，请求会依次经过两者，顺序由点的语义决定。
+
+## 阅读建议
+
+59 行加 `InUse` 读完；然后去 `internal/masking` 看 `Masker` 如何挑选要遮的片段、占位符如何还原。排查「该遮的没遮」先确认本插件在 `plugins.json` 里开着、设置里对应开关打开——fail-closed 只会让请求停住，不会静默放行。
+<!-- AI:END -->

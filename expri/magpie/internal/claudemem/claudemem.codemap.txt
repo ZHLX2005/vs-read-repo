@@ -1,0 +1,59 @@
+# 目录 codemap：internal/claudemem
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| claudemem.go | 344 | 源码 | Package claudemem reads the memories claude-mem (the Claude Code memory plugin,… |
+| memories.go | 192 | 源码 | - |
+| 测试文件（1 个：claudemem_test.go …） | 455 | 测试 | - |
+
+## 对外暴露的符号（9 个）
+
+- `DBName` —— DBName is claude-mem's database in its data folder.
+- `Dir` —— Dir is claude-mem's data folder, as claude-mem itself decides it
+- `Find` —— Find is claude-mem's database: "" with no error when there is none, an
+- `Observation` —— Observation is one row of observations, as read.
+- `Summary` —— Summary is one row of session_summaries, as read.
+- `Store` —— Store is what a claude-mem database holds.
+- `Read` —— Read reads claude-mem's database at path. Any failure is an error: a
+- `Agent` —— Agent is the name an imported memory's source gives.
+- `Memories` —— Memories are the store's observations and session summaries as magpie
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/sqlitedb` ← `github.com/yetone/magpie/internal/sqlitedb`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/claudemem` 只读地导入 claude-mem（Claude Code 的记忆插件，github.com/thedotmack/claude-mem）所保存的记忆：它打开对方的 SQLite 数据库，把 observations 与 session_summaries 转成 magpie 的 Memory，供 Memory 页面一键导入（#8642）。整个过程只读，不会写、移动或删除 claude-mem 目录里的任何东西。
+
+## 目录职责
+
+`claudemem.go`（344 行）负责定位与读取：数据库名 `claude-mem.db`（WAL 模式），数据目录依次取环境变量 `CLAUDE_MEM_DATA_DIR`、`~/.claude-mem/settings.json` 里的配置、默认 `~/.claude-mem`；`Read` 以只读方式打开，按版本兼容地读取 `observations`（旧版 `text`，v21 后拆成 `title`/`subtitle`/`narrative`/`facts`）、`session_summaries`、`sdk_sessions`（含 v53 的 `cwd`）。
+
+## 上下游语义
+
+上游是 `internal/appdir`（定位用户目录）、`internal/sqlitedb`（只读打开 SQLite）、`internal/memory`（目标 Memory 模型与 `Import` 去重）和 `internal/testenv`。下游只有 `internal/gui`：Memory 页面的『从 claude-mem 导入』按钮调用它。它是一段单向的读取与转换管道，不反向写 claude-mem，也不参与 magpie 自己的记忆存储实现。
+
+## 阅读建议
+
+先读 `claudemem.go` 包注释，它完整列出了 claude-mem 的表结构与版本演进，是理解字段兼容性的关键；再读 `Dir`/`Find`/`Read` 看数据目录解析与只读约束；最后读 `memories.go` 的 `kinds` 映射和 `Memories` 的项目归属、id 生成逻辑。测试 `claudemem_test.go` 用临时 SQLite 覆盖旧版与新版表结构，改读取逻辑前先看它。
+<!-- AI:END -->

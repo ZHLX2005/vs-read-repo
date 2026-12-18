@@ -1,0 +1,67 @@
+# 目录 codemap：internal/desktopiso
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| desktopiso.go | 526 | 源码 | Package desktopiso makes the app that starts Claude Desktop in a folder of its … |
+| magpie.png | - | 资源 | - |
+| 测试文件（1 个：desktopiso_test.go …） | 381 | 测试 | - |
+
+## 对外暴露的符号（14 个）
+
+- `Name` —— Name is the app's name, and its bundle's without ".app".
+- `BundleID` —— BundleID is its CFBundleIdentifier, which says a bundle by that name is
+- `Path` —— Path is where the app goes for home: ~/Applications/Claude Magpie.app.
+- `Mine` —— Mine says the bundle at p is one magpie made.
+- `Here` —— Here is the app for home when magpie made it, "" when there is none.
+- `Copy` —— Copy is the copy of Claude.app the app runs Desktop from, in its
+- `Outdated` —— Outdated says the app at p, magpie's, has a script made before it ran
+- `Script` —— Script is the app's executable: Desktop's own executable exe in
+- `ErrTheirs` —— ErrTheirs: a bundle by the app's name is there and isn't magpie's.
+- `Add` —— Add makes the app for home, starting the Desktop at claudeApp on dir,
+- `Remove` —— Remove takes the app away when magpie made it, and gives the path it
+- `Icon` —— Icon is the app's icon, as an .icns: Claude.app's own (its
+- `IcnsPNG` —— IcnsPNG is the largest picture an .icns holds as a PNG of size pixels
+- `Badged` —— Badged is base at size pixels with magpie's badge over its bottom
+
+## 上游依赖（本目录用到谁）
+
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+
+外部依赖：
+- `golang.org/x/image/draw`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/clientapp`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/desktopiso` 生成 `Claude Magpie.app`：一个用独立 `--user-data-dir` 启动 Claude Desktop 的小应用，让 magpie 的 3p 模式拥有自己的 Desktop 数据目录，同时用户日常的 Claude Desktop 保持原样、互不干扰。这是 macOS 专属能力，需要复制一份 Claude.app 来避免被系统认成用户自己的应用。
+
+## 目录职责
+
+`desktopiso.go`（526 行）实现整个 bundle 生命周期：`Name`/`BundleID`/`Path`（`~/Applications/Claude Magpie.app`）、`Mine`/`Here`（判断是否 magpie 生成）、`Copy`（APFS clone 一份 Claude.app 到 `Contents/Helpers`）、`Outdated`、`Script`（生成启动脚本，把 `--user-data-dir` 指向 `desktopdir.Isolated`）、`ErrTheirs`、`Add`/`Remove`、`Icon`/`IcnsPNG`/`Badged`（取 Claude 图标并叠加 magpie 徽章。
+
+## 上下游语义
+
+上游是 `internal/lazyre`（懒加载）与 `internal/proc`（执行脚本、查进程）。下游是 `internal/agent`（决定何时创建或清理隔离 Desktop）、`internal/clientapp`（把 `Claude Magpie.app` 识别为 magpie 的应用名与图标）、`internal/gui`（设置页安装与移除按钮）。它与 `internal/desktopdir` 配合：一个负责目录在哪，一个负责如何用独立目录启动 Desktop。
+
+## 阅读建议
+
+先读 `desktopiso.go` 包注释——它比代码更能说明为什么需要复制 Claude.app、为什么改 Info.plist 会被系统杀掉；再读 `Add`/`Script`/`Copy` 的主流程；然后看 `Icon`/`Badged` 如何处理图标；最后读 `desktopiso_test.go`（381 行）了解 bundle 结构与脚本生成的断言。修改前确认目标平台是 macOS，Windows/Linux 走的是不同路径。
+<!-- AI:END -->

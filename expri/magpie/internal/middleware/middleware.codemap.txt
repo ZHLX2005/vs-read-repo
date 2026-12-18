@@ -1,0 +1,93 @@
+# 目录 codemap：internal/middleware
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：13｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| account.go | 180 | 源码 | - |
+| bigint.go | 477 | 源码 | - |
+| middleware.go | 528 | 源码 | Package middleware runs the gateway middleware plugins declare: a module with o… |
+| points.go | 544 | 源码 | - |
+| run.go | 531 | 源码 | - |
+| 测试文件（8 个：account_test.go、bigint_test.go、busy_test.go …） | 1666 | 测试 | - |
+
+## 对外暴露的符号（26 个）
+
+- `Account` —— Account runs each onAccount before a try goes to a, in turn, with
+- `Reload` —— Reload drops the middleware loaded, so the next request loads it again.
+- `State` —— State is a middleware as the Plugins page shows it.
+- `States` —— States are the middleware plugins, by spec.
+- `BenchmarkEvent` —— BenchmarkEvent is what one event costs with a middleware that changes it.
+- `Points` —— Points is the module's strategies and onUsage on their points, as one
+- `Bodies`
+- `Begin`
+- `Ledger` —— Ledger queues r for onUsage, and drops it when the queue is full: it
+- `Serve` —— Serve registers the strategies of the modules loaded and keeps them as
+- `Routing` —— Routing is a strategy a gateway module serves, as the routing pickers
+- `Routings` —— Routings are the strategies of the modules loaded that this process's
+- `Info` —— Info is what a request's hooks are told of it, in ctx.
+- `Reject` —— Reject is a request a middleware turned away (ctx.reject).
+- `Chain` —— Chain is the JS middleware as one agent middleware of the gateway's
+- `On` —— On counts the middleware plugins.json has on, whether or not it loads.
+- `Run` —— Run is the middleware of one request. Each middleware's hooks run in
+- `End` —— End gives the runtimes back.
+- `Request` —— Request runs each onRequest on body, in turn: what one returns is the
+- `Tried` —— Tried runs each onProvider on body as it goes to one provider, in turn,
+- `Wrap` —— Wrap wraps w so each onEvent sees the reply's stream event by event,
+- `Header`
+- `Unwrap` —— Unwrap is for http.ResponseController.
+- `WriteHeader`
+- `Write`
+- `Flush`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/jsmod` ← `github.com/yetone/magpie/internal/jsmod`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/routes` ← `github.com/yetone/magpie/internal/routes`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+外部依赖：
+- `github.com/MoeForge/moejs`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `plugins/middleware`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/netproxy` 与其测试服务器 `internal/netproxy/sshtest`、`internal/netguard`、`internal/mtls` 共同决定 magpie 自己的外网请求走哪条代理链路，并保证连接与证书的可靠性。
+
+## 目录职责
+
+`netproxy/netproxy.go`（包注释「decides which proxy magpie's own requests to vendors go through」）是主入口，配套 `bridge.go`（本地 HTTP 桥）、`ssh.go`（SSH 代理）、`group.go`/`failover.go`（成员组与故障转移）、`calm.go`（HTTP/2 健康检测）、`clientcert.go`（客户端证书与固定指纹）、`v4fallback.go`、`resolve.go`、`system_*.go` 等平台文件。`sshtest/sshtest.go` 在回环地址起 SSH 服务器（`Server`、`Start`、`NewKey`、`Targets`）供代理测试。`netguard/netguard.go` 只有一条规则：`Public`/`FakeIP`/`LoonPaired` 判断 URL 是否公网，防止下载内网地址。`mtls/mtls.go` 实现 magpie 自签 CA（`CA`、`Issue`、`Revoke`、`ServerCert`），`local.go` 提供仅签本机地址的 local CA（`LocalCA`、`LocalServerCert`）。
+
+## 上下游语义
+
+上游 `internal/mtls` 提供证书，`internal/settings` 提供代理配置，`internal/probelog`/`proc`/`testenv` 辅助探测与测试。下游几乎覆盖所有发起网络请求的目录：`gateway`、`provider`、`agent`、`plugin`、`backup`、`cli`、`gui` 等；`otlp`、`pii`、`mcpauth` 也依赖它走代理。
+
+## 阅读建议
+
+先读 `netproxy.go` 的包注释与 `Bridge`、`RoundTrip` 相关逻辑，再按场景读 `ssh.go`/`group.go`/`failover.go`；`netguard.go` 很短可一次读完；`mtls` 先读 `mtls.go` 的 `CA`/`Issue`，再看 `local.go` 的本地 CA 约束。
+<!-- AI:END -->

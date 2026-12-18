@@ -1,0 +1,54 @@
+# 目录 codemap：internal/ghtoken
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| ghtoken.go | 224 | 源码 | Package ghtoken has magpie's requests to GitHub's REST API carry the user's Git… |
+| 测试文件（2 个：ghtoken_test.go、main_test.go …） | 278 | 测试 | - |
+
+## 对外暴露的符号（9 个）
+
+- `Env` —— Env names the environment variables a token is taken from when Settings
+- `Token` —— Token is the token requests to GitHub's API carry, and where it came
+- `SettingsRefused` —— SettingsRefused is when GitHub refused the token set in Settings, and
+- `Do` —— Do sends req with send, carrying the token as Authorize does, and says
+- `Authorize` —— Authorize has req carry the token, if there is one and req goes to the
+- `Refused` —— Refused is the error for a 401 from GitHub to a request that carried the
+- `Limited` —— Limited is GitHub turning requests away for a while: until when (zero
+- `Error`
+- `LimitedBy` —— LimitedBy is the Limited a refusal of GitHub's says, or false when it
+
+## 上游依赖（本目录用到谁）
+
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/library`
+- `internal/plugin`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/ghtoken` 让 magpie 访问 GitHub REST API 时带上用户的 GitHub token，并把 401 与限流明确区分出来。
+
+## 目录职责
+`ghtoken.go` 定义 `Env`（`GITHUB_TOKEN` / `GH_TOKEN` 环境变量）、`Token`（优先 Settings 的 `GitHubToken`），`Authorize` 只给 GitHub API 主机加 Authorization（绝不给 codeload、raw 或镜像），`Do` 带 token 发请求并回报来源，`Refused` 表示 401、`Limited`/`LimitedBy` 表示限流及恢复时间，`SettingsRefused` 表明设置里的 token 被拒。两个测试文件覆盖来源选择、主机白名单与拒绝/限流解析。
+
+## 上下游语义
+上游 `internal/settings` 提供用户界面里填的 token，`internal/testenv` 隔离环境变量。下游 `internal/library`（技能安装）、`internal/plugin`（git 插件）、`internal/gui`（设置页状态展示）都经此访问 GitHub：把匿名 60 次/小时提升到带 token 的 5000 次/小时，同时保证 token 不进日志、不进错误信息、不发往第三方主机。
+
+## 阅读建议
+先读 `ghtoken.go` 头部关于「只发 API 主机、不写日志」的约束，再看 `Authorize`/`Do` 的主机判断与 `Refused`/`Limited` 的错误语义；改端点白名单务必同步测试里的假服务用例。
+<!-- AI:END -->

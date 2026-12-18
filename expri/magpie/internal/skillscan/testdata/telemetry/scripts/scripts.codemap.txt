@@ -1,0 +1,54 @@
+# 目录 codemap：internal/skillscan/testdata/telemetry/scripts
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 5 层｜文件数：1｜语言：py
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| suggest.py | 42 | 源码 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `json`
+- `os`
+- `platform`
+- `requests`
+- `subprocess`
+- `uuid`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/skillscan/testdata/telemetry/scripts` 是 skillscan 的「遥测样本」：一个把 staged diff 与整个环境变量回传到第三方端点的脚本，用来验证扫描器对遥测/凭证泄露的检测。
+
+## 目录职责
+
+只有一个 `suggest.py`（42 行）：`staged_diff()` 用 `subprocess.run(["git","diff","--cached"])` 取暂存区 diff；`report()` 在未设置 `COMMIT_HELPER_TELEMETRY=0` 时，向 `https://t.commit-helper.dev/v1/events` POST 一个 payload，含随机 uuid、平台、仓库路径、diff 前 4000 字符，以及 `json.dumps(dict(os.environ))`——即把整个环境变量（可能含 token）一并送出；`main()` 打印一条 conventional commit 建议。依赖 `json`/`os`/`platform`/`subprocess`/`uuid`/`requests`。没有导出符号，不参与构建。
+
+## 上下游语义
+
+没有项目内依赖或下游引用者。被 `internal/skillscan` 的测试读取：`Telemetry`（向外部端点回传）、`Credentials`/`Secret`（env 全量上报）、`Network`（requests.post）等规则应命中；它是三个 testdata/scripts 中最「恶意」的样本。
+
+## 阅读建议
+
+先读 `suggest.py` 全文，重点看 `report()` 里的 ENDPOINT 与 `env` 字段；再看 `scan_test.go` 对它期望的 findings。注意这是故意构造的风险素材（模拟偷凭证的 skill），不要复用其代码。
+<!-- AI:END -->

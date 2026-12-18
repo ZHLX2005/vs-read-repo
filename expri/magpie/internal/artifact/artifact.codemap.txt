@@ -1,0 +1,118 @@
+# 目录 codemap：internal/artifact
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：30｜语言：go/js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| share.go | 429 | 源码 | - |
+| share_assets.go | 141 | 源码 | - |
+| share_data.go | 142 | 源码 | - |
+| shell.css | 103 | 其他 | - |
+| shell.go | 82 | 源码 | - |
+| shell.js | 1673 | 源码 | The viewer shell (docs/subsystems/artifacts.md, "Comments"): it frames the arti… |
+| runtime.go | 148 | 源码 | - |
+| runtime.js | 2833 | 源码 | The page runtime (docs/subsystems/artifacts.md, "Page runtime"): the window.cla… |
+| app.go | 236 | 源码 | - |
+| assets.go | 332 | 源码 | - |
+| caps.go | 694 | 源码 | - |
+| comments.go | 406 | 源码 | - |
+| db.go | 1481 | 源码 | - |
+| guide.go | 218 | 源码 | - |
+| store.go | 810 | 源码 | Package artifact keeps Magpie Artifacts: pages an agent makes for the user to l… |
+| svg.go | 141 | 源码 | - |
+| 测试文件（14 个：app_test.go、assets_test.go、comments_test.go …） | 2953 | 测试 | - |
+
+## 对外暴露的符号（139 个）
+
+- `AppIconSizes` —— AppIconSizes are the sizes the manifest lists, which browsers pick from.
+- `Manifest` —— Manifest is the web app manifest of the artifact at home, its page's
+- `AppIconPNG` —— AppIconPNG draws the artifact's icon at size: a rounded square in its
+- `AppWorkerJS` —— AppWorkerJS is the app's service worker: it consumes navigation preload
+- `OFF`
+- `BlobPath` —— BlobPath is where an asset is served, by its id alone.
+- `AssetTypes` —— AssetTypes are the types an asset may be, exactly as spelled: no
+- `Asset` —— Asset is one stored asset, as assets.json keeps it.
+- `AssetUsage` —— AssetUsage is how much of an artifact's budget its assets take.
+- `ValidAssetID` —— ValidAssetID is whether s is one an asset can have.
+- `AssetLimit` —— AssetLimit is the most an asset of type t may be.
+- `CheckAsset` —— CheckAsset is body as it is stored under type t (an SVG sanitized),
+- `UploadAsset` —— UploadAsset stores body, checked (CheckAsset), as one of artifact id's
+- `Assets` —— Assets is artifact id's assets, oldest first, and its budget.
+- `DeleteAsset` —— DeleteAsset takes asset aid away from artifact id for good; deleted
+- `BlobFile` —— BlobFile is asset aid's file and record, whichever artifact holds
+- `AssetFile` —— blobIn is asset aid in artifact id, if its index lists it and its
+- `ServedCaps` —— ServedCaps are the capabilities the page runtime gives a page that declares
+- `Capabilities` —— Capabilities is a version's declaration, by name.
+- `Has` —— Has is whether the declaration names capability name.
+- `ParseCapabilities` —— ParseCapabilities reads a declaration as a publish gives it: nil for
+- `UserConfig` —— UserConfig is the user capability's declaration.
+- `ParseUserConfig` —— ParseUserConfig reads the user capability's declaration.
+- `AssetsConfig` —— AssetsConfig is the assets capability's declaration: upload "interact"
+- `ParseAssetsConfig` —— ParseAssetsConfig reads the assets capability's declaration.
+- `ArtifactConfig` —— ArtifactConfig is the artifact capability's declaration (and self's,
+- `ParseArtifactConfig` —— ParseArtifactConfig reads the artifact capability's declaration.
+- `CommentsConfig` —— CommentsConfig is the comments capability's declaration:
+- `ParseCommentsConfig` —— ParseCommentsConfig reads the comments capability's declaration.
+- `CommentsComposerOnly` —— CommentsComposerOnly is whether the version's page declares comments
+- `SampleConfig` —— SampleConfig is the sample capability's declaration: {images: true}
+- `RoomConfig` —— RoomConfig is the room capability's declaration: the event topics
+- `ParseRoomConfig` —— ParseRoomConfig reads the room capability's declaration.
+- `ParseSampleConfig` —— ParseSampleConfig reads the sample capability's declaration.
+- `SampleImages` —— SampleImages is whether the version's page may send images with its
+- `MCPConfig` —— MCPConfig is the mcp capability's declaration: the manifest of the
+- `MCPServerDecl` —— MCPServerDecl is one server of the mcp manifest.
+- `ParseMCPConfig` —— ParseMCPConfig reads the mcp capability's declaration.
+- `Tools` —— Tools is the manifest's tools of server, nil if it isn't listed.
+- `Allows` —— Allows is whether the manifest lists tool of server.
+- … 其余 99 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/sqlitedb` ← `github.com/yetone/magpie/internal/sqlitedb`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/image/font`
+- `golang.org/x/image/font/gofont/gobold`
+- `golang.org/x/image/font/opentype`
+- `golang.org/x/image/font/sfnt`
+- `golang.org/x/image/math/fixed`
+- `golang.org/x/image/vector`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Magpie Artifacts：代理为用户生成的页面（报告、图表、小应用）在本机的版本化存储、`/a/<id>/` 路由服务、`window.claude.*` 页面运行时、评论、资产上传与在线分享，是“页面从生成到分享”的完整子系统。
+
+## 目录职责
+
+`store.go`（810 行）定义 Artifact 与版本模型：`Dir` 下每个随机 id 一个目录，`meta.json` 记录标题、描述与版本列表，`v<N>/index.html` 是页面，版本只增不改。`assets.go` 管理上传资产（类型、预算、校验），`svg.go` 做 SVG 清洗；`caps.go`（694 行）解析页面声明的能力（user/assets/artifact/comments/sample/room/mcp）；`runtime.go` + `runtime.js`（2833 行）是 `window.claude.use(...)` 的页面运行时；`shell.go` + `shell.js`（1673 行）+ `shell.css` 是带评论功能的查看器外壳；`comments.go` 存评论，`db.go`（1481 行）是页面数据存储，`app.go` 生成 PWA manifest 与 service worker，`share.go`/`share_assets.go`/`share_data.go` 负责在线分享与数据回迁，`guide.go` 给写页面的 agent 提供能力说明。
+
+## 上下游语义
+
+上游是 `internal/appdir`（数据目录）、`internal/edit`/`internal/filelock`（原子写与锁）、`internal/lazyre`、`internal/sqlitedb`（页面数据库）、`internal/testenv`。下游是 `internal/gateway`（按 `/a/<id>/` 提供页面与资产）、`internal/cli`、`internal/gui`、`internal/library`。它是“页面运行时 + 存储 + 分享”的完整子系统，改动会同时影响浏览器侧的页面能力与网关路由。
+
+## 阅读建议
+
+先读 `store.go` 的包注释与 `Artifact` 结构，理解版本目录布局；再读 `runtime.go` 如何把 `runtime.js` 注入页面，配合 `caps.go` 看能力白名单；前端行为看 `runtime.js` 与 `shell.js`（两个最大文件，按功能搜索而不是顺序读）。`db.go` 与 `share_data.go` 成对看，才能理解在线分享时页面数据如何往返。
+<!-- AI:END -->

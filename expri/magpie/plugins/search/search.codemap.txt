@@ -1,0 +1,51 @@
+# 目录 codemap：plugins/search
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| search.go | 51 | 源码 | Package search is magpie's web search for a model that can't search by itself: … |
+| 测试文件（1 个：search_test.go …） | 110 | 测试 | - |
+
+## 对外暴露的符号（1 个）
+
+- `InUse` —— InUse counts the search APIs set up, and a searcher picked in Settings
+
+## 上游依赖（本目录用到谁）
+
+- `internal/gwtool` ← `github.com/yetone/magpie/internal/gwtool`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+给「自己不会搜索」的模型补上网络搜索：提供 agent 的 `web_search` 工具，由本身能搜的 provider 或 Settings 里配的搜索 API 回答。
+
+## 目录职责
+
+`search.go`（51 行）。`Register` 声明 `ID:"search"`、`Requires:["settings","gateway"]`、`Essential:true`。`Apply` 在网关 tool point（P3）服务 `gwtool.WebSearch`；`InUse` 数「配好的搜索 API 个数与 Settings 选中的搜索器」。关掉后的行为写得很细：替身工具、搜索 MCP server、ChatGPT 位置上的 Codex 搜索都会回答「没有搜索器」，而自带搜索能力的厂商不受影响。
+
+## 上下游语义
+
+上游：`internal/gwtool`（工具点与 `WebSearch`）、`internal/provider`（能搜的 provider）、`internal/settings`（搜索 API 配置）、`internal/pluginrt`、`internal/testenv`。下游只有 `plugins/all`。它和 `plugins/tools` 都在 tool point 上，但各管各的工具，互不依赖。
+
+## 阅读建议
+
+51 行一次读完，重点看包注释最后两句（关掉后每个替身怎么答）；然后去 `internal/gwtool` 看工具注册与调用协议。搜索 API 的密钥与端点全在 Settings，本目录不藏配置。
+<!-- AI:END -->

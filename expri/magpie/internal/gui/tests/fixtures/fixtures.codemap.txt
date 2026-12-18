@@ -1,0 +1,57 @@
+# 目录 codemap：internal/gui/tests/fixtures
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 4 层｜文件数：12｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| look-accents.json | 9 | 配置 | - |
+| look-wall-ink.json | 9 | 配置 | - |
+| look-wallpaper.json | 11 | 配置 | - |
+| chen-group-bars.json | 1275 | 配置 | - |
+| chen-group-tokens.json | 1 | 配置 | - |
+| caller-keys.cjs | 297 | 源码 | - |
+| day-card-icon.svg | - | 资源 | - |
+| line-mid.otf | - | 资源 | - |
+| notes-v0.1.6280.md | 49 | 文档 | - |
+| opendesign-favicon.svg | - | 资源 | - |
+| plugins-github-31.json | 435 | 配置 | - |
+| routing-shared-groups.json | 444 | 配置 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `node:fs/promises`
+- `node:path`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui/tests`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gui/tests/fixtures` 给 GUI 浏览器测试提供「像真的」的输入：JSON 数据样本、图片/字体资源和读取辅助脚本。
+
+## 目录职责
+12 个文件中，`caller-keys.cjs`（297 行）组装调用方/密钥相关的测试夹具；`look-accents.json`、`look-wallpaper.json`、`look-wall-ink.json` 提供外观配色与壁纸数据，`chen-group-bars.json`（1275 行）、`chen-group-tokens.json` 提供路由分组的条形图与 token 样本，`plugins-github-31.json`、`routing-shared-groups.json` 提供 GitHub 插件与分享分组样本，`notes-v0.1.6280.md` 是排版测试用的笔记文本，`day-card-icon.svg`、`line-mid.otf`、`opendesign-favicon.svg` 是资源。无导出符号，仅靠 `node:fs/promises` 与 `node:path` 读取。
+
+## 上下游语义
+没有项目内上游；唯一的下游是 `internal/gui/tests`，测试用这些固定样本保证不同语言/宽度/主题下的断言稳定，不依赖网络或随时间变化的数据。`internal/library/testdata` 是测试套件另用的数据来源，与本目录互补。
+
+## 阅读建议
+按测试失败涉及的页面找对应夹具（如分组页找 `chen-group-*.json`，外观找 `look-*.json`），读 `caller-keys.cjs` 了解夹具如何被组装；改夹具前先确认哪些测试引用了它，避免一次改动打挂一批守卫。
+<!-- AI:END -->

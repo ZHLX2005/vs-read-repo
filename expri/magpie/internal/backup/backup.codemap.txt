@@ -1,0 +1,107 @@
+# 目录 codemap：internal/backup
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：36｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| icloud.go | 184 | 源码 | - |
+| icloud_darwin.go | 18 | 源码 | - |
+| icloud_other.go | 9 | 源码 | - |
+| auto.go | 780 | 源码 | - |
+| backup.go | 942 | 源码 | Package backup packs what the user set up in magpie into one file, sealed with … |
+| data.go | 100 | 源码 | - |
+| 测试文件（30 个：agent_files_test.go、auto_test.go、backup_test.go …） | 5287 | 测试 | - |
+
+## 对外暴露的符号（38 个）
+
+- `AutoConfig` —— AutoConfig is how backups are made by themselves. It is this computer's
+- `AutoDefaultDir` —— AutoDefaultDir is where backups go unless the user picked a folder. Not
+- `LoadAuto` —— LoadAuto reads the setup. A file that isn't there is the defaults; one
+- `SaveAuto` —— SaveAuto writes the setup, after checking it is one Settings offers.
+- `AutoBackup` —— AutoBackup is one backup in the folder.
+- `AutoTick` —— AutoTick makes a backup if one is due at now: on, the interval gone by
+- `AutoNow` —— AutoNow makes a scheduled backup at once, changed or not (Back up now).
+- `AutoRestore` —— AutoRestore puts the backup by name back, every part, as an import does.
+- `AutoView` —— AutoView is what Settings shows.
+- `AutoStatus` —— AutoStatus is the setup and the backups in its folder.
+- `RunAuto` —— RunAuto makes backups on their schedule until ctx ends. A failure is
+- `Ext` —— Ext is the extension backups are saved with.
+- `Bundle` —— Bundle is what a backup holds.
+- `Usage` —— Usage is the usage history a backup carries, so a restore on a new
+- `WithUsage` —— WithUsage puts this computer's usage history in b. A log that can't be
+- `WithSignIns` —— WithSignIns puts this computer's sign-ins in b. One that can't be read
+- `WithAgentFiles` —— WithAgentFiles puts the agents' own settings here in b.
+- `ErrPassphrase` —— ErrPassphrase is a passphrase that does not open the backup.
+- `ErrCorrupt` —— ErrCorrupt is a file that isn't a backup at all, or one cut short: its
+- `ErrNotBackup` —— ErrNotBackup is a file that doesn't begin like a backup at all: an empty
+- `BundleVersion` —— BundleVersion is the bundle's structure: 2 carries the per-part
+- `Flag` —— Flag is a per-part credential marker as a bundle field takes one: the
+- `Collect` —— Collect gathers the bundle; without keys, providers carry none, nor any
+- `Secret` —— Secret reports whether a header or an environment variable by that name
+- `LibraryOff` —— LibraryOff is the Library's parts a choice leaves out (library.Parts):
+- `Seal` —— Seal encrypts the bundle under the passphrase.
+- `Open` —— Open decrypts a backup. A byte order mark in front of the JSON is read
+- `Parts` —— Parts picks what a restore puts back.
+- `All` —— All is every part.
+- `Result` —— Result says what a restore did.
+- `Restore` —— Restore puts the chosen parts of the bundle in. Providers come first, so
+- `AddPlugins` —— AddPlugins installs the plugins a backup or a sync carries that aren't
+- `SealData` —— SealData seals data under the passphrase, as Seal does a bundle.
+- `OpenData` —— OpenData opens what SealData sealed.
+- `ICloudDrive` —— ICloudDrive is iCloud Drive's folder when it is on this Mac, else "".
+- `ICloudDir` —— ICloudDir is the folder the backups of this computer go in in iCloud
+- `ICloudGone` —— ICloudGone says dir is in iCloud Drive while iCloud Drive isn't here
+- `UseICloud` —— UseICloud makes iCloud Drive's folder for this computer the backup
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/profile` ← `github.com/yetone/magpie/internal/profile`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/davsync`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+用户配置的加密备份与恢复：把 provider、设置、profile、代理模型和 Library 打成一个 `.magpie-backup` 文件，可选带登录态与用量历史，并支持自动备份和 iCloud，是把一台机器的 magpie 搬到另一台的核心机制。
+
+## 目录职责
+
+`backup.go`（942 行）定义 `Bundle` 结构、`Collect`、`Seal`/`Open`（AES-256-GCM，PBKDF2-SHA256，600000 次迭代）、`Parts`/`Restore` 以及 `WithUsage`/`WithSignIns`/`WithAgentFiles`；文件是 JSON 头加加密后的 bundle，`ErrPassphrase`/`ErrCorrupt`/`ErrNotBackup` 区分三种失败。`auto.go`（780 行）实现自动备份：`AutoConfig`（`off`、`hours`、`keep`、`dir`、`Passphrase` 等字段，存 `autobackup.json`）、`LoadAuto`/`SaveAuto`/`AutoTick`/`AutoNow`/`AutoRestore`/`RunAuto`；自动备份不含 key 与登录态，文件 0600、目录 0700。`icloud.go` 在 macOS 上把备份目录指向 iCloud Drive。测试有 30 个文件、5287 行。
+
+## 上下游语义
+
+上游几乎覆盖所有配置源：`internal/access`、`internal/agent`、`internal/agentenv`、`internal/appdir`、`internal/edit`、`internal/library`、`internal/memory`、`internal/netproxy`、`internal/plugin`、`internal/profile`、`internal/provider`、`internal/settings`、`internal/usage`、`internal/lastgood`、`internal/lazyre`、`internal/proc`、`internal/testenv`。下游是 `internal/cli`（`magpie backup`/`restore`）、`internal/gui`（导出/导入/自动备份）与 `internal/davsync`（同步复用同一套 bundle 结构）。
+
+## 阅读建议
+
+先读 `backup.go` 包注释与 `Bundle` 字段，理解“整包”包含什么；再读 `Collect`（决定哪些凭据进包）与 `Parts`/`Restore`（部分恢复的顺序：provider 最前）。自动备份看 `auto.go` 的 `AutoConfig` 与 `AutoTick`；iCloud 行为看 `icloud.go`。恢复失败时先分清三种错误，它们对应完全不同的用户提示。
+<!-- AI:END -->

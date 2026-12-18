@@ -1,0 +1,51 @@
+# 目录 codemap：internal/gui/tests/fixtures/curl
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 5 层｜文件数：10｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| openai-chat.sh | 4 | 源码 | - |
+| openai-responses.sh | 15 | 源码 | - |
+| anthropic.sh | 12 | 源码 | - |
+| bailian-cmd.bat | 17 | 其他 | - |
+| deepseek.sh | 14 | 源码 | - |
+| moonshot.sh | 11 | 源码 | - |
+| openrouter.sh | 13 | 源码 | - |
+| sap-ai-core.ps1 | 2 | 源码 | - |
+| unsloth-studio.ps1 | 5 | 源码 | - |
+| zhipu.sh | 19 | 源码 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gui/tests/fixtures/curl` 收集各厂商 API 的 curl / PowerShell / bat 请求样例，是调试网关兼容性的「可复制请求手册」。
+
+## 目录职责
+10 个小脚本按厂商与协议命名：`openai-chat.sh`、`openai-responses.sh` 对应 OpenAI 的 Chat 与 Responses API，`anthropic.sh`、`deepseek.sh`、`moonshot.sh`、`openrouter.sh`、`zhipu.sh` 对应各兼容端点，`bailian-cmd.bat`、`sap-ai-core.ps1`、`unsloth-studio.ps1` 覆盖 Windows/PowerShell 场景。每行通常是带占位密钥的 curl 请求，长度 2–19 行，便于改一个 URL 或 header 后就地重放请求。
+
+## 上下游语义
+没有项目内 import，也不被 Go 代码引用；它服务于 `internal/gateway` 各协议实现者：当某个厂商返回结构不符合预期时，拿这里的原样请求去复现，再对照网关里的 `anthropic*`/`responses*`/`chat*` 转换逻辑定位差异。它也是文档性质的「真实请求长什么样」参考，而非测试套件的一部分。
+
+## 阅读建议
+按厂商找对应脚本，替换占位符后直接执行即可观察原始响应；把它与 `internal/gateway` 里同名前缀的文件对着读，能快速看出 magpie 在协议转换层做了哪些加工。
+<!-- AI:END -->

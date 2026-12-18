@@ -1,0 +1,49 @@
+# 目录 codemap：internal/plugin/testdata/renew
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 4 层｜文件数：1｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| index.js | 47 | 源码 | A plugin that leaves renewing its sign-ins to magpie (auth.refresh), its reques… |
+
+## 对外暴露的符号（1 个）
+
+- `RenewPlugin`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `node:fs`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata` 下围绕「刷新 token / 续期登录」边界情况的插件夹具：模拟一次性 refresh token、慢速或失败续期、进程内与跨进程竞态、磁盘 fsync 失败等场景，用来检验 magpie 的续期锁、记忆与容错。
+
+## 目录职责
+
+`movedmem/index.js`（53 行，导出 `MovedPlugin`）模拟 WorkBuddy/Qoder 那种「refresh token 只能用一次、登录态留在内存里」的插件：loader 持有账号对象，请求前先打 `$FAKE_BASE/hold` 让测试卡住，再在 `client.auth.lock({path:{id:"movedco"}}, spend)` 下通过 `$MOVED_TOKEN_URL`（X-Refresh-Token）续期，若锁里拿到了别人存的新 token 就直接采用。`inbandrace/index.js`（83 行，`InbandPlugin`）模拟 WorkBuddy「请求中续期」：进程内用 `renewing`/`renewed` 两个 Map 去记忆，跨进程用 `client.auth.lock`，并兼容旧 magpie 的 lock stub（不执行 fn 时退回旧行为）；`$INBAND_LOG` 记录每次续期开始，`$INBAND_NO_MEMO` 关掉记忆以测试只靠 getAuth 的路径。`renew/index.js`（47 行，`RenewPlugin`）把续期完全交给 magpie 的 `auth.refresh`，用 refresh token 前缀编码 vendor 行为（r-ok 慢成功、r-gone 永久拒绝、r-down 不可达、r-none 空返回、r-slow 延迟 4 秒），每次续期写 `$RENEW_LOG`。`renew-nokeep/index.js`（27 行，`StayPlugin`）同样交给 magpie 续期，但声明 `keepAlive: false`、`refreshLead: 60_000`，让无人使用的账号自然过期，日志前缀 `stay:`。`renewrace/index.js`（38 行，`RacePlugin`）针对一次性 token vendor：`$RACE_TOKEN_URL` 对重复使用或缺失的 token 返回 invalid_grant（即登出）。`nofsync/index.js`（28 行，`NoFsyncPlugin`）用 API key 登录，并 monkey-patch `node:fs.fsyncSync`，当 `$FSYNC_FAIL` 指向的文件存在时抛 EIO，验证宿主写 plugin-auth.json 遇到磁盘刷新失败的处理——因为宿主与插件共享同一个 `node:fs`。全部夹具无配置文件，靠上述环境变量驱动。
+
+## 上下游语义
+
+这些夹具无项目内上游/下游（testdata 常态），由测试代码注入运行。它们围绕的核心宿主能力是：`client.auth.lock`（跨进程续期锁）、`auth.refresh`（宿主代续期）、`keepAlive` / `refreshLead`（账号保活策略）、宿主与插件共享的 `node:fs`（原子落盘）。外部依赖仅 `node:fs` 与 `fetch`。
+
+## 阅读建议
+
+先读 `renew/index.js` 文件头注释理解「把续期交给宿主」的基线，再读 `renewrace` 与 `renew-nokeep` 看两个变体；随后读 `movedmem` → `inbandrace` 看「插件自己续期」如何配合锁与记忆；最后读 `nofsync` 看落盘失败注入。读每个文件时把环境变量名抄下来，它们是夹具与测试之间的协议。
+<!-- AI:END -->

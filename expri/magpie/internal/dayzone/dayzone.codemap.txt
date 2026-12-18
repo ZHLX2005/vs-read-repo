@@ -1,0 +1,51 @@
+# 目录 codemap：internal/dayzone
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| dayzone.go | 147 | 源码 | Package dayzone makes a time zone whose midnight falls at a chosen hour of the … |
+| 测试文件（1 个：dayzone_test.go …） | 61 | 测试 | - |
+
+## 对外暴露的符号（3 个）
+
+- `MaxStart` —— MaxStart is the latest hour a day may start at.
+- `Shift` —— Shift is loc moved so that its midnight is the real day's hour:00: the
+- `Offset` —— Offset is how far loc's midnight lies after the real midnight: the hour a
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/access`
+- `internal/provider`
+- `internal/usage`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/dayzone` 生成一个午夜落在指定小时的时区：让所有按自然日切分的地方（Usage 页面、每日额度）在用户希望的时刻换日，比如把一天定义为凌晨 4 点开始，那么 01:30 的调用仍算前一天，而调用方无需知道这个偏移，照常用标准 time.Location 切天即可在指定时刻换日，配额窗口与用量统计因此一致。
+
+## 目录职责
+
+`dayzone.go`（147 行）导出 `MaxStart = 6`（允许的最晚起始小时）、`Shift(loc, hour)` 与 `Offset(loc)`。`Shift` 通过构造一份调整过的 TZif 数据，把原时区的每个偏移整体提前 `hour` 小时，同时保留原有夏令时切换时刻，因此使用标准 `time.Location` 的代码无需感知就能按新的午夜切天；相同 `(loc, hour)` 会返回缓存中的同一个 `*time.Location`，保证可作为 Filter 的稳定 key。`hour` 不在 1 到 6 时原样返回 `loc`。`dayzone_test.go`（61 行）覆盖构造与边界。
+
+## 上下游语义
+
+没有项目内上游依赖，只用标准库 `encoding/binary`、`sync`、`time`。下游是 `internal/access`、`internal/provider`、`internal/usage`：access 的限额窗口与 usage 的统计都以这个偏移时区的午夜为界，provider 在读取账号窗口时也会用到。它不存储任何配置，只把用户设置的每日起始小时翻译成一个标准时区对象，属于时间语义的基础设施。
+
+## 阅读建议
+
+先读 `dayzone.go` 包注释，理解午夜平移但保留 DST 这一目标；再读 `Shift` 的缓存逻辑与 TZif 构造；最后看 `Offset` 如何计算偏移。测试很短，重点确认 `hour` 越界与夏令时切换的行为。修改时要注意 `MaxStart` 是 6，超出范围应直接返回原时区，避免调用方拿到意外结果。修改时先把 MaxStart 边界与夏令时切换用例跑通，再动 TZif 构造。
+<!-- AI:END -->

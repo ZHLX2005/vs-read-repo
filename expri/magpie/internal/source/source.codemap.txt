@@ -1,0 +1,62 @@
+# 目录 codemap：internal/source
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| source.go | 345 | 源码 | Package source chooses where magpie reads from, with a mirror as a fallback whe… |
+| 测试文件（2 个：china_test.go、source_test.go …） | 653 | 测试 | - |
+
+## 对外暴露的符号（9 个）
+
+- `RoundTrip`
+- `NPMMirror` —— NPMMirror is npm's registry in China, npmmirror.
+- `China` —— China is whether the Plugins page's 「国内镜像」 switch is on
+- `ChinaFirst` —— ChinaFirst is the mirror in China the 「国内镜像」 switch asks before raw,
+- `Enabled` —— Enabled reports whether mirror fallback was turned on with
+- `URLs` —— URLs is the official address followed by its mirrors, or just the
+- `Do` —— Do sends req as usual and, when the official answer fails in a way a
+- `DoOfficial` —— DoOfficial sends req to its official address alone. It is for a file
+- `DoFaithful` —— DoFaithful sends req to its official address, after its mirror in China
+
+## 上游依赖（本目录用到谁）
+
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/gui`
+- `internal/library`
+- `internal/pii`
+- `internal/plugin`
+- `internal/provider`
+- `internal/update`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/source` 统一 magpie 的下载来源选择：官方地址优先，失败时用镜像兜底；开启「国内镜像」开关后，少数逐字节相同的地址先问国内镜像。
+
+## 目录职责
+
+`source.go`（345 行）是唯一实现，配套 `china_test.go`/`source_test.go`。常量定义官方之外的镜像：`npmMirror`（registry.npmmirror.com）、`githubMirror`（gh-proxy.com）、`bunMirror`（npmmirror 的 bun 二进制）、`jsDelivr`（cdn.jsdelivr.net/gh/）、`hfMirror`（hf-mirror.com）。`NPMMirror` 是导出常量；`China` 读取 `settings.Shared().ChinaMirror`（「国内镜像」开关，var 便于测试）；`chinaFirst(raw)` 按 host 与路径决定先问哪个镜像：npm registry → npmmirror，Bun release → bunMirror（zip 仍按官方 checksum 校验），huggingface → hfMirror，指定仓库（magpie-community/plugins、anthropics/claude-plugins-official）的 raw.githubusercontent → jsDelivr；`URLs`/`Do`/`DoOfficial`/`DoFaithful`/`RoundTrip` 负责按选定顺序发请求。关键取舍：只换「逐字节相同」的镜像，绝不用 gh-proxy 这类可篡改内容的代理当首选（仅在官方失败兜底时用）。
+
+## 上下游语义
+
+上游 `internal/settings`（ChinaMirror 开关）与 `internal/testenv`。下游很广：`internal/agent`、`internal/gui`、`internal/library`、`internal/pii`（模型下载）、`internal/plugin`、`internal/provider`、`internal/update`——所有需要联网取文件或插件列表的地方都经这里，从而统一遵守镜像策略。
+
+## 阅读建议
+
+先读 `source.go` 包注释与 `chinaFirst` 的分支（这是「哪些地址可以换镜像」的白名单逻辑）；再看 `Do`/`DoOfficial`/`DoFaithful` 的回退顺序；测试 `china_test.go` 展示各类 URL 的预期镜像。改镜像地址时先看这里是否已有对应分支，避免绕过校验。
+<!-- AI:END -->

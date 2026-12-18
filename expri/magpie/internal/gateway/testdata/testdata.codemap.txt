@@ -1,0 +1,70 @@
+# 目录 codemap：internal/gateway/testdata
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：33｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| codex*（6 个：codex-0.171-three-turns.json、codex-26.1007-compaction.json、codex-image-search.json …） | 1253 | 配置 | - |
+| claude*（4 个：claude-code-2.1.327-tools.json、claude-code-2.1.327-toolsearch.json、claude-code-advisor-turn.json …） | 50 | 配置 | - |
+| dim_chat.json | 46 | 配置 | - |
+| dim_responses.json | 82 | 配置 | - |
+| opencode2_chat_tools.json | 2 | 配置 | - |
+| opencode2_responses_tools.json | 2 | 配置 | - |
+| reasoning-speed-visible.json | 162 | 配置 | - |
+| reasoning-uncounted-deepseek-anthropic.sse | 130 | 其他 | - |
+| responses_text_no_annotations.json | 2 | 配置 | - |
+| responses_text_no_annotations.sse | 37 | 其他 | - |
+| wsa_searchpro.json | 11 | 配置 | - |
+| wsa_searchpro_apikey.json | 12 | 配置 | - |
+| alpha.heic | - | 其他 | - |
+| bili-0.1.218-nudge-t1.txt | 63 | 文档 | - |
+| clinepass_stream.sse | 4 | 其他 | - |
+| copilot_rotating_ids.sse | 64 | 其他 | - |
+| cua_driver_drag_untyped.json | 2 | 配置 | - |
+| grok_reasoning_then_call.sse | 124 | 其他 | - |
+| jina_search.json | 37 | 配置 | - |
+| lobehub_calculator_tools.json | 306 | 配置 | - |
+| opaque.heic | - | 其他 | - |
+| qoder_queued_10605.json | 2 | 配置 | - |
+| vertex_openai_thoughts.sse | 11 | 其他 | - |
+| volcengine_web_search.json | 96 | 配置 | - |
+| workbuddy-responses-item-start.json | 305 | 配置 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+测试夹具目录：**不是源码**，而是 magpie 的测试在运行时读取的样本数据 —— 假仓库、假插件、假响应体、假会话记录。它们存在的唯一目的是让某个测试可复现。
+
+## 目录职责
+
+按来源分几种：`internal/plugin/testdata/github/raw/**` 是模拟 GitHub 上插件仓库的目录树（`market.json`、`host.js`、README 等），用来测插件发现与安装；`internal/gateway/testdata/**` 放网关协议样本（请求体、会话、compact 记录）；`internal/library/testdata/**` 是假的技能/库目录（agency-agents、ponytail、nowledge-codex 等）；`internal/skillscan/testdata/**` 是技能扫描的样本；`internal/agent/testdata/**` 是不同 agent CLI 的假安装目录。其余 `*/testdata/` 是该包专用的少量样本。
+
+## 上下游语义
+
+上游：这些目录**不 import 任何东西**，它们被对应包的 `*_test.go` 通过 `filepath` 读取。下游：被测试代码消费后生成断言；`internal/plugin/testdata` 尤其重要 —— `market.go`、`dist.go`、`installcache.go` 的测试都依赖这里的假插件树。改这些文件通常意味着某个测试场景在变，而不是产品行为在变。
+
+## 阅读建议
+
+定位方式：先看包含它的包（如 `internal/plugin/plugin.codemap.txt`）的 AI 段和该包 `*_test.go` 里对 `testdata` 的引用，再进具体 fixture。`internal/gateway/testdata/qoder-1.1.82/**` 层级很深，是真实会话存档，除非在调 Qoder 相关测试，否则不必深入。
+<!-- AI:END -->

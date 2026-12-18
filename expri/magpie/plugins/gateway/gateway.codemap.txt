@@ -1,0 +1,47 @@
+# 目录 codemap：plugins/gateway
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| gateway.go | 36 | 源码 | Package gateway is the Gateway page: the gateway's state, its keys, how to conn… |
+
+## 对外暴露的符号（1 个）
+
+- `Settings` —— Settings are the page's settings, at their defaults.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Gateway 页插件：展示网关状态、key 管理、客户端接入方式、已服务模型与最近调用——网关本身是 core，页面只是它的窗口。
+
+## 目录职责
+
+`gateway.go`（36 行）。`Settings` 结构只有一项 `CallsPage`（json `callsPage`，枚举 10/20/50/100），意思是「最近调用一次显示多少条、每次 Show more 再加多少」——这是本页唯一的旋钮，由 `pluginrt` 的设置表单机制自动生成 UI。`Register` 里声明 `ID:"gateway"` 与页面部件，页面脚本注册到窗口内核（P1）；只要存在网关 key，这个页面就保持开启。
+
+## 上下游语义
+
+上游两个：`internal/access`（key 与权限）与 `internal/pluginrt`（注册表、设置表单、页面部件）。下游只有 `plugins/all`。它要求 `settings` 与 `gateway` 的能力——网关数据面在 `internal/gateway`，本目录只负责「页面」这一层，两者不要混淆。
+
+## 阅读建议
+
+36 行一遍读完，看清 `Settings` 字段的 struct tag（`title`/`description`/`enum` 就是表单描述）；然后对照 `docs/subsystems/plugin-runtime.md` 的 P1（窗口里的页面）理解 `Parts`。想改页面行为，先改 `Settings` 或前端 `client.js`，别碰网关本体。
+<!-- AI:END -->

@@ -1,0 +1,68 @@
+# 目录 codemap：internal/oidc
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| rules.go | 178 | 源码 | Package oidc lets a CI job trade an OIDC token for a short-lived gateway key (#… |
+| verify.go | 359 | 源码 | - |
+| 测试文件（1 个：oidc_test.go …） | 214 | 测试 | - |
+
+## 对外暴露的符号（13 个）
+
+- `GitHub` —— GitHub is GitHub Actions' issuer, a rule's when it names none.
+- `DefaultTTL` —— DefaultTTL is how long a key lives when the rule says nothing.
+- `Rule` —— Rule is one way in.
+- `Lifetime` —— Lifetime is the rule's TTL as a duration.
+- `Path` —— Path is the rules' file.
+- `List` —— List is every rule.
+- `Add` —— Add checks r and keeps it, and gives it back with its id and defaults.
+- `Remove` —— Remove takes the rule id away.
+- `Client` —— Client fetches the issuers' keys; a variable for the tests, which serve
+- `Now` —— Now is the clock tokens are judged by.
+- `Claims` —— Claims are a verified token's claims.
+- `Str` —— Str is claim c as text: a string as it is, a number or bool written out.
+- `Match` —— Match verifies token and finds the first rule it satisfies. A token is
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/oidc` ← `github.com/yetone/magpie/internal/oidc`
+- `internal/oidc/oidctest` ← `github.com/yetone/magpie/internal/oidc/oidctest`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/oidc/oidctest`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/middleware` 与其测试样例 `internal/middleware/testdata` 实现 magpie 网关的 JS 中间件机制：插件声明的钩子在请求各阶段由 moejs 引擎执行。
+
+## 目录职责
+
+`middleware.go` 是核心（包注释说明「runs the gateway middleware plugins declare」），定义 `Run`（单次请求的中间件）、`Chain`（JS 中间件作为网关的一个 agent middleware）、`Serve`（注册已加载模块的策略）、`Reload`（丢弃后按需重载）。`account.go` 实现 `Account`（try 发往提供方前依次执行 onAccount），`points.go` 定义 `Points`/`Routing`（路由选择策略），`run.go` 提供 `Request`、`Tried`、`Wrap` 等钩子执行器与 `Reject`，`bigint.go` 处理大整数。`testdata/spread.gateway.js` 是 usemagpie.ai 文档中的示例：导出 `strategies`（fewest-tokens 排序）与 `onUsage`（记录慢请求）。
+
+## 上下游语义
+
+上游 `internal/plugin` 提供插件清单与加载，`internal/jsmod`/`gwmw` 提供 JS 模块与网关中间件抽象，`internal/provider`/`routes` 提供提供方与路由信息，`internal/usage` 提供用量数据，`internal/beat`/`settings` 提供心跳与配置，`moejs` 是外部 JS 引擎。下游 `internal/gateway` 在请求链中调用，`internal/gui` 展示中间件状态，`internal/cli` 与 `plugins/middleware` 也使用这套机制。
+
+## 阅读建议
+
+先读 `middleware.go` 的包注释与 `Run`、`Chain`，再读 `run.go` 理解各钩子的调用顺序；`points.go`/`account.go` 分别看路由与账号钩子；最后对照 `testdata/spread.gateway.js` 看插件侧导出的实际形态。
+<!-- AI:END -->

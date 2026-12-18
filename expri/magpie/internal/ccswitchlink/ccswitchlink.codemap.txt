@@ -1,0 +1,56 @@
+# 目录 codemap：internal/ccswitchlink
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：9｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| link*（5 个：link.go、link_darwin.go、link_linux.go …） | 465 | 源码 | - |
+| 测试文件（4 个：link_darwin_test.go、link_linux_test.go、link_windows_test.go …） | 397 | 测试 | - |
+
+## 对外暴露的符号（4 个）
+
+- `Scheme` —— Scheme is CC Switch's URL scheme.
+- `ErrNotInstalled` —— ErrNotInstalled is Forward's answer when no CC Switch is found.
+- `Is` —— Is reports whether link is a ccswitch:// link.
+- `Forward` —— Forward opens link with CC Switch and gives back the claim on the scheme
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/ccswitchlink` 负责把 CC Switch 的 `ccswitch://` 深链接交还给 CC Switch：旧版 magpie 在 v0.1.3981 到 v0.1.4454 之间曾抢注这个 URL scheme，导致装了 CC Switch 的用户点导入链接却打开了 magpie；本目录找到本机安装的 CC Switch、把链接转发过去，并顺手把系统里的 scheme 占用还回去。
+
+## 目录职责
+
+核心是 `link.go` 与三个平台实现 `link_darwin.go`、`link_linux.go`、`link_windows.go`（合计 465 行）。导出 `Scheme`（`"ccswitch"`）、`Is`（判断是否该 scheme）、`ErrNotInstalled`、`Forward(link)`。
+
+## 上下游语义
+
+上游是 `internal/appdir`（定位用户配置/应用目录）、`internal/proc`（启动 CC Switch 进程）、`internal/testenv`（测试环境注入）。下游是 `internal/cli` 与 `internal/gui`：CLI 在启动参数收到 `ccswitch://` 链接时调用 `Is`/`Forward`，GUI 在协议回调里做同样的事。它不参与 CC Switch 的业务逻辑，只负责把误投的链接送回正确应用并修复注册，属于系统集成层的小补丁。
+
+## 阅读建议
+
+先读 `link.go` 顶部的长注释，它记录了问题来源以及各平台 CC Switch 的安装形态（bundle id、MSI 安装路径、.desktop 条目）和注册表位置；再读 `Forward` 的主流程；最后按目标平台读 `link_darwin.go`/`link_linux.go`/`link_windows.go`，注意『未安装时不归还占用』这个约定。对应平台的测试文件是验证注册表与桌面文件解析的最佳样例。
+<!-- AI:END -->

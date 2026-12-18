@@ -1,0 +1,63 @@
+# 目录 codemap：internal/desktopdir
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| desktopdir.go | 332 | 源码 | Package desktopdir finds Claude Desktop's folders: the one place the agent, the… |
+| 测试文件（1 个：desktopdir_test.go …） | 184 | 测试 | - |
+
+## 对外暴露的符号（13 个）
+
+- `Dirs` —— Dirs are Claude Desktop's folders on one computer.
+- `All` —— All are Data, Mode and ThreeP, each once.
+- `OS` —— OS is the system whose folders Here, and the agent's Desktop, look for:
+- `Here` —— Here are Desktop's folders on this computer.
+- `Find` —— Find are Desktop's folders on goos for home, with getenv reading the
+- `Sets` —— Sets are every set of Desktop's folders on goos for home: Find's first,
+- `IsolatedName` —— IsolatedName is the folder of the Claude Desktop magpie can start on
+- `Isolated` —— Isolated is that folder on goos for home, "" where Desktop can't run in
+- `Installed` —— Installed says whether Desktop's program is installed on goos, whatever
+- `Everywhere` —— Everywhere are the folders of every set on this computer (Sets), each
+- `LastRun` —— LastRun is when Desktop last ran in any of dirs (lastRun).
+- `ClaudeCode` —— ClaudeCode are the versions of Claude Code that Desktop keeps for its
+- `ClaudeCodeOwn` —— ClaudeCodeOwn says Desktop has fetched its Claude Code for the Code tab
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/desktopdir` 是 Claude Desktop 数据目录的唯一发现入口：它统一回答 agent、library 和会话读取器『Desktop 的配置、3p 模式、会话与技能到底在哪个文件夹』，并兼容普通安装、MSIX 打包安装和 multi-set 场景。它把散落在 macOS、Linux、Windows 以及 MSIX 打包环境里的路径收敛到一个入口。
+
+## 目录职责
+
+`desktopdir.go`（332 行）导出 `Dirs`（Data/Mode/ThreeP 三个目录）、`All`、`OS`、`Here`、`Find(goos, home, getenv)`、`Sets`（所有可能的目录组合）、`IsolatedName`/`Isolated`（magpie 可启动的隔离 Desktop 目录）、`Installed`、`Everywhere`、`LastRun`、`ClaudeCode`/`ClaudeCodeOwn`。
+
+## 上下游语义
+
+上游只有 `internal/appdir`（拼接用户目录与定位 home）。下游是 `internal/agent`（读写 Desktop 配置、启动 3p 模式）、`internal/cli`、`internal/gateway`、`internal/gui`、`internal/library`（会话、技能、MCP 配置）。它不决定写什么，只解决路径到底是哪一个这个在 Windows 打包安装下尤其容易出错的问题；`Sets` 返回多组目录正是为了同时覆盖旧包与新包两种布局。
+
+## 阅读建议
+
+先读 `desktopdir.go` 包注释里的路径表，这是全目录最重要的一段；再读 `Here`/`Find`/`Sets`，理解普通安装与 MSIX 打包安装的差异，以及为什么写配置要遍历 `Sets`；最后看 `Isolated` 与 `ClaudeCode`/`ClaudeCodeOwn`。测试 `desktopdir_test.go` 用不同 goos/home/getenv 组合验证路径解析，改路径规则时务必同时检查 `internal/desktopiso` 对隔离目录的依赖。
+<!-- AI:END -->

@@ -1,0 +1,49 @@
+# 目录 codemap：internal/tuihelper
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| tuihelper.go | 265 | 源码 | Package tuihelper is `magpie tui-helper`: internal/tuidrive's terminal for a pr… |
+| 测试文件（2 个：main_test.go、tuihelper_test.go …） | 393 | 测试 | - |
+
+## 对外暴露的符号（2 个）
+
+- `Command` —— Command is the hidden subcommand that runs it.
+- `Run` —— Run is the helper, on os.Stdin and os.Stdout.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/tuidrive` ← `github.com/yetone/magpie/internal/tuidrive`
+- `internal/tuitools` ← `github.com/yetone/magpie/internal/tuitools`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/tuihelper` 实现隐藏子命令 `magpie tui-helper`：为「非 Go 的插件驱动 agent 交互模式」提供 `internal/tuidrive` 的伪终端能力，通过 stdin/stdout 的逐行 JSON 协议通信。
+
+## 目录职责
+
+`tuihelper.go`（265 行）是唯一源码，配套 2 个测试。包注释完整列出协议：stdin 收 `{"tools":[...]}`（可选，先给 agent 调用者的工具）、`{"start":{path,args,env,dir,replies}}`（启动一次）、`{"write":...}`（向程序输入）、`{"result":{...}}`（回答工具调用）、`{"stop":true}`；stdout 发 `{"mcp":{command,args}}`（告知要挂在 agent 上的 stdio MCP server）、`started`/`listed`/`call`（agent 发起工具调用）/ `dropped`/`screen`（屏幕变化，节流 `screenWait = 50ms`，避免 spinner 每帧都发）/ `exit`/`error`。`Command = "tui-helper"` 是隐藏子命令名，`Run(os.Stdin, os.Stdout)` 是主循环；工具通过 `tuitools.Bridge` 以回环地址 + 0600 token 文件提供，绝不把 token 放命令行；程序随 helper 一起结束（stdin 关闭、stop 或 EndSignals）。
+
+## 上下游语义
+
+上游 `internal/tuidrive`（真正在伪终端里跑程序、读屏幕、答等待）与 `internal/tuitools`（`Bridge`/`RunMCP` 提供工具桥）。没有项目内下游——它就是被插件作为子进程启动的入口，插件（如 agy-tui）通过 JSON 协议驱动它。与 `internal/tuitools.Command`（`mcp-helper`）的区别：那个是 agent 直接启动的 MCP server，这个是被外部驱动的帮助进程。
+
+## 阅读建议
+
+先读 `tuihelper.go` 顶部的完整 JSON 协议注释（客户端与服务端各发什么一目了然）；再看 `start`/`run` 的主循环与 `screenWait` 节流；工具桥的细节转到 `internal/tuitools/bridge.go`。调试插件接入时先确认协议消息顺序（tools→start→listed→write/call…）。
+<!-- AI:END -->

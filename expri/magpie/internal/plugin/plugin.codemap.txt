@@ -1,0 +1,186 @@
+# 目录 codemap：internal/plugin
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：237｜语言：go/js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| systemca*（4 个：systemca.go、systemca_darwin.go、systemca_other.go …） | 478 | 源码 | - |
+| github.go | 715 | 源码 | - |
+| github_date.go | 135 | 源码 | - |
+| host.go | 2922 | 源码 | - |
+| host.js | 4926 | 源码 | magpie's plugin host: runs OpenCode (v1) server plugins under Bun and answers m… |
+| market.go | 1358 | 源码 | - |
+| market.json | 40 | 配置 | - |
+| readme_cache.go | 76 | 源码 | - |
+| readme_lang.go | 193 | 源码 | - |
+| agent.go | 59 | 源码 | - |
+| autoupdate.go | 84 | 源码 | - |
+| bun.go | 463 | 源码 | - |
+| bunready.go | 346 | 源码 | - |
+| bunupdate.go | 328 | 源码 | - |
+| carry.go | 89 | 源码 | - |
+| catalog.go | 115 | 源码 | - |
+| changes.go | 213 | 源码 | - |
+| dist.go | 513 | 源码 | - |
+| distcopy.go | 284 | 源码 | - |
+| efficiency.go | 27 | 源码 | - |
+| gateway.go | 435 | 源码 | - |
+| gitrev.go | 408 | 源码 | - |
+| gituser.go | 252 | 源码 | - |
+| installcache.go | 98 | 源码 | - |
+| lastloaded.go | 81 | 源码 | - |
+| leftover.go | 481 | 源码 | - |
+| link.go | 79 | 源码 | - |
+| load.go | 237 | 源码 | - |
+| middleware.go | 75 | 源码 | - |
+| move.go | 581 | 源码 | - |
+| needs.go | 111 | 源码 | - |
+| opens.js | 350 | 源码 | opens.js is preloaded into the plugin host (bun run --preload) and into every B… |
+| page.go | 429 | 源码 | - |
+| pathread.go | 209 | 源码 | - |
+| pathstamp.go | 251 | 源码 | - |
+| pi.js | 1113 | 源码 | pi's extensions and packages (pi coding agent, @earendil-works) run as magpie's… |
+| privacy.go | 45 | 源码 | - |
+| providers.go | 2214 | 源码 | - |
+| public.go | 67 | 源码 | - |
+| registry.go | 447 | 源码 | - |
+| resolve.go | 123 | 源码 | - |
+| risk.go | 103 | 源码 | - |
+| search.go | 244 | 源码 | - |
+| store.go | 1612 | 源码 | Package plugin runs OpenCode's provider plugins for magpie. A subscription a ve… |
+| tags.go | 114 | 源码 | - |
+| tools.go | 226 | 源码 | - |
+| updates.go | 748 | 源码 | - |
+| updatewait.go | 229 | 源码 | - |
+| withdrawn.go | 136 | 源码 | - |
+| 测试文件（185 个：asked_only_listing_test.go、auth_lock_async_test.go、auth_parsed_once_test.go …） | 31406 | 测试 | - |
+
+## 对外暴露的符号（248 个）
+
+- `Agent` —— Agent is the agent a plugin at target adds magpie's wiring for: the
+- `InMagpieOnly` —— InMagpieOnly is whether everything a plugin at target has runs in
+- `AutoUpdates` —— AutoUpdates is whether magpie updates e by itself. Never one switched
+- `SetAutoUpdate` —— SetAutoUpdate keeps the user's choice of whether magpie updates the
+- `InstallVersion` —— InstallVersion installs the version given of the npm plugin named, its
+- `BunVersion` —— BunVersion is the Bun magpie downloads to run plugins with the first
+- `BunUnstartableError` —— BunUnstartableError is a bun this machine can't run at all: Windows is
+- `Error`
+- `Unwrap`
+- `Bun` —— Bun is the bun to run plugins with: $MAGPIE_BUN when set, else the one
+- `HasBun` —— HasBun is whether a Bun is at hand without a download.
+- `ExitCode`
+- `BunNotReadyError` —— BunNotReadyError is a call for the plugin host while the Bun it runs on
+- `BunReleaseForTest` —— BunReleaseForTest has Bun downloaded from url, the host waiting wait
+- `BunInUse` —— BunInUse is the version of the Bun plugins run on (or will, once it is
+- `CheckBun` —— CheckBun takes Bun's newest release when it is newer than the one in
+- `KeepBunUpdated` —— KeepBunUpdated looks for a newer Bun a little after magpie starts, then
+- `AuthEntries` —— AuthEntries is plugin-auth.json's sign-ins by key, each as written, for
+- `AuthWho` —— AuthWho is who a sign-in entry is signed in as (its accountId, or the
+- `AuthExpires` —— AuthExpires is when an OAuth sign-in entry's access token runs out, in
+- `EditAuth` —— EditAuth changes plugin-auth.json under plugin-auth.json.lock, which
+- `Change` —— Change is one version's entry: the version, the day it landed
+- `Changes` —— Changes is what changes.json says of each named package, newest version
+- `ChangesAtForTest` —— ChangesAtForTest reads changes.json from base (base + "/changes.json"),
+- `SetEfficiencyMode` —— SetEfficiencyMode puts the running plugin hosts (magpie-bun), and any
+- `Gateway` —— Gateway is the asynchronous request-hook entry a package runs in Bun:
+- `GatewayOnly` —— GatewayOnly distinguishes request hooks from packages that also serve a
+- `GatewayContext` —— GatewayContext contains only the request identity and text, never its
+- `GatewayKey` —— GatewayKey names a gateway key to a hook: its id and its name, never its
+- `GatewayState` —— GatewayState is aggregate diagnostics for this host's lifetime. Outcomes
+- `GatewayStates` —— GatewayStates asks only an existing host, so opening Settings does not
+- `HasGateway` —— HasGateway avoids starting Bun for users who have no asynchronous hooks.
+- `GatewayRun` —— GatewayRun belongs to the host that began it, even if the plugin list changes
+- `GatewayBegin` —— GatewayBegin bounds startup and the entire request-hook chain. Failure or an
+- `Finish` —— Finish schedules a bounded completion notification without waiting for it.
+- `Close` —— Close releases an abandoned request and cancels active plugin I/O.
+- `SignInEvent` —— SignInEvent is a subscription account that has to be signed in again
+- `GatewaySignIn` —— GatewaySignIn hands ev to every request hook's onSignIn, without waiting
+- `Topic` —— Topic is the GitHub topic that puts a repository on the Plugins page.
+- `Tagged` —— Tagged is a repository tagged with Topic.
+- … 其余 208 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/ghtoken` ← `github.com/yetone/magpie/internal/ghtoken`
+- `internal/gitaddr` ← `github.com/yetone/magpie/internal/gitaddr`
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/libc` ← `github.com/yetone/magpie/internal/libc`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/stall` ← `github.com/yetone/magpie/internal/stall`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+
+外部依赖：
+- `golang.org/x/sys/windows`
+- `node:async_hooks`
+- `node:crypto`
+- `node:dns`
+- `node:fs`
+- `node:http`
+- `node:http2`
+- `node:https`
+- `node:net`
+- `node:os`
+- `node:path`
+- `node:readline`
+- `node:stream`
+- `node:tls`
+- `node:url`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/agentplug`
+- `internal/backup`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/middleware`
+- `internal/pii`
+- `internal/provider`
+- `internal/stats`
+- `internal/tui`
+- `internal/usage`
+- `plugins/middleware`
+- `plugins/tools`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin` 是 magpie 的插件子系统：管理插件的发现、安装、更新、认证与 Bun 宿主，让 OpenCode v1 与 pi 的扩展在网关里运行；其 `testdata` 下各目录是插件行为的测试夹具。
+
+## 目录职责
+
+`plugin/host.go` 与 `host.js` 是 Bun 插件宿主（后者 4926 行，包注释说明在 Bun 下运行 OpenCode 服务器插件并回答 mcp）；`store.go` 管理订阅与提供方插件（`Store`），`market.go`/`market.json` 做 GitHub 市场发现，`bun.go`/`bunupdate.go`/`bunready.go` 下载与维护 Bun（`Bun`、`CheckBun`、`KeepBunUpdated`），`gateway.go`/`middleware.go` 暴露网关钩子，`installcache.go`/`updates.go`/`move.go` 管安装与迁移，另有 `opens.js`、`pi.js` 预加载脚本。`testdata/apiprompts/index.js` 测试 api 方式登录（导出 `ApiPromptsPlugin`）；`clicwd` 测子进程工作目录（`CLICwdPlugin`）；`cliflow` 测 OAuth 流程区分（`CLIFlowPlugin`）；`cliinstall` 测自装 CLI（`CLIInstallPlugin`）；`cliproxy` 测 CLI 登录（`CLIProxyPlugin`）；`emptyopen` 测空目标启动（`EmptyOpenPlugin`）。
+
+## 上下游语义
+
+上游 `internal/ghtoken`、`catalog`、`gwmw`、`netproxy`、`settings`、`lastgood` 等提供 GitHub 令牌、目录、网关抽象、网络与配置；下游 `gateway`、`gui`、`cli`、`middleware`、`provider`、`pii` 等使用它加载插件与认证。testdata 各目录不被项目内代码直接 import，而是作为夹具由 `plugin` 包的测试按路径加载。
+
+## 阅读建议
+
+先读 `plugin/host.js` 头部注释和 `host.go` 理解宿主职责，再读 `store.go`、`market.go` 看插件来源；想看具体钩子形态时对照 `gateway.go` 与 `testdata/spread.gateway.js`（在 middleware/testdata）；六个 testdata 插件各自只有 `index.js`，按名字选读即可。
+<!-- AI:END -->

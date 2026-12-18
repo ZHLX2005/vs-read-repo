@@ -1,0 +1,58 @@
+# 目录 codemap：internal/codexrelay
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| proc_unix.go | 24 | 源码 | - |
+| proc_windows.go | 33 | 源码 | - |
+| relay.go | 303 | 源码 | Package codexrelay keeps the Codex threads open when magpie quits working until… |
+| 测试文件（1 个：relay_test.go …） | 209 | 测试 | - |
+
+## 对外暴露的符号（5 个）
+
+- `Command` —— Command is the magpie command a relay runs as.
+- `Start` —— Start runs a relay at addr for the Codex processes pids, apart from
+- `Main` —— Main is `magpie codex-relay --addr host:port --pids 1,2`, serving h.
+- `Run` —— Run serves h at addr until ctx ends, the next magpie tells it to leave,
+- `Leave` —— Leave tells a relay serving at the gateway's port to let go of it,
+
+## 上游依赖（本目录用到谁）
+
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/codexrelay` 是 magpie 退出后的守门进程：当 Codex 已经打开会话而 magpie 要退出时，它启动一个小进程 `magpie codex-relay` 接管 gateway 端口，把那些仍指向旧地址的 Codex 请求继续转发到 ChatGPT 后端，直到 Codex 结束或 magpie 重新启动。它解决的是 Codex 线程在启动时记死 base URL、magpie 退出后端口不能立刻消失的问题。
+
+## 目录职责
+
+`relay.go`（303 行）给出完整生命周期：`Command = "codex-relay"` 是进程名；`Start(addr, pids)` 为指定 Codex 进程启动 relay；`Main` 解析 `--addr host:port --pids 1,2` 并调用 `Run`；`Run` 在端口上服务 HTTP，用一次性 token 鉴权（`crypto/subtle` 比较），把请求转发给 `gateway.CodexRelay` 对应的 ChatGPT 后端；`Leave` 让下一个 magpie 启动时通知 relay 退出，正在流式返回的回合会先完成再退出。`proc_unix.go`/`proc_windows.go` 提供进程存活检测，保证它只为自己启动的那些 Codex 进程服务。
+
+## 上下游语义
+
+上游是 `internal/proc`（进程存在性检查）、`internal/settings`（读取 gateway 地址与配置）、`internal/testenv`。下游是 `internal/agent`（在 `EndCodexFailover` 退出路径上调用 `Start`）、`internal/cli`（注册 `codex-relay` 隐藏命令）、`internal/gateway`（提供转发后端）和 `internal/gui`（退出流程提示）。它解决的问题很具体：Codex 应用里开着的线程在 magpie 重启间隙仍能继续对话。
+
+## 阅读建议
+
+先读 `relay.go` 包注释，理解为什么需要 relay、什么时候启动、什么时候退出；再看 `Start`/`Main`/`Run`/`Leave` 四个入口的调用关系和 token 校验；最后读 `proc_unix.go`/`proc_windows.go` 的进程存活探测，它决定 relay 会不会变成孤儿进程。测试 `relay_test.go` 覆盖了启动、转发与退出握手，是验证修改的最快方式。
+<!-- AI:END -->

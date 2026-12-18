@@ -1,0 +1,59 @@
+# 目录 codemap：internal/sqlitedb
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| readonly.go | 97 | 源码 | - |
+| sqlitedb.go | 46 | 源码 | Package sqlitedb is the one way magpie reaches SQLite: a package that opens a d… |
+| 测试文件（2 个：main_test.go、sqlitedb_test.go …） | 118 | 测试 | - |
+
+## 对外暴露的符号（3 个）
+
+- `WAL` —— WAL is which of the files SQLite keeps beside a WAL database are there:
+- `WALState` —— WALState is what is beside the database at path now.
+- `OpenReadOnly` —— OpenReadOnly opens another app's database so that nothing in its folder
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `modernc.org/libc`
+- `modernc.org/sqlite`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/artifact`
+- `internal/claudemem`
+- `internal/gui`
+- `internal/library`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/sqlitedb` 是 magpie 访问 SQLite 的唯一入口：一个必须被 blank import 的包，先给 modernc 的 libc 清洗环境变量以避开启动崩溃，并提供安全读取他人数据库（含 WAL）的辅助。
+
+## 目录职责
+
+`sqlitedb.go`（46 行）是核心：包注释解释了一个真实事故——modernc 的 libc 自己持有一份从 `os.Environ` 拷贝的环境，在 macOS/Windows/BSD 上遇到不带 `=` 的环境项时会 `os.Exit(1)`；DLP 工具注入的 dylib 曾留下这种条目，导致 magpie 在首次会话扫描（启动约两秒后）静默退出（#2327）。`init()` 在 magpie 自己的代码与 goroutine 之前调用 `libc.SetEnviron(nil, wellFormed(os.Environ()))`，`wellFormed` 只保留含 `=` 的项（Windows 形如 `=C:=C:\…` 的项也保留）。使用方式是 `import _ "github.com/yetone/magpie/internal/sqlitedb"` 代替直接 import `modernc.org/sqlite`。`readonly.go`（97 行）提供 `WAL`/`WALState`（检查 -wal/-shm 是否存在）与 `OpenReadOnly`：无 WAL 用 `immutable=1` 打开；有 WAL+SHM 只读打开读取最新数据；有 WAL 无 SHM（进程写到一半退出）则复制库与 WAL 到临时目录再读，`done` 负责清理。2 个测试。
+
+## 上下游语义
+
+上游只有 `internal/testenv`（测试隔离），外部依赖 `modernc.org/libc` 与 `modernc.org/sqlite`。下游是 `internal/agent`、`internal/artifact`、`internal/claudemem`、`internal/gui`、`internal/library`、`internal/provider`——凡是要打开 SQLite 库（自身数据或读取 agent 的库）的地方都 blank import 这里，保证初始化先于任何 sqlite 打开。
+
+## 阅读建议
+
+先读 `sqlitedb.go` 包注释里的 #2327 事故，理解为什么必须集中管理 libc 环境；再看 `init()` 的时序与 `wellFormed` 的边界情况；读他人库的需求看 `readonly.go` 的三种 WAL 状态分支。新增 SQLite 使用时务必 blank import 此包，不要直接引 modernc/sqlite。
+<!-- AI:END -->

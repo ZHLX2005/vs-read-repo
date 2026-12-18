@@ -1,0 +1,77 @@
+# 目录 codemap：internal/daemon
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| daemon.go | 494 | 源码 | Package daemon runs `magpie serve` as a service of the user's own: a systemd us… |
+| launchd.go | 204 | 源码 | - |
+| systemd.go | 196 | 源码 | - |
+| 测试文件（1 个：daemon_test.go …） | 667 | 测试 | - |
+
+## 对外暴露的符号（20 个）
+
+- `Name` —— Name is the service's name: magpie.service, com.yetone.magpie.serve.
+- `Status` —— Status is what the system says of the service.
+- `ErrUnsupported` —— ErrUnsupported is for a system with no service manager magpie writes for.
+- `Options` —— Options are what the service serves besides the gateway.
+- `Install` —— Install writes the service for this copy of magpie, with the
+- `Mend` —— Mend brings a service written by an older magpie up to what Install
+- `Removed` —— Removed says the user removed the service, and hasn't installed it since.
+- `Web` —— Web is the page the installed service serves: its address and key, ""
+- `TLS` —— TLS is the certificate and key files the installed service serves
+- `Addr` —— Addr is the gateway address the installed service was installed with
+- `Program` —— Program is the program the installed service runs, "" when it isn't
+- `Node` —— Node is the node the service finds on its PATH, "" for none: what the
+- `Uninstall` —— Uninstall stops the service and removes it. One not installed is left
+- `Start` —— Start starts the installed service.
+- `Stop` —— Stop stops it, until the next boot or login, or Start.
+- `Restart` —— Restart stops it and starts it again: a magpie updated in place serves
+- `Get` —— Get is what the system says of the service.
+- `ErrNotInstalled` —— ErrNotInstalled is Start, Stop or Restart before Install.
+- `Label` —— Label is the launch agent's; the tray's at login is com.yetone.magpie.
+- `Linger` —— Linger is lingerAdvice, for after an install.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/autostart` ← `github.com/yetone/magpie/internal/autostart`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+- `internal/tui`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/daemon` 把 `magpie serve` 安装成用户级系统服务：Linux 上是 systemd user unit，macOS 上是 launch agent，由系统在开机或登录时启动、进程退出后自动拉起，不需要窗口和桌面会话，适合服务器或通过 SSH 使用的机器。是否安装、是否运行每次都向系统查询，不写入 magpie 自己的设置。
+
+## 目录职责
+
+`daemon.go`（494 行）是统一接口：`Name`（`magpie.service` / `com.yetone.magpie.serve`）、`Status`（`Installed`/`Enabled`/`Running`/`PID`/`State`/`LastExit`/`File`/`Logs`/`Advice`）、`Options`（服务额外提供什么），以及 `Install`、`Mend`（把旧 magpie 写的服务升级到当前格式）、`Removed`、`Web`、`TLS`、`Addr`、`Program`、`Node`、`Uninstall`、`Start`/`Stop`/`Restart`/`Get`、`Linger`。
+
+## 上下游语义
+
+上游是 `internal/agentenv`（服务运行所需环境变量）、`internal/appdir`、`internal/autostart`（登录自启）、`internal/edit`（改写 unit/plist 文件）、`internal/lazyre`、`internal/proc`、`internal/testenv`。下游是 `internal/cli`（`magpie daemon` 命令）、`internal/gui`（设置页开关）、`internal/tui` 和 `internal/uninstall`（卸载时清理服务）。它把让 magpie 常驻这件事抽象成系统服务，而不是靠用户手动开终端。
+
+## 阅读建议
+
+先读 `daemon.go` 包注释和 `Status` 结构，理解状态以系统记录为准的设计；再读 `Install`/`Mend`/`Uninstall` 的主流程；随后按平台读 `systemd.go` 或 `launchd.go`，注意 unit 文件里的 `ExecStart`、环境变量与日志路径如何生成。`daemon_test.go`（667 行）用临时目录模拟两个平台，是验证修改的安全网。涉及权限或 `Linger` 的改动要同时检查 Linux 非 root 用户的提示文案。
+<!-- AI:END -->

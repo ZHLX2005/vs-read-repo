@@ -1,0 +1,207 @@
+# 目录 codemap：internal/agent
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：934｜语言：go/js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| codex*（13 个：codex.go、codex_app.go、codex_app_crash.go …） | 6611 | 源码 | - |
+| claude*（7 个：claude.go、claude_attribution.go、claude_budget.go …） | 5097 | 源码 | - |
+| opencode*（7 个：opencode_desktop.go、opencode_discover.go、opencode_effort.go …） | 1809 | 源码 | - |
+| pi*（7 个：pi.go、pi_api_kept.go、pi_compat.go …） | 1178 | 源码 | - |
+| claudedesktop*（6 个：claudedesktop.go、claudedesktop_ext.go、claudedesktop_gateway.go …） | 2665 | 源码 | - |
+| cursorlocal*（6 个：cursorlocal.go、cursorlocal_env_darwin.go、cursorlocal_env_other.go …） | 559 | 源码 | - |
+| plugged*（5 个：plugged.go、plugged_deciders.go、plugged_gone.go …） | 1915 | 源码 | - |
+| reasonix*（5 个：reasonix.go、reasonix_detect.go、reasonix_detect_other.go …） | 908 | 源码 | - |
+| applink*（4 个：applink.go、applink_darwin.go、applink_other.go …） | 250 | 源码 | - |
+| aside*（4 个：aside.go、aside_account.go、aside_native.go …） | 1136 | 源码 | - |
+| desktopapp*（4 个：desktopapp.go、desktopapp_other.go、desktopapp_windows.go …） | 1088 | 源码 | - |
+| dim*（4 个：dim.go、dim_daemon.go、dim_daemon_other.go …） | 837 | 源码 | - |
+| dsh*（4 个：dsh.go、dsh_idle.go、dsh_protocol_pick.go …） | 5082 | 源码 | - |
+| omp*（4 个：omp.go、omp_advisor.go、omp_protocol.go …） | 1506 | 源码 | - |
+| alma.go | 1256 | 源码 | - |
+| alma_secrets.go | 89 | 源码 | - |
+| alma_wsl.go | 169 | 源码 | - |
+| apprestart.go | 672 | 源码 | - |
+| apprestart_other.go | 14 | 源码 | - |
+| apprestart_windows.go | 164 | 源码 | - |
+| cliupdate.go | 1378 | 源码 | - |
+| cliupdate_shim.go | 206 | 源码 | - |
+| cliupdate_wsl.go | 289 | 源码 | - |
+| desktopseal.go | 68 | 源码 | - |
+| desktopseal_other.go | 8 | 源码 | - |
+| desktopseal_windows.go | 30 | 源码 | - |
+| kimi.go | 666 | 源码 | - |
+| kimi_secondary.go | 531 | 源码 | - |
+| kimi_statusline.go | 116 | 源码 | - |
+| statstamp_darwin.go | 19 | 源码 | - |
+| statstamp_linux.go | 17 | 源码 | - |
+| statstamp_other.go | 19 | 源码 | - |
+| winprograms.go | 74 | 源码 | - |
+| winprograms_other.go | 6 | 源码 | - |
+| winprograms_windows.go | 35 | 源码 | - |
+| wsl.go | 2918 | 源码 | - |
+| wsl_fake.go | 219 | 源码 | - |
+| wsl_links.go | 212 | 源码 | - |
+| zed.go | 317 | 源码 | - |
+| zed_credential_other.go | 217 | 源码 | - |
+| zed_credential_windows.go | 48 | 源码 | - |
+| agy.go | 680 | 源码 | - |
+| agy_app.go | 94 | 源码 | - |
+| air.go | 544 | 源码 | - |
+| air_wsl.go | 192 | 源码 | - |
+| antigravity.go | 665 | 源码 | - |
+| antigravity_wslmode.go | 310 | 源码 | - |
+| claudescience.go | 665 | 源码 | - |
+| claudescience_wsl.go | 195 | 源码 | - |
+| copilot_app.go | 572 | 源码 | - |
+| copilot_byok.go | 318 | 源码 | - |
+| hermes.go | 1117 | 源码 | - |
+| hermes_aux.go | 194 | 源码 | - |
+| openmausbot.go | 783 | 源码 | - |
+| openmausbot_bots.go | 411 | 源码 | - |
+| running_darwin.go | 42 | 源码 | - |
+| running_other.go | 30 | 源码 | - |
+| statkind_other.go | 21 | 源码 | - |
+| statkind_unix.go | 37 | 源码 | - |
+| telemetry.go | 452 | 源码 | - |
+| … 其余 126 组 | | | |
+
+## 对外暴露的符号（279 个）
+
+- `Option` —— Option is one value the picker offers for a field.
+- `Field` —— Field is one tunable setting of an agent. Set with an empty value puts
+- `Agent` —— Agent is one supported coding agent.
+- `Running` —— Running reports whether a process whose command line matches any pattern
+- `SharedName` —— SharedName is the agent's name over what it keeps where another app of
+- `SharedHere` —— SharedHere reports whether the folder the agent shares with its vendor's
+- `SharedHereAnswer` —— SharedHereAnswer is SharedHere, and whether that is known: false when
+- `Clients` —— Clients is everyone whose requests the gateway knows by name: every
+- `ClientsIn` —— ClientsIn is Clients among all, a list of All() the caller has built
+- `All` —— All returns every agent magpie knows about, detected or not: its own,
+- `AllKnown` —— AllKnown is All() with the agents in WSL's distros as they were last
+- `Starter` —— Starter is the agent on this machine typed as q, by its id or an alias
+- `AgyLaunch` —— AgyLaunch is the command that starts agy on magpie's gateway and one of
+- `AionUiScheme` —— AionUiScheme begins every AionUi add-provider link.
+- `AionUiLink` —— AionUiLink is the link that opens AionUi's add-model form with the
+- `UnmarshalJSON`
+- `BenchmarkAlmaDefault` —— BenchmarkAlmaDefault is a Drift poll's read of Alma's model from the
+- `AlmaSecret` —— AlmaSecret is one of Alma's secrets as it lists them: no value.
+- `AlmaSecrets` —— AlmaSecrets lists Alma's secrets. An answer without the list is an
+- `AlmaSetSecret` —— AlmaSetSecret sets a secret in Alma, given to what its agent runs, and
+- `AlmaDeleteSecret` —— AlmaDeleteSecret takes a secret out of Alma; one already gone is no
+- `AlmaSecretName` —— AlmaSecretName is why Alma can't keep a secret called name, or "".
+- `ServeHTTP`
+- `FollowsError` —— FollowsError is the Disconnect, or the pick of its default, refused of
+- `FollowsSaid` —— FollowsSaid is a FollowsError's English, an i18n.js key: its {app} and
+- `Error`
+- `RanBy` —— RanBy is, by id, the agents run by others among all (a list of All()
+- `Along` —— Along is what a's Disconnect takes off magpie with it: the agents it
+- `Linked` —— Linked is, taken before a change to a, every agent switching a can
+- `LinkedOf` —— LinkedOf is a's Linked now, among the agents on this machine.
+- `Said` —— Said is what changed since LinkedOf in the agents linked to a, one
+- `KeepAntigravityWSLFollowed` —— KeepAntigravityWSLFollowed follows the Windows app into the distro its
+- `Apply` —— Apply sets one of the agent's fields and remembers it as magpie's, so it
+- `Drift` —— Drift is how an agent differs from what magpie set on it.
+- `DriftShown` —— DriftShown is Drift for the window's poll, which only shows it: whether
+- `Reapply` —— Reapply sets again what magpie set on the agent: what drifted, else its
+- `Keep` —— Keep takes the agent's config as it is now: what magpie set before is
+- `Wired` —— Wired reports whether magpie is in the agent's config: a field on one of
+- `Pick` —— Pick sets a field from the Agents page's model picker. One of magpie's
+- `NoModelsError` —— Connect puts magpie into the agent's config, the Agents page's switch
+- … 其余 239 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/agentplug` ← `github.com/yetone/magpie/internal/agentplug`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/browserext` ← `github.com/yetone/magpie/internal/browserext`
+- `internal/capre` ← `github.com/yetone/magpie/internal/capre`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/codexcat` ← `github.com/yetone/magpie/internal/codexcat`
+- `internal/codexrelay` ← `github.com/yetone/magpie/internal/codexrelay`
+- `internal/desktopdir` ← `github.com/yetone/magpie/internal/desktopdir`
+- `internal/desktopiso` ← `github.com/yetone/magpie/internal/desktopiso`
+- `internal/dirent` ← `github.com/yetone/magpie/internal/dirent`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/fasttools` ← `github.com/yetone/magpie/internal/fasttools`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/kirocrew` ← `github.com/yetone/magpie/internal/kirocrew`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/netguard` ← `github.com/yetone/magpie/internal/netguard`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/sqlitedb` ← `github.com/yetone/magpie/internal/sqlitedb`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+- `internal/wslrun` ← `github.com/yetone/magpie/internal/wslrun`
+
+外部依赖：
+- `@earendil-works/pi-ai/providers/all`
+- `github.com/coder/websocket`
+- `github.com/godbus/dbus/v5`
+- `github.com/google/uuid`
+- `github.com/klauspost/compress/zstd`
+- `github.com/pelletier/go-toml/v2`
+- `github.com/pelletier/go-toml/v2/unstable`
+- `github.com/tidwall/gjson`
+- `github.com/tidwall/jsonc`
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+- `gopkg.in/yaml.v3`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/backup`
+- `internal/browsermcp`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gatewaymode`
+- `internal/gui`
+- `internal/imagemcp`
+- `internal/library`
+- `internal/profile`
+- `internal/settingsmcp`
+- `internal/stats`
+- `internal/tui`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+magpie 的“代理适配层”：用一张 `Agent` 描述表统管上百种编码代理的安装探测、配置读写、模型字段、漂移检测与接入/断开，是 Agents 页面和 CLI 所有 agent 操作的实现核心，也是全项目最大的包。
+
+## 目录职责
+
+`agent.go` 定义 `Agent`/`Field`/`Option`（id、名称、别名、可执行文件、配置路径、字段、UA、插件来源等），`agents.go` 提供 `All`/`AllKnown`/`Clients`/`ClientsIn`；`applied.go` 记录 magpie 最后写入了什么（`applied.json`），由此实现 `Apply`/`Drift`/`Reapply`/`Keep`；`connectinfo.go` 判断接入前代理原本跑在什么上；`detectwait.go` 给文件探测加超时与上次结果兜底。目录里 249 个非测试 Go 文件，主体是按代理拆分的适配器：`codex*`、`claude*`、`opencode*`、`pi*`、`claudedesktop*`、`plugged*` 以及 `agy`、`alma`、`antigravity`、`hermes`、`kimi`、`wsl`、`zed` 等。
+
+## 上下游语义
+
+上游覆盖 35 个项目内包：`internal/catalog`（模型目录）、`internal/provider`（provider 与账户）、`internal/agentplug`（插件代理）、`internal/edit`/`internal/filelock`（配置文件读写）、`internal/proc`（进程探测）、`internal/gateway`（网关地址与 key）、`internal/appdir`/`internal/agentenv`（目录与环境变量）等。下游是 `internal/cli`、`internal/gui`（Agents 页面）、`internal/backup`/`internal/davsync`（备份同步各代理设置）、`internal/profile`、`internal/stats`、`internal/uninstall`、`internal/tui`；它掌握“怎么写别人的配置文件”的全部知识，因此被需要还原代理状态的模块复用。
+
+## 阅读建议
+
+不要从 934 个文件从头读。先看 `agent.go` 的 `Agent` 结构体和 `agents.go` 的 `All()`，理解注册表模型；再挑一个最关心的代理（如 `claude.go` + `claude_launch.go`，或 `codex.go`）看完整适配器写法；然后读 `applied.go` 的 Drift/Reapply/Keep 与 `plugged.go`，理解状态管理与插件代理。跨平台行为看 `*_windows.go`/`*_darwin.go` 与 `wsl.go`，测试按功能前缀找对应 `_test.go`。
+<!-- AI:END -->

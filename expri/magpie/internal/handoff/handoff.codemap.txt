@@ -1,0 +1,64 @@
+# 目录 codemap：internal/handoff
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：8｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| handoff.go | 99 | 源码 | Package handoff hands the gateway's listening socket from the magpie restarting… |
+| handoff_other.go | 42 | 源码 | - |
+| handoff_unix.go | 296 | 源码 | - |
+| peer_darwin.go | 14 | 源码 | - |
+| peer_linux.go | 14 | 源码 | - |
+| 测试文件（3 个：give_nonblocking_test.go、handoff_test.go、main_test.go …） | 332 | 测试 | - |
+
+## 对外暴露的符号（15 个）
+
+- `ErrUnsupported` —— ErrUnsupported is Open's error where a socket can't be handed
+- `Hello` —— Hello is what the new magpie says it is.
+- `Meta` —— Meta comes with the socket handed over.
+- `Offer` —— Offer is the Unix one's; here none is ever made.
+- `Open`
+- `Dir`
+- `Close`
+- `Withdraw`
+- `Accept`
+- `Conn` —— Conn is the Unix one's.
+- `Give`
+- `AwaitAck`
+- `Taken` —— Taken is the Unix one's.
+- `Take` —— Take finds nothing to take here.
+- `Ack`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/unix`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/handoff` 实现 magpie 升级重启时的「端口接力」：旧进程把网关监听 socket 交给新进程，端口始终不关闭，两边不丢请求。
+
+## 目录职责
+`handoff.go`（99 行）描述协议：旧进程在仅用户可进入的目录开一个 Unix socket（`Offer`），并在配置目录写指针文件 `handover.json`；新进程 `Take` 连接、发 `Hello`、通过 SCM_RIGHTS 收到监听 socket 与 `Meta`，在网关就绪后 `Ack`，旧进程才 `Withdraw`/`Close` 退出。`handoff_unix.go`（296 行）是 darwin/linux 的真实现，`peer_darwin.go`/`peer_linux.go` 给平台常量，`handoff_other.go` 在其他平台让 `Open` 返回 `ErrUnsupported`、`Take` 找不到东西，重启退化为等待网关空闲；`AwaitAck`、`Taken`、`Conn`、`Give` 是交接握手符号，三个测试覆盖非阻塞交接与确认。
+
+## 上下游语义
+上游 `internal/testenv` 让测试用假 pid 自取 Offer；外部依赖 `golang.org/x/sys/unix`。下游 `internal/gui` 在升级流程里调用：新版本启动后先尝试接力，失败才走「等空闲再重启」的老路。
+
+## 阅读建议
+先读 `handoff.go` 头部画出的完整握手流程，再读 `handoff_unix.go` 的 SCM_RIGHTS 传递；注意 Windows 明确不支持，`ErrUnsupported` 是预期分支而非故障。
+<!-- AI:END -->

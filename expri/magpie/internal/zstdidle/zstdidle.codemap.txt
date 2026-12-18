@@ -1,0 +1,57 @@
+# 目录 codemap：internal/zstdidle
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| zstdidle.go | 127 | 源码 | Package zstdidle holds a zstd encoder only while it is used. An encoder keeps o… |
+| 测试文件（1 个：zstdidle_test.go …） | 270 | 测试 | - |
+
+## 对外暴露的符号（6 个）
+
+- `Encoder` —— Encoder is an encoder made at its first EncodeAll and let go once no
+- `New` —— New is an encoder that make makes when it is wanted, let go after
+- `EncodeAll` —— EncodeAll is zstd.Encoder's EncodeAll.
+- `EncodeAllCopy` —— EncodeAllCopy is EncodeAll(src, nil) in a slice of the frame's own
+- `Held` —— Held says whether the encoder is held now.
+- `BenchmarkFresh` —— BenchmarkFresh is an EncodeAll of a 200 KB turn by a held encoder and
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `github.com/klauspost/compress/zstd`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/maskrec`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+一个「用完就放」的 zstd 编码器：只在编码时持有（可达 7.3 MB 的表和历史），空闲后释放，下次用时重建（约 0.45 ms）。
+
+## 目录职责
+
+`zstdidle.go`（127 行）。`Encoder` 包装真实的 `zstd.Encoder`：首次 `EncodeAll` 时创建，一段时间无人使用就丢掉；`New(make)` 接受构造函数，`EncodeAll`/`EncodeAllCopy` 是转发，`Held` 报告当前是否还持有。包注释算清了成本账（Codex 轮次两个 coder 7.3 MB、masking 记录 1.8 MB），并确认「新编码器产生的字节与老编码器一致」，所以丢弃是安全的。测试里的 `BenchmarkFresh` 就是这笔账的度量。
+
+## 上下游语义
+
+零项目内上游、零配置；只依赖 `klauspost/compress/zstd`。下游是三处「长期驻留但多数时间空闲」的进程：`internal/gateway`、`internal/provider`、`internal/maskrec`——它们想省内存又不想每次付重建成本时就用它。
+
+## 阅读建议
+
+先读包注释的两段成本计算，再看 `New`/`Encoder` 的惰性创建与超时释放逻辑，最后看 `Held` 与测试。改动注意：不要假设 `EncodeAll` 后编码器还在，接口设计就建立在「随时可能被丢」上。
+<!-- AI:END -->

@@ -1,0 +1,51 @@
+# 目录 codemap：internal/plugin/testdata/github/raw/xiaopeng66/magpie-model-lab/main
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 8 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| index.mjs | 3 | 源码 | fixture: magpie-model-lab's module (its page service) |
+| package.json | 77 | 配置 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: magpie-pelican-bench
+- type: module
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/github/raw` 下的远端夹具，模拟 xiaopeng66/magpie-model-lab 仓库的模块文件：一个只有「page service 占位模块」的最小包，用来测试远端插件页面的服务模块发现。
+
+## 目录职责
+
+`index.mjs`（3 行）文件头注释写明它是「fixture: magpie-model-lab's module (its page service)」，实际内容只是默认导出空对象 `export default {}`——没有函数、没有钩子、没有项目内 import，存在的意义仅是让这个路径下有一个可被扫描到的模块文件。`package.json`（77 行）是唯一配置文件，AUTO 段解析出 name 为 `magpie-pelican-bench`、type 为 module；注意包名与目录名（magpie-model-lab）不一致，这本身就是夹具刻意制造的识别场景之一。目录处于 `github/raw/xiaopeng66/magpie-model-lab/main` 这一镜像路径下，模拟从 GitHub raw 拉取的远端插件。
+
+## 上下游语义
+
+本目录是 testdata 叶子夹具，无项目内上游依赖、无下游引用者、无命名导出符号。它由 GitHub raw 插件/页面模块相关测试加载，验证宿主面对「清单名与目录名不符、模块为空」的远端包时仍能完成发现流程而不报错。外部依赖为零。
+
+## 阅读建议
+
+先读 `index.mjs` 的 3 行确认它是页面服务占位，再留意 `package.json` 的 name 是 `magpie-pelican-bench` 而不是目录名——这种不一致是测试要点。和同组的 provider-with-page 夹具对照读：两者都是「空模块 + 清单」的最小包，合起来覆盖远端插件页面相关的不同入口形态。
+<!-- AI:END -->

@@ -1,0 +1,51 @@
+# 目录 codemap：internal/plugin/testdata/github/raw/IvanXxxxyyuffff/magpie-system-prompt-file/main
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 8 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| package.json | 35 | 配置 | - |
+| system-prompt.hooks.mjs | 3 | 源码 | stands in for the repository's hooks file: only that it is there is read |
+
+## 对外暴露的符号（1 个）
+
+- `onRequest`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: magpie-system-prompt-file
+- type: module
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/github/raw` 下的一个远端夹具，模拟 GitHub 仓库 IvanXxxxyyuffff/magpie-system-prompt-file 的 `main` 目录：它只有「存在即可」的 hooks 文件与包清单，用来测试 magpie 对远端插件里 system-prompt hooks 文件的发现。
+
+## 目录职责
+
+`system-prompt.hooks.mjs`（3 行）文件头注释直说「stands in for the repository's hooks file: only that it is there is read」——文件导出一个空的 `onRequest()`（AUTO 段解析出的唯一符号），没有任何逻辑；测试关心的只是「这个文件路径存在、能被扫描到」。`package.json`（35 行）是唯一配置文件，AUTO 段解析出 name 为 `magpie-system-prompt-file`、type 为 module，使目录看起来像一个正常的 npm 包。整个目录没有 auth/config/search 等插件钩子实现，也没有项目内 import——它只是一个用于路径发现测试的最小占位。
+
+## 上下游语义
+
+本目录是 testdata 叶子夹具，没有项目内上游依赖，也没有项目内目录引用它；由「GitHub raw 插件加载/hooks 发现」相关测试按需拉取或镜像加载。AUTO 段里下游引用者为空、导出符号仅 `onRequest` 两条事实说明：它在测试里扮演的是「被发现的钩子文件」这一角色，而不是被调用的执行单元。外部依赖为零。
+
+## 阅读建议
+
+先读 `system-prompt.hooks.mjs` 的 3 行，确认它只是占位；再看 `package.json` 的 name 与 type，理解一个可被识别的远端插件包最小要有什么。读这个目录时不要期待业务逻辑——重点在「文件路径与文件名本身是被测试的对象」这一点，这也是为什么它放在 github/raw/<owner>/<repo>/main 这样深层的镜像路径下。
+<!-- AI:END -->

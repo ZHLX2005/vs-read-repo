@@ -1,0 +1,73 @@
+# 目录 codemap：internal/agentplug
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| agentplug.go | 931 | 源码 | Package agentplug runs the agents plugins add: a module, named by a plugin's pa… |
+| 测试文件（3 个：launch_test.go、limit_test.go、settings_test.go …） | 331 | 测试 | - |
+
+## 对外暴露的符号（19 个）
+
+- `Formats` —— Formats are the config files an agent plugin's file may be, by the
+- `FormatOf` —— FormatOf is the format a config file's name says it is in, "" for one
+- `Desc` —— Desc is what a module's agent export says.
+- `Setting` —— Setting is one of an agent's own settings, as a module's
+- `SettingOption` —— SettingOption is one of a choice's values, as written in the file, and
+- `DefaultText` —— DefaultText is the default as the setting's field reads a value.
+- `Launch` —— Launch is the environment an agent is started with, by variable, each
+- `Fill` —— Fill is v with {url}, {v1} and {key} as given.
+- `Own` —— Own is one of an agent's own models, as own() gives it.
+- `Startup` —— Startup is where an agent keeps the model it starts on, apart from the
+- `Places` —— Places are where an agent reads what the Library gives it, each a path
+- `MCPFormats` —— MCPFormats are the MCP files an agent plugin's agent may keep, each
+- `Agent` —— Agent is one plugin's agent, compiled.
+- `List` —— List is the agents the plugins switched on add, in plugins.json's
+- `Reload` —— Reload drops the agents loaded, so the next List loads them again.
+- `Compile` —— Compile compiles the agent module in file, of the plugin spec, and
+- `HasOwn` —— HasOwn says the module exports own.
+- `OwnModels` —— OwnModels is what the module's own gives for config, the agent's file
+- `Connect` —— Connect is what the module's connect returns for in: the keys to write
+
+## 上游依赖（本目录用到谁）
+
+- `internal/jsmod` ← `github.com/yetone/magpie/internal/jsmod`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+
+外部依赖：
+- `github.com/MoeForge/moejs`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/cli`
+- `internal/gui`
+- `internal/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+插件代理的运行时：把插件 `package.json` 里 `magpie.agent` 指向的 JS 模块在进程内 moejs 中编译执行，让 magpie 不写内置代码也能支持新的编码代理，并让这些代理像内置代理一样出现在 Agents 页面。
+
+## 目录职责
+
+`agentplug.go`（931 行）定义模块协议：`export const agent`（`id`、`name`、`config`、`model`、`prefix`、`startup`、`library`、`launch`、`settings` 等字段）与 `export function connect({gateway, model, models})`，还支持 `own()` 返回代理自有模型；`Compile`/`List`/`Reload` 负责加载与缓存，`Launch`/`Fill` 处理启动环境与 `{url}`/`{v1}`/`{key}` 占位符，`MCPFormats`/`Places` 声明 Library 的注入点。测试覆盖 launch、limit、settings 等场景（`launch_test.go`、`limit_test.go`、`settings_test.go`）。
+
+## 上下游语义
+
+上游是 `internal/jsmod`（moejs 模块封装）、`internal/lazyre`、`internal/plugin`（插件清单与启用状态）以及 `github.com/MoeForge/moejs`（进程内 JS 引擎）。下游是 `internal/agent`（把每个插件代理变成 `Agent`）、`internal/cli`、`internal/gui`、`internal/library`（把 Library 的指令、MCP 与技能写到插件代理的路径）。它只负责“读插件描述并执行”，真正的配置文件写入由 `internal/agent` 的 `plugged.go` 完成。
+
+## 阅读建议
+
+先读 `agentplug.go` 的 1-115 行包注释，它把模块协议的每个字段和示例写全了；再看 `Compile`、`List`、`Connect` 的实现，理解模块如何被 moejs 加载以及缓存如何失效。想新增一个插件代理，照着 `internal/agent/testdata/yi-agent/yi-agent.agent.js` 写即可，注意该文件说明的“无 Node API、导入仅限插件内文件、加载与 connect 各一秒超时”限制。
+<!-- AI:END -->

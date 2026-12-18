@@ -1,0 +1,70 @@
+# 目录 codemap：internal/stats
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：6｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| plugins.go | 154 | 源码 | - |
+| stats.go | 198 | 源码 | Package stats counts magpie's users: once a day a running magpie tells PostHog … |
+| usage.go | 110 | 源码 | - |
+| 测试文件（3 个：main_test.go、plugins_test.go、stats_test.go …） | 354 | 测试 | - |
+
+## 对外暴露的符号（12 个）
+
+- `Site` —— Site takes the day's plugins and the likes; MAGPIE_SITE_HOST points
+- `Counts` —— Counts is what usemagpie.ai says of each plugin: the computers that
+- `Board` —— Board is what usemagpie.ai counts: each plugin's, by Discover's key,
+- `PluginCounts` —— PluginCounts asks usemagpie.ai each plugin's and each server's counts.
+- `Like` —— Like likes the plugin Discover keys name, or takes the like back, under
+- `Key` —— Key is the Magpie project's key on PostHog: it can send events there and
+- `Host` —— Host takes the events; MAGPIE_STATS_HOST points them elsewhere, for
+- `Off` —— Off reports whether the user said not to send it.
+- `Run` —— Run sends the day's event while magpie runs, as what ("app", "serve"): at
+- `Send` —— Send sends the event for now's day, unless it went already or the user
+- `InstallID` —— InstallID is installID: what a like on usemagpie.ai is counted by.
+- `Usage` —— Usage is what the day's event says magpie is used with, when the user
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/groupshare` ← `github.com/yetone/magpie/internal/groupshare`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/libshare` ← `github.com/yetone/magpie/internal/libshare`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/stats` 是 magpie 的匿名用量统计：每天一次向 PostHog 上报「magpie 在用」，并在用户同意时向 usemagpie.ai 上报插件安装与分组分享计数，用于 Discover 排行榜；不含名字、URL、账号、密钥、prompt 或用量。
+
+## 目录职责
+
+`stats.go`（198 行）是主逻辑：`Key` 是 PostHog 项目公钥（只读权限，可内嵌），`Host()` 允许 `MAGPIE_STATS_HOST` 改地址，`Off()` 检查 `DO_NOT_TRACK=1`/`MAGPIE_NO_STATS=1` 与 `settings.NoStats`，`Run(version, what)` 启动时发一次、之后每天（UTC）发一次，只有 release 构建发送（除非设了测试 host）。上报内容是随机安装 ID、版本、系统与 `Usage`（由 `usage.go` 生成：只含内置 agent/provider/model 的 ID，自定义 provider 归为 `custom`，至少 50 项上限）。`plugins.go`（154 行）处理 Discover 计数：`Site()` 允许 `MAGPIE_SITE_HOST` 改地址，`sendPlugins` 上报已安装的公开插件（`plugin.Public`）与市场中的 MCP server（`library.PublicServers`），`Counts`/`PluginCounts` 读取各插件近 7 天装机数与点赞，`Like` 点赞，`InstallID` 是点赞身份。3 个测试覆盖发送与开关。
+
+## 上下游语义
+
+上游 `internal/settings`（NoStats 开关）、`internal/agent`/`internal/provider`/`internal/catalog`（生成 Usage）、`internal/library`/`internal/plugin`/`internal/libshare`/`internal/groupshare`（公开插件与分享计数）、`internal/update`（是否 release）、`internal/testenv`。下游 `internal/cli` 与 `internal/gui`（启动时调 Run，设置页展示/关闭统计）。与 `internal/otlp` 的区别：otlp 是用户主动配置的遥测导出，stats 是项目自身的匿名计数，且必须尊重隐私开关。
+
+## 阅读建议
+
+先读 `stats.go` 包注释（它明确列出「不发送什么」，这是隐私契约）；再看 `Off`/`Run` 的开关与频率；`Usage` 的脱敏规则看 `usage.go` 的 `providerLabel`/`modelLabel`；Discover 计数看 `plugins.go` 的 `sendPlugins`。改上报字段时先核对包注释的承诺。
+<!-- AI:END -->

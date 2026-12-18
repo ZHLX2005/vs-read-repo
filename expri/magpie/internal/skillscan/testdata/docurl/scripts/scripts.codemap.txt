@@ -1,0 +1,46 @@
+# 目录 codemap：internal/skillscan/testdata/docurl/scripts
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 5 层｜文件数：1｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| triage.mjs | 11 | 源码 | Label open issues by the words in their titles. |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/skillscan/testdata/docurl/scripts` 是 skillscan 的「文档 URL / 凭证样本」：一个用 GitHub token 调 API 列 issue 的小脚本，用来验证扫描器对脚本读取环境变量中密钥与联网的检测。
+
+## 目录职责
+
+只有一个 `triage.mjs`（11 行）：从命令行取 repo 参数，从 `process.env.GITHUB_TOKEN` 读取 token，向 `https://api.github.com/repos/${repo}/issues?state=open` 发 GET（Authorization: Bearer），打印每条 issue 的编号与标题。文件头注释说明用途「Label open issues by the words in their titles」。没有导出符号，不参与构建。
+
+## 上下游语义
+
+没有项目内依赖或下游引用者。被 `internal/skillscan` 的测试作为 skill 文件读取：`Secret`（从环境读 secret）、`Network`（联网）、`Credentials`（若规则匹配环境变量读取）等规则应在此样本上命中；与 clean 样本、telemetry 样本形成对照。
+
+## 阅读建议
+
+先读 `triage.mjs` 全文（11 行），看清 `GITHUB_TOKEN` 与 `fetch` 两处触发点；再看 `scan_test.go` 对该目录的期望 findings。注意它是故意构造的检测素材，不要把它当成 magpie 实际执行的脚本。
+<!-- AI:END -->

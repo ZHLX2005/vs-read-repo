@@ -1,0 +1,50 @@
+# 目录 codemap：internal/skillscan/testdata/clean/scripts
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 5 层｜文件数：1｜语言：py
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| merge.py | 20 | 源码 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `pypdf`
+- `sys`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/skillscan/testdata/clean/scripts` 是 skillscan 的「干净样本」：一个完全正常的 PDF 合并脚本，用来确认扫描器不会把普通 skill 脚本误报为风险。
+
+## 目录职责
+
+只有一个 `merge.py`（20 行）：她用 `pypdf.PdfWriter` 把多个输入 PDF 追加后写出到 `OUT`，打印 wrote 行数；依赖 `pypdf` 与 `sys`，没有任何网络、凭证读取、下载执行或隐藏字符。作为 testdata，它不是产品代码，不导出符号、不参与构建。
+
+## 上下游语义
+
+没有任何项目内依赖，也没有下游引用者。它被 `internal/skillscan` 的测试当作输入文件读取：扫描器遍历 skill 目录时把这批文件喂给 `Scanner.Add`，断言结果中没有（或不该有）某些 finding。三个 testdata/scripts 目录形成对照：clean（无风险）、telemetry（有遥测上报）、docurl（读 GitHub token 访问 API）。
+
+## 阅读建议
+
+先读 `merge.py` 全文（很短），确认它只是常规文件处理；再看 `internal/skillscan/scan_test.go` 中读取 testdata 的用例，理解「干净样本」在断言里的角色。不要把它当成运行时工具——它只是给扫描器喂的样例文件。
+<!-- AI:END -->

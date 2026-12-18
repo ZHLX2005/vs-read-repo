@@ -1,0 +1,52 @@
+# 目录 codemap：internal/plugin/testdata/github/raw/someone/agent-aider/main
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 8 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| aider.agent.js | 24 | 源码 | Aider (aider.chat) keeps its settings in ~/.aider.conf.yml and reaches any Open… |
+| package.json | 12 | 配置 | - |
+
+## 对外暴露的符号（2 个）
+
+- `agent`
+- `connect`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: @magpie-community/agent-aider
+- type: module
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/github/raw` 下的远端夹具，模拟 someone/agent-aider 插件：展示 magpie 如何把模型与网关配置写进 Aider（aider.chat）的 `~/.aider.conf.yml`，是「有 model 字段的 agent 适配器」最小样本。
+
+## 目录职责
+
+`aider.agent.js`（24 行）文件头说明 Aider 把设置放在 `~/.aider.conf.yml`，并通过 litellm 的 `openai/` 前缀访问任何 OpenAI 兼容端点，所以 magpie 的模型写成 `openai/<provider>/<model>`。它导出两个符号：`agent`（id `aider`、name `Aider`、bin `aider`、config `~/.aider.conf.yml`、model `model`、prefix `openai/`、ua `["aider","litellm"]`，notice 提醒 Aider 启动时读配置、改完需重启），以及 `connect({ gateway })`（返回 `openai-api-base` = gateway.v1、`openai-api-key` = gateway.key、`show-model-warnings: false`，因为 magpie 的模型 id 不在 litellm 列表里，关掉警告）。`package.json`（12 行）是唯一配置文件，AUTO 段解析出 name 为 `@magpie-community/agent-aider`、type 为 module。目录只有这两个文件，没有 index 入口或额外实现——重点全在 agent 描述与 connect 映射这两个导出上。
+
+## 上下游语义
+
+本目录是 testdata 叶子夹具，无项目内上游依赖、无下游引用者；由 agent 适配器相关测试加载，验证带 `bin`/`model`/`prefix` 的 agent 描述如何转成 Aider 配置文件里的键值。`connect` 返回的字段名（`openai-api-base`、`openai-api-key`）正是 Aider 约定的配置键，这也是夹具要检验的映射结果。外部依赖为零。
+
+## 阅读建议
+
+先读 `aider.agent.js` 文件头 5 行（litellm 前缀与配置文件位置），然后对照看 `agent` 对象与 `connect()` 的返回值——前者描述「Aider 是谁、配置在哪」，后者描述「magpie 把什么写进去」。和同组的 Deva 夹具（connect-only、写 JSON）对照读，能清楚区分两类 agent 适配器的差别。
+<!-- AI:END -->

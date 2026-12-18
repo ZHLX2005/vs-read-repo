@@ -1,0 +1,108 @@
+# 目录 codemap：internal/pluginrt
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：6｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| config.go | 411 | 源码 | - |
+| pluginrt.go | 427 | 源码 | Package pluginrt runs magpie's built-in plugins: the parts of magpie not everyo… |
+| schema.go | 193 | 源码 | - |
+| 测试文件（3 个：config_test.go、pluginrt_test.go、schema_test.go …） | 486 | 测试 | - |
+
+## 对外暴露的符号（38 个）
+
+- `File` —— File is plugins.yml as written.
+- `Row` —— Row is the user's own say about one plugin: only what they set.
+- `Path` —— Path is plugins.yml, in magpie's folder.
+- `Load` —— Load reads plugins.yml. A file not there is (File{}, false, nil): the
+- `Source` —— Source says which layer a composed value came from.
+- `Composed` —— Composed is one plugin as plugins.yml and its use make it.
+- `Compose` —— Compose layers f over the defaults for each manifest, in ms' order.
+- `Settle` —— Settle writes a first plugins.yml, All, when there is none, and brings
+- `Set` —— Set turns plugin id on or off as the user's own choice, keeping the rest
+- `SetConfig` —— SetConfig sets plugin id's settings in config as the user's own,
+- `SetPreset` —— SetPreset changes the preset, keeping the user's own rows.
+- `Refresh` —— Refresh composes plugins.yml with the registered plugins and brings the
+- `KeepFresh` —— KeepFresh refreshes the process's runtime (Refresh) as it starts and
+- `Running` —— Running is the process's runtime, nil before the first Refresh.
+- `API` —— API is the host API plugins are written against. A plugin's
+- `Core` —— Core are the services magpie itself provides, which a plugin may
+- `Manifest` —— Manifest is a built-in plugin: what it is, what it needs and gives, and
+- `Schema` —— Schema is the schema of the plugin's Settings, nil for one with none.
+- `Part` —— Part is one thing a plugin puts in the window: a Slot and a Key in it.
+- `State` —— State is where a plugin is in its life.
+- `Ctx` —— Ctx is what a plugin's Apply is handed. Everything registered through it
+- `OnDispose` —— OnDispose runs f when the plugin is turned off or magpie stops.
+- `Contribute` —— Contribute puts a part in the window while the plugin is active.
+- `Provide` —— Provide gives a service other plugins may Require. It is withdrawn when
+- `Service` —— Service is a service a plugin Provides, or nil.
+- `Register` —— Register adds a built-in plugin; plugins call it from init. Two with one
+- `Registered` —— Registered are the built-in plugins, by id.
+- `Status` —— Status is one plugin as it runs now.
+- `Runtime` —— Runtime applies the plugins that are on and keeps what each registered.
+- `New` —— New is a runtime of the registered plugins, none applied yet.
+- `Reconcile` —— Reconcile brings the runtime to on: each plugin wanted and not active is
+- `Stop` —— Stop disposes of every active plugin, newest first.
+- `Statuses` —— Statuses are the plugins as they run now, by id.
+- `Active` —— Active is whether the plugin id is applied now.
+- `Compatible` —— Compatible is whether a plugin written for the caret range want runs on
+- `Property` —— Property is one setting.
+- `SchemaOf` —— SchemaOf is the schema of the settings struct v, and its defaults. A
+- `Validate` —— Validate gives config as the schema's types, or says the first key or
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+
+外部依赖：
+- `gopkg.in/yaml.v3`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `plugins/budget`
+- `plugins/gateway`
+- `plugins/groups`
+- `plugins/library`
+- `plugins/middleware`
+- `plugins/otel`
+- `plugins/redact`
+- `plugins/rotation`
+- `plugins/routing`
+- `plugins/search`
+- `plugins/sessions`
+- `plugins/tools`
+- `plugins/usage`
+- `plugins/warmups`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+magpie 的内置插件运行时：管理「哪些插件开着、按什么顺序启动、各注册了什么」，把 `plugins/` 下每个包当作一个可插拔的 Manifest 来编排，而不是把所有功能硬编码进主程序。想理解 magpie「功能太多却能各自开关」这件事，从本目录开始。
+
+## 目录职责
+
+`pluginrt.go` 是核心（文件头注释直说「core」）：定义 `API = "1.0"`、`Core = ["settings","providers","gateway","window"]` 这四个宿主自带服务、`Manifest`（ID、API 兼容范围、Requires/Provides、Essential、Apply、Parts、InUse、SetAt、Defaults 等字段），以及 `Ctx` / `API` / `Contribute` / `Provide` / `Register` / `Registered` 等注册与贡献接口；`Runtime` 把开着的插件按依赖顺序 Reconcile，退出或关闭时按逆序 Stop 并调用 OnDispose，出错或 panic 的插件记为 FAILED 而不影响其余插件。关键约束写在注释里：运行时从不 import 任何插件，插件之间也不互相 import，只靠 Provide/Require 的服务通信。`config.go` 管 `plugins.yml`：File/Row/Path 三层合并（内置默认 → preset（essentials/all）→ 用户行），`Load` / `Compose` / `Settle` / `Set` / `SetConfig` / `SetPreset` / `Refresh` / `KeepFresh` 负责读写、分层、落盘与首次安装默认全开；`schema.go` 用反射把插件 Settings 结构体的 json/title/description/enum/min/max 标签转成 JSON Schema（`Schema` / `Property` / `SchemaOf` / `Validate`），让窗口表单、plugins.yml 和 `magpie plugin dump` 三方对同一设置达成一致。本目录无配置文件，行为旋钮是代码里的常量与 yaml 标签。
+
+## 上下游语义
+
+上游 `internal/appdir` 提供 magpie 配置目录，`internal/filelock` 保证并发写 plugins.yml 不打架，`internal/filememo` 缓存文件内容，`internal/beat` 提供周期性心跳——这四者都是「runtime 要安全、频繁读写配置文件」的支撑。下游面很广：`internal/cli`、`internal/gateway`、`internal/gui` 是宿主侧消费者，CLI 提供 `magpie plugin dump/preset` 等命令，GUI 的插件页由 Schema 绘出设置表单；真正的插件（plugins/budget、gateway、groups、library、middleware、otel、redact、rotation、routing、search、sessions、tools、usage、warmups 等）在 init 里调用 `Register` 注册 Manifest，通过 `Ctx` 贡献 UI 部件与 Provide 服务。本目录是「核心」，永不依赖插件，插件只依赖它。
+
+## 阅读建议
+
+先读 `pluginrt.go` 文件头 11 行的包注释（把「core / 不互相 import / 逆序释放」刻进脑子），再读 `Manifest` 结构体的字段注释，接着 `config.go` 开头关于 plugins.yml 三层合并与 Settle 的注释，最后 `schema.go` 的标签说明。三个 `_test.go`（合计约 486 行）是行为的活文档：想知道 Compose 怎么分层、插件失败怎么隔离、Schema 怎么校验，去对应的测试里找用例；改配置语义时务必连带看测试。
+<!-- AI:END -->

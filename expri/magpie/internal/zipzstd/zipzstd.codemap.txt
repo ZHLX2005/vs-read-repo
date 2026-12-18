@@ -1,0 +1,56 @@
+# 目录 codemap：internal/zipzstd
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| zipzstd.go | 54 | 源码 | Package zipzstd reads and writes zip entries compressed with Zstandard, zip met… |
+
+## 对外暴露的符号（5 个）
+
+- `Method` —— Method is Zstandard's zip method.
+- `Register` —— Register lets zr read Method's entries. Each is read on the caller's
+- `Read`
+- `NewEncoder` —— NewEncoder is the encoder Write takes: the best level, one goroutine and
+- `Write` —— Write adds name to zw as one Zstandard frame of b.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `github.com/klauspost/compress/zstd`
+
+## 下游引用者（谁在用本目录）
+
+- `build/assetpack`
+- `build/chatpack`
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+给 zip 加一个方法 93（Zstandard）的读写器：发布构建把内嵌的 zip 用 zstd 压，脚本体积比 deflate 小约五分之一。
+
+## 目录职责
+
+单文件 `zipzstd.go`（54 行）。`Method` 是方法号常量；`Register` 把解码器挂到 `archive/zip` 上，让普通 `zip.Reader` 能读方法 93 的条目；`Read` 解一个条目；`NewEncoder` 给出「最佳级别、单 goroutine」的编码器；`Write` 把一段字节作为一个 zstd frame 写进 `zip.Writer`。压缩参数写死在 `NewEncoder` 注释里，无外部配置。
+
+## 上下游语义
+
+零项目内上游，只依赖 `klauspost/compress/zstd` 与标准库。下游集中在「打包与解包」：`build/assetpack` 与 `build/chatpack` 在构建期写入这种 zip，`internal/gateway` 与 `internal/gui` 在运行时读（每个 magpie 二进制本来就链了 zstd 解码器，所以读侧零额外成本）。
+
+## 阅读建议
+
+54 行一次读完：先看 `Method` 与 `Register` 理解「读」，再看 `NewEncoder`/`Write` 理解「写」及为何固定最佳级别。排查「构建产物读不出来」时，先确认读的那一侧是否 import 了本包完成 `Register`。
+<!-- AI:END -->

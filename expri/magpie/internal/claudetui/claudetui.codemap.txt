@@ -1,0 +1,91 @@
+# 目录 codemap：internal/claudetui
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：28｜语言：go/js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| tap*（4 个：tap.go、tap.js、tap_other.go …） | 575 | 源码 | - |
+| paste_unix.go | 7 | 源码 | - |
+| paste_windows.go | 8 | 源码 | - |
+| command.go | 90 | 源码 | - |
+| status.go | 269 | 源码 | - |
+| transcript.go | 163 | 源码 | - |
+| tui.go | 1969 | 源码 | Package claudetui runs Claude Code's interactive mode for magpie's Claude subsc… |
+| waiting.go | 70 | 源码 | - |
+| whole.go | 597 | 源码 | - |
+| wslread.go | 147 | 源码 | - |
+| 测试文件（15 个：fake_unix_test.go、fake_windows_test.go、ioctl_darwin_test.go …） | 4271 | 测试 | - |
+
+## 对外暴露的符号（23 个）
+
+- `Command` —— Command is the hidden subcommand that runs it.
+- `TrustEnv` —— TrustEnv, "1", has the shim tell Claude Code yes when it asks whether
+- `BypassEnv` —— BypassEnv, "1", has the shim tell Claude Code yes when it asks to accept
+- `DeadlineEnv` —— DeadlineEnv holds, in Unix milliseconds, when a one-off run's caller
+- `Untrusted` —— Untrusted begins what the helper says, on its stderr, as it ends over a
+- `Unanswered` —— Unanswered ends, in what the helper says as it ends, a question of
+- `EndedEarly` —— EndedEarly begins what the helper says as it ends over a Claude Code
+- `ScreenRequest` —— ScreenRequest is the control request that asks the helper for Claude
+- `WSLEnv` —— WSLEnv holds, as JSON (WSL), how to run a Claude Code that is in a WSL
+- `WSL` —— WSL is a Claude Code in a WSL distro, as the helper runs it.
+- `MCPServer` —— MCPServer is the MCP server key in --mcp-config and --allowedTools for
+- `MCPCommand` —— MCPCommand is the hidden subcommand of magpie's tool server, the MCP
+- `Read`
+- `Write`
+- `StatusCommand` —— StatusCommand is the hidden subcommand Claude Code's status line runs
+- `StatusSubtype` —— StatusSubtype is the subtype of the system line the helper tells the
+- `RunStatus` —— RunStatus is the status line's command: it reads Claude Code's JSON on
+- `GuardEnv` —— GuardEnv names, to the helper, a file of the bridge's that holds the
+- `StartValueMax` —— StartValueMax bounds a value of a request's on a Claude Code run's
+- `ReadyWait` —— ReadyWait is how long Claude Code may take to show its prompt before
+- `Run` —— Run runs Claude Code at path, args being the bridge's `claude -p` ones,
+- `Error`
+- `BenchmarkWholeIn` —— BenchmarkWholeIn: a 256 KB message checked against its record, a long
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/bridgesid` ← `github.com/yetone/magpie/internal/bridgesid`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/tuidrive` ← `github.com/yetone/magpie/internal/tuidrive`
+- `internal/wslrun` ← `github.com/yetone/magpie/internal/wslrun`
+
+外部依赖：
+- `fs`
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/claudetui` 是 `magpie claude-tui-helper` 的实现：它把 bridge 发来的 `claude -p --input-format stream-json --output-format stream-json` 协议，翻译成在伪终端里运行真正的交互式 Claude Code——模拟用户把消息粘贴进输入框并回车，再从会话 transcript 里读回回答。这么做是为了让 Anthropic 把请求算作交互式入口 `cli`，而不是更贵的 `sdk-cli`。
+
+## 目录职责
+
+`tui.go`（1969 行）是主循环：启动 PTY、等待提示符、注入消息、读 transcript、按 stream-json 回写。`tap.go`/`tap.js`（575 行）通过 `BUN_OPTIONS` 注入预加载脚本，截获流式回复、safeguard 结果和 effort；`command.go`（90 行）定义隐藏子命令与 `TrustEnv`/`BypassEnv`/`DeadlineEnv`/`GuardEnv` 等环境变量；`status.go`（269 行）实现状态行子命令，读取 usage 与 rate limit；`transcript.go`（163 行）解析 JSONL；`whole.go`（597 行）处理无 tap 时的整条消息模式。
+
+## 上下游语义
+
+上游是 `internal/tuidrive`（PTY 驱动）、`internal/bridgesid`（会话 id）、`internal/appdir`、`internal/lazyre`、`internal/wslrun`、`internal/proc`、`internal/testenv`。下游是 `internal/cli`（隐藏子命令注册）、`internal/gateway`（Claude 订阅 bridge 把请求交给 helper）与 `internal/provider`（版本与模型适配）。它是 Claude 订阅能用交互式额度跑起来的关键适配层，输入注入或 transcript 读取的偏差都会直接变成会话卡住或回复缺失。
+
+## 阅读建议
+
+先读 `tui.go` 包注释，理解为什么必须绕道 PTY 和 transcript；再读 `command.go` 了解 helper 的启动参数、环境变量和错误协议（`Untrusted`/`Unanswered`/`EndedEarly`）；然后看 `transcript.go` 与 `whole.go` 的两种回复读取模式；最后按需读 `tap.js`（流式与 safeguard）和 `status.go`（usage 兜底）。15 个测试文件、4271 行是理解各种 Claude Code 版本差异的最好材料。
+<!-- AI:END -->

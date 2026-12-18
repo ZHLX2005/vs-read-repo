@@ -1,0 +1,50 @@
+# 目录 codemap：internal/termsafe
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| termsafe.go | 92 | 源码 | Package termsafe keeps text from outside magpie (a vendor's or relay's message,… |
+| 测试文件（1 个：termsafe_test.go …） | 36 | 测试 | - |
+
+## 对外暴露的符号（2 个）
+
+- `Text` —— Text is s with every control character but newline and tab dropped:
+- `Frame` —— Frame is a whole screen as magpie drew it, kept to what Text keeps plus
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/provider`
+- `internal/tui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/termsafe` 防止来自厂商或中转站的错误消息、提示文本把控制字符塞进 magpie 的终端，从而劫持剪贴板、改标题、移光标或清屏。
+
+## 目录职责
+
+`termsafe.go`（92 行）是唯一源码，配套 `termsafe_test.go`。包注释给出真实触发场景：中转站的签到消息原样进入 `magpie accounts checkin` 与 TUI，其 ESC 序列可以设置剪贴板（OSC 52）、改窗口标题、移动光标、清屏。`Text(s)` 删除除换行与制表符外的所有控制字符（ESC、BEL、CR、DEL，以及 C1 控制 U+0080–U+009F——某些终端把它们当 ESC 序列），转义序列里的内容作为普通文本留下；`Frame(s)` 处理整屏文本：保留 magpie 自己样式写入的颜色/样式序列（SGR，`ESC [ … m`），其余 ESC 序列去掉 ESC，`sgr()` 负责识别 SGR 长度。两个函数都有 `clean()` 快路径，文本本来安全就直接返回。
+
+## 上下游语义
+
+没有项目内上游依赖，只用 `strings`/`unicode`/`utf8`。下游 `internal/cli`、`internal/provider`、`internal/tui`——凡是把外部得来的文本打印到终端前都经这里过滤。与 `internal/redact` 的分工：redact 防秘密泄露给厂商，termsafe 防外部文本操纵本地终端；都是「边界净化」类小包。
+
+## 阅读建议
+
+先读 `termsafe.go` 包注释里的签到消息事故，理解威胁模型；再看 `Text` 与 `Frame` 的区别（普通文本 vs 整屏，Frame 保留 SGR）；测试 `termsafe_test.go` 展示各种 ESC/C1 序列被处理的预期。向终端打印厂商文本时记得先过一遍。
+<!-- AI:END -->

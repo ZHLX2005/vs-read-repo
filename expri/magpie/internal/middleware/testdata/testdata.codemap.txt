@@ -1,0 +1,47 @@
+# 目录 codemap：internal/middleware/testdata
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：1｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| spread.gateway.js | 20 | 源码 | spread.gateway.js: the example on usemagpie.ai/docs/plugins#gateway-points. Rou… |
+
+## 对外暴露的符号（2 个）
+
+- `strategies`
+- `onUsage`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/netproxy` 与其测试服务器 `internal/netproxy/sshtest`、`internal/netguard`、`internal/mtls` 共同决定 magpie 自己的外网请求走哪条代理链路，并保证连接与证书的可靠性。
+
+## 目录职责
+
+`netproxy/netproxy.go`（包注释「decides which proxy magpie's own requests to vendors go through」）是主入口，配套 `bridge.go`（本地 HTTP 桥）、`ssh.go`（SSH 代理）、`group.go`/`failover.go`（成员组与故障转移）、`calm.go`（HTTP/2 健康检测）、`clientcert.go`（客户端证书与固定指纹）、`v4fallback.go`、`resolve.go`、`system_*.go` 等平台文件。`sshtest/sshtest.go` 在回环地址起 SSH 服务器（`Server`、`Start`、`NewKey`、`Targets`）供代理测试。`netguard/netguard.go` 只有一条规则：`Public`/`FakeIP`/`LoonPaired` 判断 URL 是否公网，防止下载内网地址。`mtls/mtls.go` 实现 magpie 自签 CA（`CA`、`Issue`、`Revoke`、`ServerCert`），`local.go` 提供仅签本机地址的 local CA（`LocalCA`、`LocalServerCert`）。
+
+## 上下游语义
+
+上游 `internal/mtls` 提供证书，`internal/settings` 提供代理配置，`internal/probelog`/`proc`/`testenv` 辅助探测与测试。下游几乎覆盖所有发起网络请求的目录：`gateway`、`provider`、`agent`、`plugin`、`backup`、`cli`、`gui` 等；`otlp`、`pii`、`mcpauth` 也依赖它走代理。
+
+## 阅读建议
+
+先读 `netproxy.go` 的包注释与 `Bridge`、`RoundTrip` 相关逻辑，再按场景读 `ssh.go`/`group.go`/`failover.go`；`netguard.go` 很短可一次读完；`mtls` 先读 `mtls.go` 的 `CA`/`Issue`，再看 `local.go` 的本地 CA 约束。
+<!-- AI:END -->

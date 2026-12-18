@@ -1,0 +1,237 @@
+# 目录 codemap：internal/gateway
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2504｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| codex*（33 个：codex_audio.go、codex_autoreset.go、codex_backend.go …） | 13352 | 源码 | - |
+| claude*（23 个：claude_cache.go、claude_clones.go、claude_discovery.go …） | 14242 | 源码 | - |
+| search*（18 个：search.go、search_api.go、search_archive.go …） | 6913 | 源码 | - |
+| artifacts*（14 个：artifacts_api.go、artifacts_assets.go、artifacts_comments.go …） | 6005 | 源码 | - |
+| gemini*（10 个：gemini.go、gemini_budget_level.go、gemini_free_objects.go …） | 4145 | 源码 | - |
+| hub*（10 个：hub_ask.go、hub_code.go、hub_events.go …） | 3644 | 源码 | - |
+| image*（10 个：image_cap.go、image_detail.go、image_fetch_guard.go …） | 3162 | 源码 | - |
+| draw*（8 个：draw.go、draw_dashscope.go、draw_minimax.go …） | 4455 | 源码 | - |
+| key*（7 个：key_aliases.go、key_limit.go、key_models.go …） | 2070 | 源码 | - |
+| speech*（7 个：speech.go、speech_codex.go、speech_dashscope.go …） | 1739 | 源码 | - |
+| video*（7 个：video.go、video_busy.go、video_dashscope.go …） | 3260 | 源码 | - |
+| browser*（6 个：browser.go、browser_diff.go、browser_one.go …） | 2229 | 源码 | - |
+| client*（6 个：client_device.go、client_fwd.go、client_ip.go …） | 814 | 源码 | - |
+| https*（6 个：https.go、https_local.go、https_trust_darwin.go …） | 889 | 源码 | - |
+| reasoning*（6 个：reasoning_carry.go、reasoning_content.go、reasoning_included.go …） | 1797 | 源码 | - |
+| body*（5 个：body_cap.go、body_from.go、body_has.go …） | 1372 | 源码 | - |
+| remote*（5 个：remote_delta.go、remote_dict.go、remote_magpie.go …） | 1737 | 源码 | - |
+| responses*（5 个：responses.go、responses_compact.go、responses_enum.go …） | 4789 | 源码 | - |
+| tool*（5 个：tool_args_cr.go、tool_blocks_paired.go、tool_images.go …） | 2700 | 源码 | - |
+| anthropic*（4 个：anthropic.go、anthropic_as_sent.go、anthropic_delta.go …） | 4586 | 源码 | - |
+| chat*（4 个：chat.go、chat_call_ids.go、chat_text_parts.go …） | 3095 | 源码 | - |
+| chatpage*（4 个：chatpage.go、chatpage_messages.go、chatpage_packed.go …） | 1506 | 源码 | - |
+| copilot*（4 个：copilot_gemini_required.go、copilot_gemini_schema.go、copilot_gemini_shapes.go …） | 960 | 源码 | - |
+| cpu*（4 个：cpu.go、cpu_other.go、cpu_unix.go …） | 195 | 源码 | - |
+| mcp*（4 个：mcp.go、mcp_ask.go、mcp_calls.go …） | 1029 | 源码 | - |
+| prompt*（4 个：prompt.go、prompt_image.go、prompt_reply.go …） | 3426 | 源码 | - |
+| session*（4 个：session_cap.go、session_parent.go、session_route.go …） | 1033 | 源码 | - |
+| thinking*（4 个：thinking_back.go、thinking_bound.go、thinking_needed.go …） | 674 | 源码 | - |
+| upstream*（4 个：upstream.go、upstream_said.go、upstream_stall.go …） | 1339 | 源码 | - |
+| advisor.go | 347 | 源码 | - |
+| advisor_serve.go | 470 | 源码 | - |
+| advisor_usage.go | 66 | 源码 | - |
+| archive.go | 367 | 源码 | - |
+| archive_bucket.go | 260 | 源码 | - |
+| archive_local.go | 219 | 源码 | - |
+| desktop.go | 1314 | 源码 | - |
+| desktop_list.go | 338 | 源码 | - |
+| desktop_subagent.go | 89 | 源码 | - |
+| effort_accounts.go | 211 | 源码 | - |
+| effort_clamp.go | 76 | 源码 | - |
+| effort_update.go | 321 | 源码 | - |
+| grok_integral.go | 423 | 源码 | - |
+| grok_namespace.go | 341 | 源码 | - |
+| grok_schema.go | 69 | 源码 | - |
+| listen.go | 33 | 源码 | - |
+| listen_other.go | 10 | 源码 | - |
+| listen_reuseport.go | 21 | 源码 | - |
+| live.go | 177 | 源码 | - |
+| live_content.go | 539 | 源码 | - |
+| live_rates.go | 107 | 源码 | - |
+| media_cost.go | 112 | 源码 | - |
+| media_group.go | 167 | 源码 | - |
+| media_route.go | 150 | 源码 | - |
+| mistral_chat.go | 92 | 源码 | - |
+| mistral_images.go | 94 | 源码 | - |
+| mistral_responses.go | 118 | 源码 | - |
+| own_addrs.go | 53 | 源码 | - |
+| own_ask.go | 43 | 源码 | - |
+| own_mcp.go | 251 | 源码 | - |
+| plugin_as_sent.go | 294 | 源码 | - |
+| … 其余 261 组 | | | |
+
+## 对外暴露的符号（613 个）
+
+- `RoundTrip`
+- `ServeHTTP`
+- `AccountsPath` —— AccountsPath lists every account and key of every provider, whether or
+- `Active` —— Active is one agent request in flight, as /v1/magpie/concurrency lists
+- `AdminPath` —— AdminPath is the management API: add, change and remove the providers,
+- `AdminLibrary` —— AdminLibrary reports whether rest, a path under AdminPath with its
+- `SetAdminHandler` —— SetAdminHandler sets the handler for the routes under AdminPath. The path
+- `AdminCode` —— AdminCode is the error code a key without Admin is refused with.
+- `AdvisorAgent` —— AdvisorAgent is the User-Agent of the advisor's requests magpie makes.
+- `Error`
+- `Affinity` —— Affinity is what the trace tells of a request's conversation and whether
+- `FlushSticks` —— FlushSticks is flushSticks, for magpie ending on a signal before the
+- `BenchmarkSaveSticks` —— A write of affinity.json with as many conversations as it keeps, each
+- `BenchmarkAnswered`
+- `OwnAgent` —— OwnAgent is the agent magpie's own requests are held as (nb5p on
+- `AgentConfigPath` —— AgentConfigPath makes an agent's config files for a computer magpie
+- `AgentConfig` —— AgentConfig makes the files for a request's body and answers the
+- `AgentPath` —— AgentPath is the prefix of a gateway address that names the agent
+- `AgentURL` —— AgentURL is the gateway at gw, as the agent id reaches it (AgentPath).
+- `AgySaved` —— AgySaved is the model agy on this machine is set to start on, as its
+- `AllowIPsEnv` —— AllowIPsEnv names the environment variable that sets the list, in place
+- `AllowIPs` —— AllowIPs is the allow list in force, as written, and whether
+- `AllowedFrom` —— AllowedFrom: a request from a may reach magpie under the allow list —
+- `KeepsOut` —— KeepsOut: the allow list list would refuse r, a request that came in
+- `AllowGuard` —— AllowGuard refuses a request from an address the allow list leaves out,
+- `MarshalJSON` —— MarshalJSON writes a thinking block's text even when it is empty.
+- `AntigravityFormat` —— AntigravityFormat is the /v1/models format Antigravity's app reads as its
+- `AntigravityStart` —— AntigravityStart is the model Antigravity's app is set to start on
+- `AntigravityStartWSL` —— AntigravityStartWSL is AntigravityStart for the app in WSL mode: the
+- `AntigravityMenuMax` —— AntigravityMenuMax is how many of a gateway's models Antigravity's app
+- `AntigravityMenuModels` —— AntigravityMenuModels is how many models the app's menu takes:
+- `AntigravityUnleveled` —— AntigravityUnleveled are the models the app's menu lists once by their
+- `AntigravityModel` —— AntigravityModel is the id Antigravity's app is started on for ref, a
+- `Putter` —— Putter is a bucket the archive is written to.
+- `ArchiveBucket` —— ArchiveBucket is the bucket the archive goes to, and false when there is
+- `ArchiveHeader` —— ArchiveHeader carries a call's archive id on its response.
+- `ArchiveName` —— ArchiveName is where the archive keeps the call named "<date>/<id>",
+- `Archived` —— Archived is a call as the archive keeps it.
+- `ArchivePart` —— ArchivePart is one way of a call: the request, or the response.
+- `ArchiveError` —— ArchiveError is the last upload's failure, and when; "" once one after
+- … 其余 573 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/artifact` ← `github.com/yetone/magpie/internal/artifact`
+- `internal/awake` ← `github.com/yetone/magpie/internal/awake`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/bridgesid` ← `github.com/yetone/magpie/internal/bridgesid`
+- `internal/browserext` ← `github.com/yetone/magpie/internal/browserext`
+- `internal/budget` ← `github.com/yetone/magpie/internal/budget`
+- `internal/capre` ← `github.com/yetone/magpie/internal/capre`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/claudeseal` ← `github.com/yetone/magpie/internal/claudeseal`
+- `internal/claudetui` ← `github.com/yetone/magpie/internal/claudetui`
+- `internal/clientapp` ← `github.com/yetone/magpie/internal/clientapp`
+- `internal/coderun` ← `github.com/yetone/magpie/internal/coderun`
+- `internal/codexcat` ← `github.com/yetone/magpie/internal/codexcat`
+- `internal/codexrelay` ← `github.com/yetone/magpie/internal/codexrelay`
+- `internal/codexsummary` ← `github.com/yetone/magpie/internal/codexsummary`
+- `internal/desktopdir` ← `github.com/yetone/magpie/internal/desktopdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/egress` ← `github.com/yetone/magpie/internal/egress`
+- `internal/fasttools` ← `github.com/yetone/magpie/internal/fasttools`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/gwbudget` ← `github.com/yetone/magpie/internal/gwbudget`
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/gwtool` ← `github.com/yetone/magpie/internal/gwtool`
+- `internal/h264` ← `github.com/yetone/magpie/internal/h264`
+- `internal/imgmask` ← `github.com/yetone/magpie/internal/imgmask`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/mailbox` ← `github.com/yetone/magpie/internal/mailbox`
+- `internal/masking` ← `github.com/yetone/magpie/internal/masking`
+- `internal/maskrec` ← `github.com/yetone/magpie/internal/maskrec`
+- `internal/mcpauth` ← `github.com/yetone/magpie/internal/mcpauth`
+- `internal/mcpauth/mcpauthtest` ← `github.com/yetone/magpie/internal/mcpauth/mcpauthtest`
+- `internal/memdistill` ← `github.com/yetone/magpie/internal/memdistill`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/middleware` ← `github.com/yetone/magpie/internal/middleware`
+- `internal/mtls` ← `github.com/yetone/magpie/internal/mtls`
+- `internal/netguard` ← `github.com/yetone/magpie/internal/netguard`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/oidc` ← `github.com/yetone/magpie/internal/oidc`
+- `internal/oidc/oidctest` ← `github.com/yetone/magpie/internal/oidc/oidctest`
+- `internal/omarchy` ← `github.com/yetone/magpie/internal/omarchy`
+- `internal/otlp` ← `github.com/yetone/magpie/internal/otlp`
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/ramuse` ← `github.com/yetone/magpie/internal/ramuse`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/routes` ← `github.com/yetone/magpie/internal/routes`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/sigv4` ← `github.com/yetone/magpie/internal/sigv4`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+- `internal/usageapi` ← `github.com/yetone/magpie/internal/usageapi`
+- `internal/wslrun` ← `github.com/yetone/magpie/internal/wslrun`
+- `internal/zipzstd` ← `github.com/yetone/magpie/internal/zipzstd`
+- `internal/zstdidle` ← `github.com/yetone/magpie/internal/zstdidle`
+
+外部依赖：
+- `github.com/coder/websocket`
+- `github.com/gen2brain/h265/heic`
+- `github.com/klauspost/compress/zstd`
+- `github.com/santhosh-tekuri/jsonschema/v6`
+- `github.com/tidwall/gjson`
+- `golang.org/x/image/draw`
+- `golang.org/x/image/font`
+- `golang.org/x/image/font/basicfont`
+- `golang.org/x/image/math/fixed`
+- `golang.org/x/image/webp`
+- `golang.org/x/net/dns/dnsmessage`
+- `golang.org/x/net/html`
+- `golang.org/x/net/html/charset`
+- `golang.org/x/net/http2`
+- `golang.org/x/net/http2/hpack`
+- `golang.org/x/sys/unix`
+- `golang.org/x/text/unicode/norm`
+- `gopkg.in/yaml.v3`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/browsermcp`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gatewaymode`
+- `internal/gui`
+- `internal/imagemcp`
+- `internal/library`
+- `internal/settingsapi`
+- `internal/settingsmcp`
+- `internal/tui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gateway` 是 magpie 的 HTTP 网关核心：把各厂商 API 统一接进来，路由、协议转换、鉴权、限流、归档、搜索与各类插件扩展点都在这里落地。
+
+## 目录职责
+这是仓库最大的目录（2500+ 文件），按前缀分工：`codex*`/`claude*`/`anthropic*`/`responses*`/`gemini*` 等按 agent 协议实现请求/响应转换与缓存，`search*`/`artifacts*` 是搜索与产物 API，`chat*`/`chatpage*` 处理会话页，`key*`/`session*` 管密钥与会话，`upstream_*`/`http*` 管上游连接；`listen*.go` 解决端口监听（含 reuseport），`advisor*.go`、`desktop*.go`、`archive*.go` 是顾问、桌面端与归档。613 个导出符号中 `AccountsPath`、`AdminPath`、`AllowIPs`、`AllowGuard` 等是 API 面与白名单旋钮；它同时是 P3 插件点（budget/middleware/tool）的消费方。
+
+## 上下游语义
+上游几乎覆盖整个 internal（access、provider、catalog、settings、plugin、gwmw/gwtool/gwbudget 等几十个），把密钥、模型目录、设置和插件能力拼成完整网关。下游 `internal/agent`、`internal/gui`、`internal/cli`、`internal/tui`、`internal/gatewaymode`、`internal/library`、`internal/imagemcp`、`internal/settingsapi`、`internal/browsermcp` 等通过它发请求或托管页面；它本身也持有供别的 magpie 连接的路由。
+
+## 阅读建议
+不要试图通读。先按关注点定位文件族：请求入口看 `listen*.go` 与 `chat.go`/`claude*.go`，鉴权看 `key*` 与 `access` 上游，扩展点看 `gwbudget`/`gwmw`/`gwtool` 三个小目录如何被引用。文件头注释和符号名比行号更可靠。
+<!-- AI:END -->

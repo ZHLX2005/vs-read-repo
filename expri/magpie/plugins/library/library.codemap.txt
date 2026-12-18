@@ -1,0 +1,47 @@
+# 目录 codemap：plugins/library
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| library.go | 31 | 源码 | Package library is the Library page: instructions, MCP servers, skills and hook… |
+
+## 对外暴露的符号（1 个）
+
+- `Settings` —— Settings are the page's settings, at their defaults. Hide is the page's
+
+## 上游依赖（本目录用到谁）
+
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Library 页插件：把 instructions、MCP server、skills、hooks 等「一次维护、所有 agent 共享」的东西集中成一页。
+
+## 目录职责
+
+`library.go`（31 行）。`Settings` 只有一个 `Hide` 字段（json `hide`）：读者从页面上隐藏掉的 tab id，逗号分隔（instructions、memory、mcp、skills、hooks、env、subagents、commands、rules、plugins、rtk、bili、ctxmode、pi）。注释说得很清楚：`Hide` 只是「窗口自己的事」——隐藏不等于停用，agent 仍然拿到那些内容。`Manifest` 要求 `window`，并且只要它还向 agent 提供任何东西就保持开启。
+
+## 上下游语义
+
+上游：`internal/library`（真正的数据与注入逻辑）、`internal/pluginrt`。下游只有 `plugins/all`。真正的「把内容给 agent」发生在 `internal/library` 与各 agent 的接入逻辑里；本目录只声明页面与一个显示偏好，所以调 bug 时要先分清「页面不显示」还是「agent 没拿到」。
+
+## 阅读建议
+
+31 行一遍读完，重点看 `Hide` 的长注释（它列全了所有 tab id，等于本页目录）；然后去 `internal/library` 看内容如何生成与注入。改显示偏好只动 `Settings`，别试图在这里做过滤。
+<!-- AI:END -->

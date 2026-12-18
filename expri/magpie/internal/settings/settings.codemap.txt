@@ -1,0 +1,146 @@
+# 目录 codemap：internal/settings
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：74｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| accounts.go | 59 | 源码 | - |
+| allowips.go | 65 | 源码 | - |
+| bark.go | 41 | 源码 | - |
+| chatpush.go | 145 | 源码 | - |
+| claudecode.go | 31 | 源码 | - |
+| clockzone.go | 180 | 源码 | - |
+| clone.go | 228 | 源码 | - |
+| masking.go | 61 | 源码 | - |
+| migrate.go | 71 | 源码 | - |
+| name.go | 36 | 源码 | - |
+| origins.go | 90 | 源码 | - |
+| otel.go | 92 | 源码 | - |
+| proxies.go | 407 | 源码 | - |
+| sameas.go | 62 | 源码 | - |
+| settings.go | 4453 | 源码 | Package settings keeps the few preferences the desktop app has: which palette t… |
+| timezone.go | 59 | 源码 | - |
+| updatehook.go | 30 | 源码 | - |
+| 测试文件（57 个：accounts_parsed_once_test.go、agents_here_test.go、agy_subagent_test.go …） | 4094 | 测试 | - |
+
+## 对外暴露的符号（67 个）
+
+- `AccountDiscoveryOff` —— AccountDiscoveryOff is whether magpie leaves agents' sign-ins unread
+- `AccountDiscoveryOffIn` —— AccountDiscoveryOffIn is AccountDiscoveryOff with the settings already
+- `KeychainOff` —— KeychainOff is whether magpie leaves the system's keychain alone for
+- `SplitAllowIPs` —— SplitAllowIPs splits MAGPIE_ALLOW_IPS ("1.2.3.4,10.0.0.0/8 2001:db8::/32")
+- `ParseAllowIP` —— ParseAllowIP reads one entry of the gateway's allow list: an IP address
+- `CleanAllowIPs` —— CleanAllowIPs checks each entry of an allow list and writes it in one
+- `CheckBark` —— CheckBark says what is wrong with a Bark server ("" is the app's own,
+- `CheckTelegram` —— CheckTelegram says what is wrong with a Telegram bot's token and chat
+- `TelegramAPIDefault` —— TelegramAPIDefault is Telegram's own Bot API server, the one an empty
+- `NormalTelegramAPI` —— NormalTelegramAPI is a Bot API server as it is kept: trimmed, with no
+- `CheckTelegramAPI` —— CheckTelegramAPI says what is wrong with a Bot API server's address (""
+- `CheckDiscord` —— CheckDiscord says what is wrong with a Discord webhook address ("" is
+- `CheckPushover` —— CheckPushover says what is wrong with a Pushover application's API token
+- `CheckDingTalk` —— CheckDingTalk says what is wrong with a DingTalk robot's webhook address
+- `CheckServerChan` —— CheckServerChan says what is wrong with a ServerChan SendKey ("" is
+- `ClaudeCodeDownloadOff` —— ClaudeCodeDownloadOff is whether magpie leaves Claude Code undownloaded
+- `ClockCodexWarmOf` —— ClockCodexWarmOf is the ClockZones key of a ChatGPT account's own time
+- `ClockClaudeWarmOf` —— ClockClaudeWarmOf is the ClockZones key of a Claude account's own time
+- `CheckinKey` —— CheckinKey is the key of the check-in by (WorkBuddyCheckin.By: ""
+- `ClockCheckinOf` —— ClockCheckinOf is the ClockZones key of one check-in's own time of day
+- `ClockIn` —— ClockIn is the zone the times of day key names are read in: the one
+- `SetClockZone` —— SetClockZone keeps zone (an IANA name) as the one key's times of day
+- `ClocksSetIn` —— ClocksSetIn is the settings page's save, s, over cur: cur's zones, and
+- `Migrate` —— Migrate carries the files of an install that predates the name over:
+- `NameEnv` —— NameEnv names this magpie where Settings doesn't (Name): a Docker or
+- `NameMost` —— NameMost is how many characters Name keeps: enough for a tab's title.
+- `CleanName` —— CleanName is name as Name keeps it: one line, its spaces collapsed,
+- `EnvName` —— EnvName is MAGPIE_NAME, cleaned as Name is.
+- `InstanceName` —— InstanceName is what this magpie is called: the Name set in Settings,
+- `CleanOrigins` —— CleanOrigins is the web origins a user typed for CORSOrigins, as a
+- `OTel` —— OTel is the optional OTLP/HTTP metadata export. Endpoint is the base URL,
+- `Check`
+- `OTelExport` —— OTelExport applies explicit MAGPIE_OTEL_* overrides without changing the
+- `NamedProxy` —— NamedProxy is a proxy the user keeps once, by name, and picks wherever a
+- `IsGroup` —— IsGroup is whether the proxy is a failover group of saved proxies.
+- `IsSSH` —— IsSSH is whether the proxy is an SSH server magpie tunnels through; a
+- `Equal` —— Equal is whether p and q are the same, every field.
+- `GroupMembers` —— GroupMembers is the saved proxies of all that the group g lists, in its
+- `GroupMember` —— GroupMember is the member a request through the group g takes now, of
+- `IsSSHAddress` —— IsSSHAddress is whether a proxy address is an ssh:// one.
+- … 其余 27 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/capre` ← `github.com/yetone/magpie/internal/capre`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/fonts` ← `github.com/yetone/magpie/internal/fonts`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/access`
+- `internal/agent`
+- `internal/backup`
+- `internal/browserext`
+- `internal/budget`
+- `internal/claudecode`
+- `internal/cli`
+- `internal/codexcat`
+- `internal/codexrelay`
+- `internal/davsync`
+- `internal/egress`
+- `internal/gateway`
+- `internal/gatewaymode`
+- `internal/ghtoken`
+- `internal/groupshare`
+- `internal/gui`
+- `internal/imagemcp`
+- `internal/imgmask`
+- `internal/library`
+- `internal/libshare`
+- `internal/masking`
+- `internal/mcpauth`
+- `internal/middleware`
+- `internal/netproxy`
+- `internal/oidc`
+- `internal/otlp`
+- `internal/pii`
+- `internal/plugin`
+- `internal/proc`
+- `internal/profile`
+- … 另有 16 个
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/settings` 是 magpie 桌面端的偏好设置中心：用 `~/.config/magpie/settings.json` 保存主题、语言、代理、隐私、提醒等少量用户选择，其余知识都从 agent 自身文件派生。
+
+## 目录职责
+
+`settings.go`（4453 行）是核心，定义 `Settings` 结构与大量常量/校验列表：`Themes`/`Contrast`/`Langs`/`Currencies`、`CodexOpens`/`CodexClients`/`CodexServiceTiers`、`NameEnv`/`EnvName`/`InstanceName`、`OTel` 导出配置、`NamedProxy` 及 `IsGroup`/`IsSSH`/`GroupMembers`，还有 `ClockZones` 时区表与 `Migrate`/`Clone` 兼容逻辑。周边文件各管一摊：`proxies.go`（407 行，代理与故障转移组）、`clockzone.go`（180 行，按 IANA 时区设置每日提醒时刻）、`chatpush.go`（Bark/Telegram/Discord/Pushover/钉钉/Server 酱推送校验）、`allowips.go`（`MAGPIE_ALLOW_IPS` 解析/规范化）、`origins.go`（CORS 来源）、`otel.go`、`masking.go`、`accounts.go`、`name.go`、`timezone.go`、`sameas.go`、`updatehook.go`。57 个测试文件覆盖设置读写与校验。包注释点明：缺少配置文件时主题与语言都「跟随系统」。
+
+## 上下游语义
+
+上游 `internal/appdir`（定位配置文件）、`internal/edit`/`internal/lastgood`/`internal/steady`（安全读写）、`internal/redact`（隐私字段）、`internal/catalog`/`internal/fonts`/`internal/capre`/`internal/lazyre`（语言、字体、正则）、`internal/filememo`、`internal/testenv`。下游几乎全仓：`internal/gateway`、`internal/gui`、`internal/cli`、`internal/agent`、`internal/plugin`、`internal/profile`、`internal/provider`、`internal/settingsapi`/`settingsmcp`、`internal/masking` 等，是设置事实的唯一来源。
+
+## 阅读建议
+
+先读 `settings.go` 包注释与 `Settings` 结构，确认哪些字段是「偏好」、哪些派生自 agent；再看 `Shared()` 的访问方式与 `Save` 路径；代理相关进 `proxies.go`，推送校验进 `chatpush.go`，页面写入路径看 `internal/settingsapi.Apply`。改字段时务必同步 `settingsapi.Keys` 与 Choices，否则 CLI/MCP 不认。
+<!-- AI:END -->

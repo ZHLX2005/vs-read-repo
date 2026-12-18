@@ -1,0 +1,161 @@
+# 目录 codemap：internal/update
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：116｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| swap*（4 个：swap_darwin.go、swap_other.go、swap_unix.go …） | 92 | 源码 | - |
+| cli_path.go | 425 | 源码 | - |
+| cli_path_other.go | 90 | 源码 | - |
+| cli_path_windows.go | 75 | 源码 | - |
+| com.go | 198 | 源码 | - |
+| com_embed_windows_amd64.go | 14 | 源码 | - |
+| com_embed_windows_arm64.go | 14 | 源码 | - |
+| elevate_other.go | 16 | 源码 | - |
+| elevate_script.go | 60 | 源码 | - |
+| elevate_windows.go | 128 | 源码 | - |
+| install.go | 531 | 源码 | - |
+| install_other.go | 20 | 源码 | - |
+| install_windows.go | 173 | 源码 | - |
+| shellfn.go | 254 | 源码 | - |
+| shellfn_other.go | 49 | 源码 | - |
+| shellfn_windows.go | 91 | 源码 | - |
+| attest.go | 326 | 源码 | - |
+| attest_root.json | 2 | 配置 | - |
+| predecessor_other.go | 14 | 源码 | - |
+| predecessor_windows.go | 185 | 源码 | - |
+| proc_unix.go | 42 | 源码 | - |
+| proc_windows.go | 68 | 源码 | - |
+| readonly_darwin.go | 11 | 源码 | - |
+| readonly_other.go | 6 | 源码 | - |
+| admin.go | 107 | 源码 | - |
+| apiroute.go | 103 | 源码 | - |
+| behind.go | 143 | 源码 | - |
+| blocked.go | 279 | 源码 | - |
+| fallback.go | 281 | 源码 | - |
+| fetched.go | 80 | 源码 | - |
+| hook.go | 224 | 源码 | - |
+| image.go | 18 | 源码 | - |
+| launcher.go | 138 | 源码 | - |
+| launchservices.go | 58 | 源码 | - |
+| mirror.go | 156 | 源码 | - |
+| notes.go | 440 | 源码 | - |
+| packaged.go | 321 | 源码 | - |
+| patch.go | 198 | 源码 | - |
+| push.go | 239 | 源码 | - |
+| relink.go | 90 | 源码 | - |
+| retire.go | 147 | 源码 | - |
+| signed.go | 103 | 源码 | - |
+| slow.go | 84 | 源码 | - |
+| source.go | 21 | 源码 | - |
+| update.go | 1852 | 源码 | Package update keeps magpie current. Builds are published as GitHub releases of… |
+| upstream.go | 247 | 源码 | - |
+| 测试文件（67 个：admin_test.go、apiroute_test.go、aside_test.go …） | 10265 | 测试 | - |
+
+## 对外暴露的符号（152 个）
+
+- `ErrCanceled` —— ErrCanceled is the administrator's password prompt dismissed.
+- `ErrNoAdmin` —— ErrNoAdmin is no administrator to be had: the system has no prompt for
+- `NeedsAdmin` —— NeedsAdmin reports whether err is magpie not being allowed to change the
+- `CanElevate` —— CanElevate reports whether this system can ask for the administrator's
+- `Stuck` —— Stuck says why the app at bundle cannot be replaced where it is, or ""
+- `AsAdmin` —— AsAdmin runs a shell script as root, after the system's password prompt,
+- `ShellQuote` —— ShellQuote quotes s for /bin/sh.
+- `Error`
+- `Unwrap`
+- `Quiet` —— Quiet is how long a dismissal of the pill holds: the Stable channel's
+- `Behind` —— Behind is what is kept of being behind, for the version running (Base).
+- `ReadBehind` —— ReadBehind is the note for current.
+- `NoteBehind` —— NoteBehind notes that latest is out while current runs: an urgent latest
+- `NoteUrgent` —— NoteUrgent notes that version, newer than current, is urgent.
+- `QuietAgain` —— QuietAgain starts the quiet over: the pill was dismissed.
+- `Unhush` —— Unhush lifts a dismissal: Settings' Show again.
+- `Lit` —— Lit is whether the pill may light at now: it was never dismissed, the
+- `UrgentIn` —— UrgentIn is whether a release's notes mark it urgent, as the site reads
+- `BlockedError` —— BlockedError is a new version that couldn't be started on this computer.
+- `Policy` —— Policy is whether Windows' code integrity refused the program: Smart App
+- `Blocked` —— Blocked is a version this computer refused to start, and why.
+- `NoteBlocked` —— NoteBlocked notes that version couldn't start here.
+- `ReadBlocked` —— ReadBlocked is the version noted as refused here, while it is newer
+- `ClearBlocked` —— ClearBlocked forgets the note: the version started after all.
+- `Respawn` —— Respawn starts this program again with the arguments it was started
+- `CLIShell` —— CLIShell is one shell's `magpie`.
+- `CLI` —— CLI is what `magpie` runs in a terminal opened now.
+- `ReadCLI` —— ReadCLI says what `magpie` runs in each shell. It asks each shell for its
+- `AddCLI` —— AddCLI puts this app's magpie on the PATH: of every shell whose PATH has
+- `Program` —— Program is this magpie by a path that stays put: what a link, or an
+- `ComEnv` —— ComEnv is set by magpie.com for the app it runs: the standard handles it
+- `EnsureCompanion` —— EnsureCompanion writes the magpie.com that runs exe beside it when a
+- `RoundTrip`
+- `CanRunElevated` —— CanRunElevated reports whether RunElevated can ask for an
+- `RunElevated` —— RunElevated is Windows' alone.
+- `ExitError` —— ExitError is a command RunElevated ran that ended with a code other
+- `FetchEvery` —— FetchEvery is the least time between two downloads nobody clicked for.
+- `FetchedAt` —— FetchedAt is when an update was last downloaded, zero for never or a
+- `NoteFetched` —— NoteFetched keeps at as when an update was last downloaded.
+- `FetchOpen` —— FetchOpen is whether a download nobody clicked for may start at now,
+- … 其余 112 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/rosetta` ← `github.com/yetone/magpie/internal/rosetta`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update/delta` ← `github.com/yetone/magpie/internal/update/delta`
+- `internal/winarm` ← `github.com/yetone/magpie/internal/winarm`
+
+外部依赖：
+- `github.com/klauspost/compress/zstd`
+- `github.com/sigstore/sigstore-go/pkg/bundle`
+- `github.com/sigstore/sigstore-go/pkg/fulcio/certificate`
+- `github.com/sigstore/sigstore-go/pkg/root`
+- `github.com/sigstore/sigstore-go/pkg/verify`
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/autostart`
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/plugin`
+- `internal/provider`
+- `internal/stats`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+magpie 的自更新引擎：从 `usemagpie.ai/api/latest`（背后是 GitHub release `yetone/magpie-releases`）取最新版本清单，校验 SHA-256 与 sigstore 签名，下载整包或 delta 补丁替换自身，并把「落后了 / 被系统拦了 / 多久没查」这些状态落盘供 UI 提示。
+
+## 目录职责
+
+核心是 `update.go`（1852 行，Release/Fetch/Install 主流程）；`install.go` 与 `install_windows.go` 负责替换正在运行的程序；`attest.go` 加 `attest_root.json` 用 sigstore-go 校验发布签名；`cli_path.go` 与 `shellfn.go` 把 `magpie` 命令写进各 shell 的 PATH；`com.go` 与 `EnsureCompanion` 在 Windows 旁写 `magpie.com` 启动器；`admin.go` 与 `elevate_*.go` 处理 UAC/sudo 提权。提示状态分散在 `behind.go`（Behind/NoteBehind/Quiet/Unhush）、`blocked.go`（BlockedError/Policy/NoteBlocked）、`fetched.go`（FetchEvery/FetchedAt/FetchOpen）与 `notes.go`。关键旋钮：`Site`/`Feed()` 与 `MAGPIE_UPDATE_FEED` 环境变量、`FetchEvery` 后台下载最小间隔、`Quiet` 忽略时长、`attest.go` 的信任根。
+
+## 上下游语义
+
+上游都是「环境事实」类小包：`internal/appdir` 定位数据目录、`internal/settings` 读写设置、`internal/source` 与 `internal/netproxy` 处理代理与下载源、`internal/proc` 管理进程、`internal/rosetta` 与 `internal/winarm` 判断转译环境（决定拉 x64 还是 arm64 包）、`internal/update/delta` 提供补丁。下游：`internal/gui` 的设置页与更新提示、`internal/cli` 的 `magpie update`，以及 `internal/agent`、`internal/autostart`、`internal/library`、`internal/plugin`、`internal/provider`、`internal/stats`、`internal/uninstall` 用到版本号或 CLI 位置。
+
+## 阅读建议
+
+先看 `update.go` 顶部注释和 `Feed()`/`Release`，理解「清单→校验→下载→替换」四拍；再读 `install.go` 与 `install_windows.go` 的落盘细节、`attest.go` 的签名门槛；然后读提示 pill 的四个状态文件（behind/blocked/fetched/notes），最后按平台读 `_windows`/`_darwin`/`_other` 变体。改行为优先动常量（`FetchEvery`、`Quiet`、`Site`），别改签名校验。
+<!-- AI:END -->

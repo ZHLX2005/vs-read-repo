@@ -1,0 +1,60 @@
+# 目录 codemap：internal/update/delta
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| delta.go | 358 | 源码 | Package delta is what an update's patches are made of and applied with: a relea… |
+| 测试文件（1 个：delta_test.go …） | 325 | 测试 | - |
+
+## 对外暴露的符号（10 个）
+
+- `ManifestName` —— ManifestName is the release file that lists its patches.
+- `Manifest` —— Manifest lists a release's patches.
+- `Patch` —— Patch is one patch of a release: it makes Asset's file (or, with Tree,
+- `FileName` —— FileName is the name of the release file holding the patch from from's
+- `Find` —— Find is the patch in m that makes asset out of a file whose SHA-256 is
+- `MaxWindow` —— MaxWindow bounds the window a patch may ask Apply to keep, which is
+- `Apply` —— Apply writes what patch makes out of base to w.
+- `TreeOf` —— TreeOf is the Tree of the app folder dir.
+- `TreeOfZip` —— TreeOfZip is the Tree of the app in the zip at name, a release's
+- `Unpack` —— Unpack writes the Tree in r as the folder dir, which must not exist yet.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `github.com/klauspost/compress/zstd`
+
+## 下游引用者（谁在用本目录）
+
+- `build/delta`
+- `internal/update`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/update` 的补丁层：把「上一版文件」当作 zstd 字典（`zstd -19 --long --patch-from`），用一个几 MB 的补丁代替 50–115 MB 的整包，让老版本 magpie 只下差量就能升到新版。
+
+## 目录职责
+
+全部实现集中在 `delta.go`（358 行）。`Manifest`/`ManifestName` 读发布里的补丁清单，列出每个补丁针对的文件、来源与产物的 SHA-256；`Patch`/`Find` 选择并校验补丁；`Apply` 把补丁写进 `io.Writer`；macOS 的 app 是文件夹，补丁以 `Tree`（文件首尾相接成一个流）处理，`TreeOf`/`TreeOfZip` 取树、`Unpack` 把树写回目录。`MaxWindow` 限制补丁可要求的窗口大小。这里没有任何配置项，参数全部随发布走。
+
+## 上下游语义
+
+本目录没有项目内上游——只依赖 `klauspost/compress/zstd`，刻意保持自足，方便发布构建复用。下游有两个：`build/delta`（发布作业里造补丁，跑 `zstd --patch-from`）和 `internal/update`（下载并 `Apply`，再拿结果的 SHA-256 对照签名过的 `SHA256SUMS`）。delta 本身不信任任何输入，校验责任在调用方。
+
+## 阅读建议
+
+先读 `delta.go` 的包注释，它把「为什么用补丁、补丁长什么样、信任边界在哪」讲完了；再看 `Apply`（解码）与 `TreeOf`/`Unpack`（macOS 目录的两种形态）；最后看 `Manifest`/`Find` 理解清单格式。想对照造补丁的一端，去 `build/delta` 看发布脚本。
+<!-- AI:END -->

@@ -1,0 +1,56 @@
+# 目录 codemap：internal/netproxy/sshtest
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| sshtest.go | 260 | 源码 | Package sshtest is an SSH server on loopback for tests of magpie's SSH proxy: i… |
+
+## 对外暴露的符号（7 个）
+
+- `Server` —— Server is one SSH server a test stood up; it ends with the test.
+- `Options` —— Options are who may log in and what a channel opened through the
+- `NewKey` —— NewKey is a new ed25519 private key: the signer, and the key as an
+- `Start` —— Start stands the server up on 127.0.0.1.
+- `Close` —— Close ends the server's listener and leaves its connections up: a
+- `Targets` —— Targets is the host:port of every channel opened through the server.
+- `Logins` —— Logins is how many logins the server let in.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/crypto/ssh`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/netproxy`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/notices`、`internal/otlp` 与 `internal/omarchy` 是三个面向运行环境的功能模块：分别承载第三方声明、OpenTelemetry 导出，以及 Omarchy 桌面环境的集成。
+
+## 目录职责
+
+`notices/notices.go` 只有 9 行，导出变量 `Text`（即 THIRD_PARTY_NOTICES），由 main 包注入。`otlp/otel.go` 等 `otel*` 文件实现 exporter（`Exporter`、`StartOTel`、`Serve`、`New`，配置 `OTelEvery`、`Bodies`），`request.go` 提供 `RoundTrip`，把网关请求、ledger 用量与 agent 会话观察以 OTLP 发出；`Begin`/`End`/`Attempt` 记录 span。`omarchy/omarchy.go` 检测并适配 Omarchy 桌面（`Detect`、`Theme`、`ThemeDir`、`Vars`、`WidgetID`、`AddWidget`、`KeepWidget`），`hypr.go`/`niri.go`/`umbriel.go` 处理三种合成器下的面板定位（`PanelAt`、`NiriPanel`、`UmbrielPanel`），`widget.go` 管理状态栏部件。
+
+## 上下游语义
+
+`notices` 被根包、`cli`、`gui` 引用以展示第三方声明；`otlp` 上游是 `internal/usage`、`sessions`、`catalog`、`netproxy`、`redact`、`settings`，下游 `internal/gateway` 与 `plugins/otel` 使用；`omarchy` 上游 `appdir`/`proc`/`testenv`，下游 `gateway` 与 `gui` 用它定位下拉面板和读取主题色。
+
+## 阅读建议
+
+`notices.go` 一眼即可；`otlp` 先读 `otel.go` 的 `Exporter`/`Serve` 再看 `request.go` 的 `RoundTrip`；`omarchy` 先读 `omarchy.go` 的 `Detect`/`Theme`，再按合成器读 `hypr.go`/`niri.go`/`umbriel.go`。
+<!-- AI:END -->

@@ -1,0 +1,54 @@
+# 目录 codemap：internal/h264
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| bits.go | 80 | 源码 | - |
+| encode.go | 836 | 源码 | Package h264 makes small H.264 videos of screen pictures, in pure Go: Constrain… |
+| mp4.go | 104 | 源码 | - |
+| tables.go | 197 | 源码 | - |
+| 测试文件（1 个：encode_test.go …） | 179 | 测试 | - |
+
+## 对外暴露的符号（4 个）
+
+- `Encoder` —— An Encoder takes pictures of one size, each with how long it is shown,
+- `NewEncoder` —— NewEncoder is an encoder of w×h pictures at quantiser qp (0–51; lower is
+- `Add` —— Add encodes img, shown for ms milliseconds. A picture of another size
+- `MP4` —— MP4 is the pictures added so far as an MP4 file, its index first so a
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/image/font`
+- `golang.org/x/image/font/basicfont`
+- `golang.org/x/image/math/fixed`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/h264` 是纯 Go 的 H.264 编码器：把一组定尺寸的截图按各自显示时长编成可直接播放的 MP4，用于网关返回的视频结果。
+
+## 目录职责
+`encode.go`（836 行）是核心，`NewEncoder` 建一个编码 w×h 图片、量化参数 qp（0–51，越小越清晰）的 `Encoder`，`Add` 追加一帧并指定显示毫秒数（尺寸不符会报错），`MP4` 导出已加入帧的 MP4 文件并把索引放在前面便于流式播放；`bits.go` 做位流写入，`tables.go` 放量化/哈夫曼表，`mp4.go` 封装容器，`encode_test.go` 验证编码产物。外部只用了 x/image 的字体与 fixed 包（叠加文字用），不调用任何 C 编码器。
+
+## 上下游语义
+没有项目内上游。唯一的下游是 `internal/gateway`：视频生成接口把模型返回的逐帧图片转成 MP4 文件再放回响应，因此这里的质量与速度直接决定 `video*` 系列接口的产物大小与耗时。
+
+## 阅读建议
+先读 `encode.go` 头部的 Constrain 说明与 `Encoder`/`Add`/`MP4` 三个入口，再看 `mp4.go` 理解容器布局；调 qp 或帧时长前用 `encode_test.go` 的产物做一次实际播放验证。
+<!-- AI:END -->

@@ -1,0 +1,176 @@
+# 目录 codemap：internal/cli
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：328｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| library*（8 个：library_cli.go、library_native.go、library_plugin_cli.go …） | 3193 | 源码 | - |
+| claude*（5 个：claude_code_cli.go、claude_desktop_launch_cli.go、claude_launch_cli.go …） | 775 | 源码 | - |
+| model*（5 个：model_api_cli.go、model_cli.go、model_id_cli.go …） | 2589 | 源码 | - |
+| key*（4 个：key_access_key_cli.go、key_balance_cli.go、key_balance_token_cli.go …） | 400 | 源码 | - |
+| quota*（4 个：quota_action_cli.go、quota_cli.go、quota_refresh_cli.go …） | 1691 | 源码 | - |
+| serve*（4 个：serve_drain.go、serve_follow.go、serve_update.go …） | 524 | 源码 | - |
+| agent_config_cli.go | 134 | 源码 | - |
+| agent_fast_cli.go | 109 | 源码 | - |
+| agent_uninstall_cli.go | 102 | 源码 | - |
+| groups_cli.go | 1650 | 源码 | - |
+| groups_rules_cli.go | 256 | 源码 | - |
+| groups_share_cli.go | 230 | 源码 | - |
+| signals.go | 162 | 源码 | - |
+| signals_unix.go | 24 | 源码 | - |
+| signals_windows.go | 8 | 源码 | - |
+| start_cli.go | 129 | 源码 | - |
+| start_exec_unix.go | 12 | 源码 | - |
+| start_exec_windows.go | 27 | 源码 | - |
+| update_cli.go | 406 | 源码 | - |
+| update_find.go | 61 | 源码 | - |
+| update_progress.go | 204 | 源码 | - |
+| alert_other.go | 25 | 源码 | - |
+| alert_windows.go | 11 | 源码 | - |
+| data_cli.go | 137 | 源码 | - |
+| data_held_windows.go | 29 | 源码 | - |
+| exit_other.go | 10 | 源码 | - |
+| exit_windows.go | 22 | 源码 | - |
+| gui_off.go | 18 | 源码 | - |
+| gui_on.go | 84 | 源码 | - |
+| sessions_cli.go | 583 | 源码 | - |
+| sessions_search_cli.go | 355 | 源码 | - |
+| statusline_cli.go | 161 | 源码 | - |
+| statusline_codex.go | 235 | 源码 | - |
+| account_discovery_cli.go | 36 | 源码 | - |
+| accounts_cli.go | 1609 | 源码 | - |
+| artifacts_cli.go | 216 | 源码 | - |
+| autostart_cli.go | 40 | 源码 | - |
+| backup_cmd.go | 343 | 源码 | - |
+| budget_cli.go | 83 | 源码 | - |
+| builtin_cli.go | 105 | 源码 | - |
+| console_windows.go | 95 | 源码 | - |
+| cpu_cli.go | 202 | 源码 | - |
+| daemon_cli.go | 341 | 源码 | - |
+| endpoint_rate_cli.go | 74 | 源码 | - |
+| flags_cli.go | 116 | 源码 | - |
+| gateway_keys_cli.go | 1575 | 源码 | - |
+| goroutines_cli.go | 146 | 源码 | - |
+| healthcheck_cli.go | 108 | 源码 | - |
+| heap_cli.go | 185 | 源码 | - |
+| help_cli.go | 253 | 源码 | - |
+| https_cli.go | 190 | 源码 | - |
+| keys_cli.go | 72 | 源码 | - |
+| lan_cli.go | 133 | 源码 | - |
+| log_cli.go | 188 | 源码 | - |
+| main.go | 1350 | 源码 | Package cli is magpie's command line: every command, and the app, tray and TUI … |
+| mtls_cli.go | 156 | 源码 | - |
+| plugins_cli.go | 1058 | 源码 | - |
+| pool_cli.go | 273 | 源码 | - |
+| providers_cli.go | 3410 | 源码 | - |
+| search_cli.go | 374 | 源码 | - |
+| … 其余 13 组 | | | |
+
+## 对外暴露的符号（10 个）
+
+- `ServeHTTP`
+- `Write`
+- `String`
+- `Main` —— Main runs magpie with os.Args, at the version the build was stamped with.
+- `Error`
+- `Unwrap`
+- `PushAsset`
+- `TakePush`
+- `RoundTrip`
+- `Flush`
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/agentplug` ← `github.com/yetone/magpie/internal/agentplug`
+- `internal/androiddns` ← `github.com/yetone/magpie/internal/androiddns`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/applog` ← `github.com/yetone/magpie/internal/applog`
+- `internal/artifact` ← `github.com/yetone/magpie/internal/artifact`
+- `internal/autostart` ← `github.com/yetone/magpie/internal/autostart`
+- `internal/backup` ← `github.com/yetone/magpie/internal/backup`
+- `internal/browsermcp` ← `github.com/yetone/magpie/internal/browsermcp`
+- `internal/budget` ← `github.com/yetone/magpie/internal/budget`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/ccswitchlink` ← `github.com/yetone/magpie/internal/ccswitchlink`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/claudetui` ← `github.com/yetone/magpie/internal/claudetui`
+- `internal/coderun` ← `github.com/yetone/magpie/internal/coderun`
+- `internal/codexrelay` ← `github.com/yetone/magpie/internal/codexrelay`
+- `internal/daemon` ← `github.com/yetone/magpie/internal/daemon`
+- `internal/davsync` ← `github.com/yetone/magpie/internal/davsync`
+- `internal/desktopdir` ← `github.com/yetone/magpie/internal/desktopdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/fasttools` ← `github.com/yetone/magpie/internal/fasttools`
+- `internal/fx` ← `github.com/yetone/magpie/internal/fx`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/groupshare` ← `github.com/yetone/magpie/internal/groupshare`
+- `internal/gui` ← `github.com/yetone/magpie/internal/gui`
+- `internal/imagemcp` ← `github.com/yetone/magpie/internal/imagemcp`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/libc` ← `github.com/yetone/magpie/internal/libc`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/middleware` ← `github.com/yetone/magpie/internal/middleware`
+- `internal/mtls` ← `github.com/yetone/magpie/internal/mtls`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/notices` ← `github.com/yetone/magpie/internal/notices`
+- `internal/oidc` ← `github.com/yetone/magpie/internal/oidc`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/profile` ← `github.com/yetone/magpie/internal/profile`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/ramuse` ← `github.com/yetone/magpie/internal/ramuse`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/settingsapi` ← `github.com/yetone/magpie/internal/settingsapi`
+- `internal/shortcut` ← `github.com/yetone/magpie/internal/shortcut`
+- `internal/stats` ← `github.com/yetone/magpie/internal/stats`
+- `internal/termsafe` ← `github.com/yetone/magpie/internal/termsafe`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/tui` ← `github.com/yetone/magpie/internal/tui`
+- `internal/tuitools` ← `github.com/yetone/magpie/internal/tuitools`
+- `internal/uninstall` ← `github.com/yetone/magpie/internal/uninstall`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+外部依赖：
+- `github.com/charmbracelet/lipgloss`
+- `golang.org/x/sys/windows`
+- `golang.org/x/term`
+- `gopkg.in/yaml.v3`
+
+## 下游引用者（谁在用本目录）
+
+- ``
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/cli` 是 magpie 的命令行总入口：所有 `magpie <子命令>` 都在这里实现，同时负责启动 app、托盘、TUI、Web 面板和 `serve`。仓库根目录的 `main.go` 只调用 `cli.Main(version)`，因此这里是理解 magpie 功能全景的最佳入口：从命令分发能反推出每个子系统对外提供什么。
+
+## 目录职责
+
+328 个文件里，`main.go`（1350 行）是分发中枢：`Main` 解析全局参数、处理 `tui`/`web`/`serve`/`tray`/`gui` 等启动模式，再按子命令 switch 到各 `*_cli.go`。文件按领域成组：`providers_cli.go`（3410 行）管 provider 与模型选择，`gateway_keys_cli.go`（1575 行）管网关 key，`accounts_cli.go`（1609 行）管账号，`groups_cli.go`/`groups_rules_cli.go`/`groups_share_cli.go` 管分组共享。
+
+## 上下游语义
+
+它是全仓库依赖面最广的包：上游列出 55 个内部目录，从 `internal/provider`、`internal/settings`、`internal/agent`、`internal/gateway` 到 `internal/budget`、`internal/davsync`、`internal/edit`、`internal/update` 等——CLI 本质上把所有子系统装配成用户可见的命令。下游是仓库根 `main.go`（AUTO 段显示为空是因为根目录被解析成 `internal`，没把它算进来）。它既是插件式的最外层，也是终端用户真正接触的那一层。
+
+## 阅读建议
+
+先读 `main.go` 的 `Main` 与命令 switch（约 750–880 行），把子命令和文件的对应关系建立起来；再按你要做的事挑对应 `*_cli.go`，比如改模型选择看 `providers_cli.go`/`model_cli.go`，改网关 key 看 `gateway_keys_cli.go`，改同步看 `webdav`/`s3` 等命令；最后注意平台文件后缀 `_windows.go`/`_unix.go` 与 `gui_on/off` 的构建约束。这个目录很大，按命令入口跳转效率最高。
+<!-- AI:END -->

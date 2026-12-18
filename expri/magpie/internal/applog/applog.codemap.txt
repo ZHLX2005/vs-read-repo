@@ -1,0 +1,71 @@
+# 目录 codemap：internal/applog
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：9｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| crash_other.go | 14 | 源码 | - |
+| crash_windows.go | 78 | 源码 | - |
+| pid_unix.go | 25 | 源码 | - |
+| pid_windows.go | 56 | 源码 | - |
+| applog.go | 244 | 源码 | Package applog writes the desktop app's log to a file, as well as to stderr. Th… |
+| run.go | 327 | 源码 | - |
+| winevent.go | 80 | 源码 | - |
+| 测试文件（2 个：applog_test.go、run_test.go …） | 511 | 测试 | - |
+
+## 对外暴露的符号（10 个）
+
+- `Path` —— Path is where the desktop app writes its log.
+- `Current` —— Current is the log this process writes, or "" when it writes none (the
+- `Start` —— Start sends the standard logger's output, and a crash's trace, to the
+- `Stop` —— Stop sends the log to stderr alone again and closes the file: for
+- `Write` —— Write writes p to the log, rotating it first when p would take it past
+- `Close` —— Close closes the log; for tests.
+- `Running` —— Running marks this run as the app's, once it is the one that runs: a
+- `Quitting` —— Quitting logs that the app has begun to quit, and notes it in its
+- `Ended` —— Ended logs that this run ends, and why, and removes its marker; once a
+- `CrashedIn` —— CrashedIn says a run this start found ended without quitting crashed
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+- `internal/pii`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+桌面应用的文件日志：把标准 log 与崩溃栈写到 `appdir.Logs()/app.log`，按 5MiB 轮转，并能在下次启动时判断上次是否正常退出；它解决的是从 Finder、开始菜单或桌面启动时没有终端、日志无处可看的问题。
+
+## 目录职责
+
+`applog.go` 提供 `Path`、`Current`、`Start`/`Stop`、`Write`/`Close`：5MiB 时把 `app.log` 轮转为 `app.old.log`，最多保留两份；panic 或 fatal 的堆栈也写入文件（`debug.SetCrashOutput`）。`run.go`（327 行）记录运行标记，下次启动时判断上次是 `Quitting`/`Ended` 还是异常中断，并给出 `CrashedIn`。`crash_windows.go` 在无 stderr 的 GUI 进程里把 stderr 指向日志；`winevent.go` 读 Windows 事件日志里的 Application Error/Hang（1000/1002）；`pid_windows.go`/`pid_unix.go` 判断进程是否仍在。
+
+## 上下游语义
+
+上游是 `internal/appdir`（日志目录）、`internal/lazyre`、`internal/proc`、`internal/edit`、`internal/testenv`。下游是 `internal/cli`、`internal/gui`、`internal/pii`——桌面启动时调用 `Start`，退出时记 `Quitting`/`Ended`。它只写日志、不参与业务逻辑，但 `Current()` 被界面用来显示“日志在哪”，`Path()` 也出现在用户反馈的日志收集里。
+
+## 阅读建议
+
+先读 `applog.go` 顶部包注释，理解为什么 GUI 应用必须有文件日志；再看 `run.go` 的标记文件与 `CrashedIn` 逻辑。排查 Windows 崩溃时额外看 `winevent.go` 与 `crash_windows.go`，它们分别补上了 Go 处理器之外和之前的两类信息。
+<!-- AI:END -->

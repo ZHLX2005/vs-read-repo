@@ -1,0 +1,54 @@
+# 目录 codemap：plugins/middleware
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| middleware.go | 36 | 源码 | Package middleware is the JS gateway plugins: the plugins with a gateway module… |
+| 测试文件（2 个：held_unix_test.go、middleware_test.go …） | 197 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/middleware` ← `github.com/yetone/magpie/internal/middleware`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/routes` ← `github.com/yetone/magpie/internal/routes`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+JS 网关插件宿主：把 `plugins.json` 里带 gateway module 的插件放进网关自己的进程跑，接管请求/回复、路由策略与用量观察。
+
+## 目录职责
+
+`middleware.go`（36 行）。`Register` 声明 `ID:"middleware"`、`Requires:["gateway"]`、`Essential:true`，展示名 `JS gateway plugins`。`Apply` 做两件事：把 `internal/middleware` 的链注册为 agent middleware（middleware point），把它的 `Points` 注册为 observer——后者在 router strategy point 上挂每个模块的策略，并把 `onUsage` 接到账本行（P3/P4）。关掉后：agent 请求不经过任何中间件、模块策略的路由池按列出顺序试、`onUsage` 不再调用。它是这批目录里依赖面最宽的一个。
+
+## 上下游语义
+
+上游一大串：`internal/plugin`（插件清单与模块加载）、`internal/pluginrt`、`internal/settings`、`internal/gwmw`、`internal/middleware`（链与 Points）、`internal/routes`（策略挂载点）、`internal/usage`（账本）、`internal/testenv`。下游只有 `plugins/all`。它与 `plugins/rotation`/`plugins/groups` 共享 router strategy point，与 `plugins/redact` 共享 middleware point——先后与包裹关系取决于这些点的语义。
+
+## 阅读建议
+
+先读包注释（三句话讲清三个点），再看 `Apply` 的注册顺序；然后读 `docs/subsystems/gateway-middleware.md` 与 `plugin-runtime.md` 的 P3/P4。调试「中间件没生效」时，先确认本插件开着、且模块在 `plugins.json` 的 gateway 段里。
+<!-- AI:END -->

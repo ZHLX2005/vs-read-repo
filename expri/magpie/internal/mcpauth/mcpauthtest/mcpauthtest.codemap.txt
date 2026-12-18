@@ -1,0 +1,60 @@
+# 目录 codemap：internal/mcpauth/mcpauthtest
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| fake.go | 573 | 源码 | Package mcpauthtest is a remote MCP server behind an OAuth sign-in, as Neon's o… |
+
+## 对外暴露的符号（12 个）
+
+- `Fake` —— Fake is the server: its MCP endpoint is URL, which takes only a token it
+- `New` —— New starts the server.
+- `Revoke` —— Revoke makes every access token given out so far unusable, as a server
+- `SignIn` —— SignIn signs magpie in to the server as name, standing in for the
+- `SignInAccount` —— SignInAccount signs magpie in to the server at u as name as another
+- `RefuseTokens` —— RefuseTokens turns every token away at the MCP endpoint, one just
+- `AddApp` —— AddApp makes an OAuth app the user signs in as, made with the server's
+- `ForgetRefresh` —— ForgetRefresh makes every refresh token given out so far unusable.
+- `Throttle` —— Throttle turns every renewal from now on away as Canva's token endpoint
+- `FailRenewals` —— FailRenewals answers every renewal with status, a token endpoint's
+- `Unthrottle` —— Unthrottle renews tokens again.
+- `RefreshAsked` —— RefreshAsked is how many renewals were asked for, those turned away
+
+## 上游依赖（本目录用到谁）
+
+- `internal/mcpauth` ← `github.com/yetone/magpie/internal/mcpauth`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/mcpauth`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/middleware` 与其测试样例 `internal/middleware/testdata` 实现 magpie 网关的 JS 中间件机制：插件声明的钩子在请求各阶段由 moejs 引擎执行。
+
+## 目录职责
+
+`middleware.go` 是核心（包注释说明「runs the gateway middleware plugins declare」），定义 `Run`（单次请求的中间件）、`Chain`（JS 中间件作为网关的一个 agent middleware）、`Serve`（注册已加载模块的策略）、`Reload`（丢弃后按需重载）。`account.go` 实现 `Account`（try 发往提供方前依次执行 onAccount），`points.go` 定义 `Points`/`Routing`（路由选择策略），`run.go` 提供 `Request`、`Tried`、`Wrap` 等钩子执行器与 `Reject`，`bigint.go` 处理大整数。`testdata/spread.gateway.js` 是 usemagpie.ai 文档中的示例：导出 `strategies`（fewest-tokens 排序）与 `onUsage`（记录慢请求）。
+
+## 上下游语义
+
+上游 `internal/plugin` 提供插件清单与加载，`internal/jsmod`/`gwmw` 提供 JS 模块与网关中间件抽象，`internal/provider`/`routes` 提供提供方与路由信息，`internal/usage` 提供用量数据，`internal/beat`/`settings` 提供心跳与配置，`moejs` 是外部 JS 引擎。下游 `internal/gateway` 在请求链中调用，`internal/gui` 展示中间件状态，`internal/cli` 与 `plugins/middleware` 也使用这套机制。
+
+## 阅读建议
+
+先读 `middleware.go` 的包注释与 `Run`、`Chain`，再读 `run.go` 理解各钩子的调用顺序；`points.go`/`account.go` 分别看路由与账号钩子；最后对照 `testdata/spread.gateway.js` 看插件侧导出的实际形态。
+<!-- AI:END -->

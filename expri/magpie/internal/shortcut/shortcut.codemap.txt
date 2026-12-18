@@ -1,0 +1,70 @@
+# 目录 codemap：internal/shortcut
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：7｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| shortcut.go | 192 | 源码 | Package shortcut puts magpie in the Start menu on Windows. There it is one exe … |
+| shortcut_other.go | 14 | 源码 | - |
+| shortcut_windows.go | 262 | 源码 | - |
+| 测试文件（4 个：ensure_test.go、main_test.go、shortcut_test.go …） | 459 | 测试 | - |
+
+## 对外暴露的符号（12 个）
+
+- `Name` —— Name is what the shortcut is called, and what Windows search finds.
+- `StateName` —— StateName is the file in magpie's folder recording that the shortcut was
+- `Ensure` —— Ensure makes the shortcut on the first start, keeps it pointed at this
+- `Target` —— Target is what the shortcut opens for exe: exe itself, but for a magpie
+- `Stale` —— Stale reports whether a shortcut opening target in dir is not one for
+- `UninstallArgs` —— UninstallArgs are what Windows' Installed apps runs magpie with for its
+- `UninstallCommand` —— UninstallCommand is the command line Installed apps runs for exe.
+- `ProductCode` —— ProductCode names magpie's Installed apps entry, the key under
+- `LegacyProductCode` —— LegacyProductCode is the name the entry had before ProductCode. An
+- `Publisher` —— Publisher is the entry's publisher: the one winget's own packages of
+- `OwnUninstall` —— OwnUninstall reports whether cmd, an entry's UninstallString, is the
+- `Remove` —— Remove takes out what Ensure made, for magpie uninstall: the Start menu
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `github.com/go-ole/go-ole`
+- `github.com/go-ole/go-ole/oleutil`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/shortcut` 负责 Windows 上 magpie 的「开始菜单」快捷方式：首次启动创建、移动 exe 后修正目标、用户删除后不再重建，便携版则不留下任何痕迹。
+
+## 目录职责
+
+`shortcut.go`（192 行）是跨平台入口，`shortcut_windows.go`（262 行）是 Windows 实现（COM 创建 lnk、写注册表 App Paths），`shortcut_other.go`（14 行）在非 Windows 上返回错误。`Name = "Magpie"` 是快捷方式名与 Windows 搜索关键词；`StateName = "start-menu-shortcut"` 是 magpie 数据目录里记录「已创建且指向哪个 exe」的状态文件。`Ensure` 在首次启动时调用，检查便携模式（`appdir.Portable()`）、`MAGPIE_NO_SHORTCUT=1` 跳过开关，静默失败不影响运行；`Target`/`Stale` 判断现有快捷方式是否指向当前 exe；`Remove` 供卸载时清理。`ProductCode`/`LegacyProductCode`/`Publisher`/`UninstallArgs`/`UninstallCommand`/`OwnUninstall` 对应「安装的应用」条目与卸载命令。外部依赖 `github.com/go-ole/go-ole`（COM）与 `golang.org/x/sys/windows/registry`。
+
+## 上下游语义
+
+上游 `internal/appdir`（判断便携版与配置目录）、`internal/lazyre`（命令行解析）、`internal/testenv`（测试隔离）。下游 `internal/cli`（启动流程调用 Ensure）、`internal/gui`（桌面端启动/卸载）、`internal/uninstall`（Remove 清理）。包注释强调便携版完全不注册、不留痕，以及 macOS/Linux 上本包是空操作。
+
+## 阅读建议
+
+先读 `shortcut.go` 包注释（把「只建一次、删了不重建」的产品决策记清楚），再看 `Ensure`/`ensure` 的状态文件逻辑；Windows 特有实现进 `shortcut_windows.go`，卸载清理看 `Remove` 与 `internal/uninstall` 的调用点。
+<!-- AI:END -->

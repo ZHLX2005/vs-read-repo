@@ -1,0 +1,75 @@
+# 目录 codemap：internal/otlp
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：13｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| otel*（4 个：otel.go、otel_resource.go、otel_sessions.go …） | 1030 | 源码 | - |
+| request.go | 93 | 源码 | - |
+| 测试文件（8 个：main_test.go、otel_agent_test.go、otel_cost_test.go …） | 1553 | 测试 | - |
+
+## 对外暴露的符号（19 个）
+
+- `StartOTel` —— StartOTel registers testX as an observer and serves it, as plugins/otel
+- `OTelSessionAgent`
+- `OTelSession`
+- `Record` —— Record is a usage row as the exporter sends it.
+- `Exporter` —— Exporter sends the gateway's requests, the ledger's rows and the agents'
+- `New` —— New is an exporter, not yet serving.
+- `OTelEvery` —— OTelEvery is how often the exporter sends what it holds, and
+- `Serve` —— Serve runs only in the process serving the gateway
+- `Ledger` —— Ledger offers a usage row. One of a request the gateway sent as spans
+- `Bodies` —— Bodies is how much of the bodies go with the spans (#538): the gateway
+- `SessionAgent` —— SessionAgent reports recent observations for callers without a session ID.
+- `Session` —— Session reports whether this exact agent/session has recent local
+- `SessionFresh` —— SessionFresh resolves a cached miss once before the gateway exports its
+- `RoundTrip`
+- `OTelSpan` —— OTelSpan carries explicit IDs for gateway requests and agent-session observations.
+- `MarshalJSON` —— OTLP uint64 bucket counts use decimal strings, like count and timestamps.
+- `Begin` —— Begin watches a gateway request while the export is on. A local agent's
+- `End` —— End sends the root span, timed to now.
+- `Attempt` —— Attempt sends an attempt as the root's child.
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `plugins/otel`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin` 是 magpie 的插件子系统：管理插件的发现、安装、更新、认证与 Bun 宿主，让 OpenCode v1 与 pi 的扩展在网关里运行；其 `testdata` 下各目录是插件行为的测试夹具。
+
+## 目录职责
+
+`plugin/host.go` 与 `host.js` 是 Bun 插件宿主（后者 4926 行，包注释说明在 Bun 下运行 OpenCode 服务器插件并回答 mcp）；`store.go` 管理订阅与提供方插件（`Store`），`market.go`/`market.json` 做 GitHub 市场发现，`bun.go`/`bunupdate.go`/`bunready.go` 下载与维护 Bun（`Bun`、`CheckBun`、`KeepBunUpdated`），`gateway.go`/`middleware.go` 暴露网关钩子，`installcache.go`/`updates.go`/`move.go` 管安装与迁移，另有 `opens.js`、`pi.js` 预加载脚本。`testdata/apiprompts/index.js` 测试 api 方式登录（导出 `ApiPromptsPlugin`）；`clicwd` 测子进程工作目录（`CLICwdPlugin`）；`cliflow` 测 OAuth 流程区分（`CLIFlowPlugin`）；`cliinstall` 测自装 CLI（`CLIInstallPlugin`）；`cliproxy` 测 CLI 登录（`CLIProxyPlugin`）；`emptyopen` 测空目标启动（`EmptyOpenPlugin`）。
+
+## 上下游语义
+
+上游 `internal/ghtoken`、`catalog`、`gwmw`、`netproxy`、`settings`、`lastgood` 等提供 GitHub 令牌、目录、网关抽象、网络与配置；下游 `gateway`、`gui`、`cli`、`middleware`、`provider`、`pii` 等使用它加载插件与认证。testdata 各目录不被项目内代码直接 import，而是作为夹具由 `plugin` 包的测试按路径加载。
+
+## 阅读建议
+
+先读 `plugin/host.js` 头部注释和 `host.go` 理解宿主职责，再读 `store.go`、`market.go` 看插件来源；想看具体钩子形态时对照 `gateway.go` 与 `testdata/spread.gateway.js`（在 middleware/testdata）；六个 testdata 插件各自只有 `index.js`，按名字选读即可。
+<!-- AI:END -->

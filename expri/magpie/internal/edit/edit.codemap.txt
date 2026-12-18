@@ -1,0 +1,137 @@
+# 目录 codemap：internal/edit
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：73｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| toml*（5 个：toml.go、toml_array.go、toml_idle.go …） | 2515 | 源码 | - |
+| hardlink_other.go | 38 | 源码 | - |
+| hardlink_windows.go | 22 | 源码 | - |
+| yaml.go | 656 | 源码 | - |
+| yaml_top.go | 253 | 源码 | - |
+| env.go | 96 | 源码 | - |
+| file.go | 453 | 源码 | Package edit provides format-preserving editors for the config files that codin… |
+| json.go | 444 | 源码 | - |
+| jsonarray.go | 238 | 源码 | - |
+| jsonc_valid.go | 145 | 源码 | - |
+| mark.go | 214 | 源码 | - |
+| text.go | 126 | 源码 | - |
+| 测试文件（57 个：bind_mount_linux_test.go、bom_test.go、crlf_json_test.go …） | 6785 | 测试 | - |
+
+## 对外暴露的符号（80 个）
+
+- `GetEnvFile` —— GetEnvFile reads one key from a dotenv file.
+- `SetEnvFile` —— SetEnvFile sets keys in a dotenv file, replacing lines in place and
+- `DelEnvFile` —— DelEnvFile removes keys from a dotenv file, and the file when they were
+- `Read` —— Read returns the file contents, or (nil, nil) when the file does not exist.
+- `TrimBOM` —— TrimBOM is b without a UTF-8 byte order mark at its start, for a config
+- `Filtered` —— Filtered runs fn with every file written through this package passed
+- `WriteAtomic` —— WriteAtomic writes data to path via a temp file + rename so a crash can
+- `Batch` —— Batch writes many files as WriteAtomic does and reaps the temp files
+- `Reap` —— Reap removes the stale temp files beside every file b wrote, listing
+- `Target` —— Target is the file a write to path should replace: path itself, or,
+- `IsLink` —— IsLink reports whether path is a symlink.
+- `IsHardLink` —— IsHardLink reports whether path shares its file with another name.
+- `Remove` —— Remove takes away a file magpie has emptied. A symlink stays and the
+- `Atomically` —— Atomically runs fn, which may write the files at paths in several steps,
+- `KV` —— KV is one key path (dot-separated, e.g. "model.name") and its new value.
+- `GetJSON` —— GetJSON reads a dot-separated key path from a JSON or JSONC file.
+- `HasJSON` —— HasJSON says a dot-separated key path is in a JSON or JSONC file, as
+- `GetJSONRaw` —— GetJSONRaw is the value at a dot-separated key path as it is written in
+- `SetJSON` —— SetJSON sets one or more key paths in a JSON/JSONC file, preserving
+- `PatchJSON` —— PatchJSON computes a config change without writing a file. A byte order
+- `DelJSON` —— DelJSON removes key paths from a JSON/JSONC file, preserving everything
+- `GetJSONItem` —— GetJSONItem returns the raw JSON of the first element of the file's
+- `SetJSONItem` —— SetJSONItem replaces the first element that has every member of where
+- `DelJSONItem` —— DelJSONItem removes every element of the file's top-level array that has
+- `ValidJSONC` —— ValidJSONC reports whether raw is JSON with comments and trailing commas
+- `Mark` —— Mark, when set, is the note a line magpie writes into an agent's TOML,
+- `MarkTag` —— MarkTag starts every note: a comment line that starts with it is
+- `IsNote` —— IsNote says whether line is one of magpie's notes.
+- `MarkYAMLLines` —— MarkYAMLLines puts Mark's notes in a YAML file's lines, orig being the
+- `TOMLTables` —— TOMLTables lists explicit ordinary table headers in file order, excluding
+- `TOMLTable` —— TOMLTable is one ordinary table of a file EachTOMLTable read, shared
+- `Name` —— Name is the table's name as TOMLTables lists it.
+- `Scalar` —— Scalar is the value of one scalar key as GetTOMLTable has it, "" when
+- `EachTOMLTable` —— EachTOMLTable calls fn with each ordinary table, in the order
+- `GetTOMLTable` —— GetTOMLTable returns the scalar keys of one table, or (nil, nil) when
+- `SetTOMLTable` —— SetTOMLTable replaces table `name` with the given keys where it is, the
+- `SetTOMLKey` —— SetTOMLKey sets one key of table `name` and leaves the table's other
+- `DelTOMLKey` —— DelTOMLKey removes one key of table `name`, and the table with it when
+- `DelTOMLTable` —— DelTOMLTable removes table `name` (header and body) if present.
+- `GetTOMLTop` —— GetTOMLTop reads a top-level (pre-table) key from a TOML file. A string is
+- … 其余 40 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `github.com/pelletier/go-toml/v2`
+- `github.com/pelletier/go-toml/v2/unstable`
+- `github.com/tidwall/gjson`
+- `github.com/tidwall/jsonc`
+- `golang.org/x/sys/windows`
+- `gopkg.in/yaml.v3`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/access`
+- `internal/agent`
+- `internal/applog`
+- `internal/artifact`
+- `internal/autostart`
+- `internal/backup`
+- `internal/cli`
+- `internal/clientapp`
+- `internal/codexcat`
+- `internal/daemon`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/groupshare`
+- `internal/gui`
+- `internal/library`
+- `internal/libshare`
+- `internal/mcpauth`
+- `internal/memembed`
+- `internal/memory`
+- `internal/oidc`
+- `internal/plugin`
+- `internal/proc`
+- `internal/profile`
+- `internal/provider`
+- `internal/settings`
+- `internal/update`
+- `internal/usage`
+- `internal/wslrun`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/edit` 是一组保持格式的配置文件编辑器：只改动指定的 key，注释、键顺序、缩进和换行风格都原样保留，支持 JSON/JSONC、TOML、YAML 与 dotenv。这是 magpie 安全改写各种 coding agent 配置的基础：改配置时不破坏用户手写的注释与格式，同时兼容 BOM、CRLF 与符号链接。
+
+## 目录职责
+
+73 个文件按格式分工：`file.go`（453 行）是公共底座，提供 `Read`（去 BOM、filememo 缓存）、`WriteAtomic`（临时文件 + rename）、`Batch`/`Reap`、`Target`/`IsLink`/`IsHardLink`、`Atomically`（多文件事务）；`json.go`/`jsonarray.go`/`jsonc_valid.go` 实现 `GetJSON`/`SetJSON`/`PatchJSON`/`DelJSON`/`GetJSONItem`/`SetJSONItem`/`ValidJSONC`。
+
+## 上下游语义
+
+上游是 `internal/appdir`、`internal/filememo`、`internal/lazyre`、`internal/steady`、`internal/testenv`。下游多达 28 个目录：`internal/access`、`agent`、`backup`、`cli`、`clientapp`、`codexcat`、`daemon`、`davsync`、`gateway`、`gui`、`library`、`memory`、`plugin`、`provider`、`settings`、`update`、`usage` 等，几乎所有改 agent 配置的动作都经过它。
+
+## 阅读建议
+
+先读 `file.go` 的 `Read`/`WriteAtomic`/`Atomically`，理解 BOM、CRLF、符号链接与硬链接的处理方式；再按你需要修改的格式读 `json.go`、`toml.go` 或 `yaml.go`，重点看只替换目标片段的实现；最后看 `mark.go` 的注释标记机制，它决定 magpie 如何识别自己写过的行。57 个测试文件、6785 行覆盖各种格式边界，改解析器前先跑对应格式的测试。
+<!-- AI:END -->

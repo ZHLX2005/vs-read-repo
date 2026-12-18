@@ -1,0 +1,51 @@
+# 目录 codemap：plugins/otel
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| otel.go | 47 | 源码 | Package otel is Settings' Observability: each request's traces and metrics sent… |
+| 测试文件（1 个：otel_test.go …） | 131 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/otlp` ← `github.com/yetone/magpie/internal/otlp`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+可观测性插件：把每个请求的 trace 与 metrics 发到 OpenTelemetry collector（如 Langfuse）。
+
+## 目录职责
+
+`otel.go`（47 行）。`Register` 声明 `ID:"otel"`、`Requires:["window","settings","gateway"]`，展示名 `Observability`。它是网关 observer point（P3）的第一个消费者：`Apply` 把 `internal/otlp` 的 exporter 注册成 `usage.Observer`，于是每行用量记录都能被导出；关掉后网关不导出任何东西，也不为它保留完整回复。`InUse` 判断「正在发送」。collector 地址等配置在 Settings 里，本目录只有绑定逻辑。
+
+## 上下游语义
+
+上游：`internal/otlp`（exporter 实现）、`internal/pluginrt`、`internal/settings`、`internal/usage`（Observer 接口与记录）、`internal/testenv`。下游只有 `plugins/all`。注意隐私边界：`internal/usage` 与包注释都强调「元数据只有在显式开启 OTLP 时才离开机器」，本插件就是那个开关。
+
+## 阅读建议
+
+47 行一次读完，重点看 `Apply` 里 observer 的注册与 `InUse` 条件；然后去 `internal/otlp` 看导出内容与批量策略。想加别的后端（Datadog 等），照这个形状再写一个 observer 消费者即可。
+<!-- AI:END -->

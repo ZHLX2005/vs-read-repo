@@ -1,0 +1,51 @@
+# 目录 codemap：internal/gwbudget
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| gwbudget.go | 132 | 源码 | Package gwbudget is the gateway's budget point (P3 of docs/subsystems/plugin-ru… |
+
+## 对外暴露的符号（8 个）
+
+- `Refusal` —— Refusal is why a key's request was turned away, as the client is told.
+- `Limiter` —— Limiter lets a key's request in, holding what it is expected to use
+- `Spender` —— Spender is a Limiter that can tell which of a key's limits of some
+- `Limit` —— Limit serves l until remove. Registering one while another is served
+- `Refresh` —— Refresh sets what the gateway asks when a key held to a limit comes and
+- `ForgetRefreshForTest` —— ForgetRefreshForTest lets the next Limiting refresh at once, as it
+- `ErrUnlimited` —— ErrUnlimited is the error a key's request gets when the key is held to
+- `Limiting` —— Limiting is the limiter for who's request: nil, nil when who has no
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/budget`
+- `internal/gateway`
+- `plugins/budget`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gwbudget` 是网关的「预算点」（plugin-runtime 文档的 P3 扩展点之一）：在请求发给任何 provider 之前，按键所有者的限额决定是否放行。
+
+## 目录职责
+`gwbudget.go`（132 行）定义 `Limiter.Reserve`（按 `access.Identity`、请求体大小、模型名与当前时间预留预计消耗，返回释放函数或拒绝理由）、`Refusal`（带 `RetryAfter`/`ResetAt` 告诉客户端何时重试）、`Spender`（额外指出哪些模型额度已耗尽，网关据此从候选里剔除）、`Limit`（注册/移除限额）、`Refresh`（设置插件缺失时网关向谁重新请求 limiter）、`Limiting`（按请求取当前 limiter）与 `ErrUnlimited`。关键策略是 fail-closed：限额存在但没有 limiter 服务时请求不放行；无密钥或无限额的请求根本不问它。`ForgetRefreshForTest` 供测试重置刷新节流。
+
+## 上下游语义
+上游 `internal/access` 提供身份、限额（`access.Limit.Models`）与已用额度信息。下游 `internal/gateway` 在路由前调用 `Limiting`，`internal/budget` 与 `plugins/budget` 是默认的 limiter 服务方——插件关闭时网关拒绝受限密钥而非悄悄放行，这是安全边界。
+
+## 阅读建议
+先读 `gwbudget.go` 头部（P3、#585、fail-closed 三条都要看），再读 `Limiter`/`Spender` 接口与 `Limit`/`Refresh` 的生命周期；改拒绝语义时检查 `internal/budget` 与 `plugins/budget` 两侧实现是否一致。
+<!-- AI:END -->

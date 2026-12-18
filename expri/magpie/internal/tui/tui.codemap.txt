@@ -1,0 +1,88 @@
+# 目录 codemap：internal/tui
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：47｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| detach_unix.go | 18 | 源码 | - |
+| detach_windows.go | 8 | 源码 | - |
+| card_actions.go | 111 | 源码 | - |
+| gateway.go | 111 | 源码 | - |
+| i18n.go | 631 | 源码 | - |
+| keep.go | 143 | 源码 | - |
+| library.go | 725 | 源码 | - |
+| pages.go | 2086 | 源码 | - |
+| routing.go | 836 | 源码 | - |
+| sessions.go | 510 | 源码 | - |
+| tui.go | 1194 | 源码 | Package tui is magpie in the terminal: one row per agent, arrow keys to pick a … |
+| usage_hidden.go | 27 | 源码 | - |
+| 测试文件（35 个：card_actions_test.go、checkin_test.go、checkin_why_test.go …） | 4512 | 测试 | - |
+
+## 对外暴露的符号（7 个）
+
+- `StopGateway` —— StopGateway ends the gateway the terminal serves, its idle Claude
+- `BackgroundLog` —— BackgroundLog is the log of a magpie serve that magpie tui left
+- `Run` —— Run starts magpie in the terminal. ready is called once the model is
+- `Gateway` —— Gateway is `magpie tui --gateway`'s: gateway mode, unless Settings say
+- `Init`
+- `Update`
+- `View`
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/autostart` ← `github.com/yetone/magpie/internal/autostart`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/daemon` ← `github.com/yetone/magpie/internal/daemon`
+- `internal/fx` ← `github.com/yetone/magpie/internal/fx`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/gatewaymode` ← `github.com/yetone/magpie/internal/gatewaymode`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/profile` ← `github.com/yetone/magpie/internal/profile`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/termsafe` ← `github.com/yetone/magpie/internal/termsafe`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/uilang` ← `github.com/yetone/magpie/internal/uilang`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+外部依赖：
+- `github.com/charmbracelet/bubbles/textinput`
+- `github.com/charmbracelet/bubbletea`
+- `github.com/charmbracelet/lipgloss`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/tui` 是 magpie 的终端界面（`magpie tui`）：用 Bubble Tea 画出 agent 列表与 provider、用量、路由、会话、资源库等页面，实现不依赖浏览器的交互式管理。
+
+## 目录职责
+
+`tui.go`（1194 行）是入口与样式中心：包注释说明「每个 agent 一行、方向键选字段、回车修改」，另有 provider/usage（pages.go）、路由组（routing.go）、会话（sessions.go）、资源库（library.go）页面，数字键 1–6 切换；`Run` 启动 TUI，`ready` 回调在模型就绪时触发，`Gateway`/`StopGateway`/`BackgroundLog` 处理网关模式（gatewaymode.Decide 决定网关模式下省略 Agents 页）；样式用 `lipgloss` 的 `AdaptiveColor`（明暗两套）。`pages.go`（2086 行）、`routing.go`（836 行）、`library.go`（725 行）、`i18n.go`（631 行）、`sessions.go`（510 行）分别承载各页面与国际化，`keep.go`/`card_actions.go`/`detach_unix.go`/`detach_windows.go` 处理保持运行、卡片动作与后台脱离。导出符号少（`Run`/`Init`/`Update`/`View`/`Gateway`/`StopGateway` 等），符合 Bubble Tea 的 Model 模式。35 个测试文件。
+
+## 上下游语义
+
+上游非常集中：`internal/agent`/`catalog`/`provider`/`library`/`profile`/`settings`/`usage` 提供展示与可改的数据，`internal/gateway`/`gatewaymode` 提供网关能力，`internal/sessions`（AUTO 段归到 `internal` 的项）提供会话，`internal/termsafe` 净化外部文本，`internal/uilang` 决定界面语言，`internal/testenv`/`appdir`/`autostart`/`proc`/`daemon`/`fx` 辅助。依赖 `charmbracelet/bubbletea`/`bubbles/textinput`/`lipgloss`。唯一下游是 `internal/cli`（`magpie tui` 调用 Run）。
+
+## 阅读建议
+
+先读 `tui.go` 包注释与 `Run`/Model 的 `Init`/`Update`/`View` 骨架，理解事件循环；再按需要进具体页面文件（`pages.go` 的用量、provider，`routing.go` 的分组编辑）；语言与文本过滤分别看 `i18n.go` 与 `internal/termsafe`。网关模式的分叉看 `Gateway`/`gatewaymode.Decide`。
+<!-- AI:END -->

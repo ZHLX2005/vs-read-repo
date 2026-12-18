@@ -1,0 +1,81 @@
+# 目录 codemap：internal/masking
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：11｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| fingerprint.go | 84 | 源码 | - |
+| masking.go | 512 | 源码 | Package masking is Settings → Privacy's masking as the gateway's masker (gwmw.M… |
+| set.go | 220 | 源码 | - |
+| 测试文件（8 个：fingerprint_test.go、images_test.go、livecost_test.go …） | 1209 | 测试 | - |
+
+## 对外暴露的符号（26 个）
+
+- `Fingerprint` —— Fingerprint names what st has a request masked by: every setting that
+- `Read`
+- `Masker` —— Masker masks as the settings say, read on each call.
+- `Wanted` —— Wanted says settings st ask for anything to be masked.
+- `WithRoute` —— WithRoute is ctx for masking a request that may go only to route (the
+- `WithForced` —— WithForced is ctx for masking a request a gateway key holds to masking
+- `WithUnread` —— WithUnread is ctx for masking a request whose texts the local model
+- `ModelWanted` —— ModelWanted says st has masking ask the local model: the user turned it
+- `ModelOn` —— ModelOn says Settings → Privacy's local model masks requests, as the
+- `ModelBusy` —— ModelBusy says what the local model is doing that a request may wait
+- `JSONHits` —— JSONHits is JSON, with what it masked (gwmw.Teller).
+- `TextHits` —— TextHits is Text, with what it masked.
+- `Preview` —— Preview is s as the settings would send it, and what was found in it,
+- `Installed`
+- `Find`
+- `Generation`
+- `SetKind` —— SetKind marks a Set's JSON as magpie's masking settings.
+- `Set` —— Set is every setting Fingerprint covers, and nothing else: what
+- `SetImages` —— SetImages is what a Set does with the text in images.
+- `SetModel` —— SetModel is the local model in a Set: whether masking asks it, which
+- `Export` —— Export is st's masking settings as a Set. The model is the one masking
+- `ErrNotASet` —— ErrNotASet is text that isn't a whole Set as Export writes it.
+- `ParseSet` —— ParseSet reads b as a Set, all of it or nothing: every key Export
+- `Apply` —— Apply puts s in place of st's masking settings and leaves every other
+- `Import` —— Import saves the masking settings text holds (ParseSet) in place of
+- `ExportText` —— ExportText is st's Set as Copy puts it on the clipboard.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/imgmask` ← `github.com/yetone/magpie/internal/imgmask`
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `plugins/redact`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/memdistill`、`internal/memembed` 与 `internal/memory` 构成 magpie 的长期记忆层：保存事实、按语义检索，并用模型定期蒸馏会话。
+
+## 目录职责
+
+`memory/memory.go` 定义 `Memory`、`Save`、`Edit`、`Forget` 等核心操作，`store.go` 负责持久化，`digest.go`/`publish` 生成注入 agent 的摘要，`search.go` 提供检索，`import.go`/`promote.go`/`tidy.go` 管理导入、提升与整理，另有 19 个测试文件。`memdistill/memdistill.go` 读取已结束的会话并让模型提炼记忆（`Run`、`Dream`、`Set`、`Undo`），`dream.go` 管理夜间整理，`mark.go` 标记自动化来源。`memembed/memembed.go` 实现按语义搜索（`On`、`Set`、`Keep`、`Index`、`Embed`），`vectors.go` 管理向量；模型下载到 `Root`，状态写在 `StatePath`。
+
+## 上下游语义
+
+上游 `internal/sessions` 提供会话数据，`internal/provider` 提供模型请求通道，`internal/access` 控制访问，`internal/filelock`/`internal/appdir`/`internal/lastgood` 负责文件持久化，`internal/usage` 计费，`memembed` 依赖 `pii/guard` 的嵌入模型。下游 `internal/gateway` 在请求时取用记忆，`internal/gui` 展示与管理；`backup`、`cli`、`library`、`davsync` 等也会读写记忆。
+
+## 阅读建议
+
+先读 `memory/memory.go` 的包注释与 `Memory`/`Save`，再读 `store.go` 理解落盘格式；接着看 `memdistill.go` 的 `Run` 与 `memembed.go` 的 `On`/`Keep`；`digest.go` 适合在理解注入 agent 的内容时再读。
+<!-- AI:END -->

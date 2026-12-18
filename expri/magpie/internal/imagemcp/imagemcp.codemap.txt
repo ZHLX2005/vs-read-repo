@@ -1,0 +1,56 @@
+# 目录 codemap：internal/imagemcp
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：9｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| imagemcp.go | 1204 | 源码 | Package imagemcp is `magpie mcp image`: a stdio MCP server an agent is given, w… |
+| wsl.go | 134 | 源码 | - |
+| 测试文件（7 个：big_image_test.go、call_longest_test.go、hub_test.go …） | 1207 | 测试 | - |
+
+## 对外暴露的符号（6 个）
+
+- `ServeHTTP`
+- `ToolTimeout` —— ToolTimeout is how long a job of this server may run: generate_video
+- `Run` —— Run serves MCP on stdin/stdout until stdin closes.
+- `Target` —— Target is where the i-th of n files made from prompt, of extension ext,
+- `RoundTrip`
+- `WSLPathMapper` —— WSLPathMapper maps files named inside a distro for another MCP bridge.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/browsermcp`
+- `internal/cli`
+- `internal/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/imagemcp` 实现 `magpie mcp image`：一个 stdio MCP 服务器，让 agent 用设置里指定的模型生成图片、用网关列出的视频模型生成视频，并把结果存进项目目录。
+
+## 目录职责
+`imagemcp.go`（1204 行）是主体：`Run` 在 stdin/stdout 上服务 MCP 直到 stdin 关闭，`ServeHTTP` 提供 HTTP 入口，`Target` 决定第 i 个生成文件（按扩展名）落在哪里，`ToolTimeout` 限制单个任务时长（generate_video 等长任务另算），`WSLPathMapper`/`wsl.go` 把 WSL 发行版内的路径映射给另一个 MCP 桥。它自己不直连厂商，而是问 `gateway.AutoVideomaker` 或网关列出的模型，再把返回内容保存。7 个测试覆盖大图、长调用、hub 等边界。
+
+## 上下游语义
+上游 `internal/gateway`（模型与供应商）、`internal/settings`（图像生成模型）、`internal/agent`（agent 身份）、`internal/lazyre`（路径/模式匹配）、`internal/access`、`internal/testenv`。下游 `internal/cli`（`magpie mcp image` 命令）、`internal/library`（在 Library 里把该 MCP 服务器分配给 agent）、`internal/browsermcp`（浏览器 MCP 复用同一套注册表）。
+
+## 阅读建议
+先读 `imagemcp.go` 头部理解「经网关而非直连厂商」的定位，再读 `Run` 与 `Target`；长视频任务看 `ToolTimeout` 与 `wsl.go` 的路径映射，测试从 `big_image_test.go` 入手。
+<!-- AI:END -->

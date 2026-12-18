@@ -1,0 +1,71 @@
+# 目录 codemap：internal/autostart
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：26｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| autostart*（6 个：autostart.go、autostart_android.go、autostart_darwin.go …） | 869 | 源码 | - |
+| repoint_other.go | 7 | 源码 | - |
+| repoint_windows.go | 33 | 源码 | - |
+| gui_build.go | 8 | 源码 | - |
+| nogui_build.go | 8 | 源码 | - |
+| tray.go | 86 | 源码 | - |
+| 测试文件（15 个：autostart_android_test.go、autostart_darwin_test.go、autostart_other_test.go …） | 1724 | 测试 | - |
+
+## 对外暴露的符号（8 个）
+
+- `Arg` —— Arg is what magpie is started with at login: the tray, no window.
+- `State` —— State is whether magpie opens at login, as the system will act on it.
+- `LoginItemsURL` —— LoginItemsURL opens System Settings' Login Items pane, where a record
+- `Enabled` —— Enabled reports whether magpie opens at login. A system that can't be
+- `Set` —— Set has magpie open at login, or not, as this copy of it; on Linux,
+- `ErrNoApp` —— ErrNoApp: `magpie autostart on` from a copy with no GUI, with no magpie
+- `Refresh` —— Refresh brings the system's record up to date when magpie opens at
+- `Repoint` —— Repoint has the record that opens magpie at login open to instead, when
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+
+外部依赖：
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/daemon`
+- `internal/gui`
+- `internal/tui`
+- `internal/uninstall`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+登录自启动的系统记录管理：按平台写 launch agent、Windows Run 值或 Linux autostart 条目，让 magpie 以托盘模式开机启动，并能读回系统的真实状态；它不保存自己的开关，系统记录就是唯一真相。
+
+## 目录职责
+
+`autostart.go` 定义 `Arg = "tray"`、`State`（`off`/`on`/`allow`）、`Enabled`、`Set`、`Refresh`、`Repoint`、`ErrNoApp`：`NeedsAllowing` 对应 macOS 用户在“登录项”里关掉的情况，`LoginItemsURL` 直接打开该设置页。平台实现拆成 `autostart_darwin.go`、`autostart_windows.go`、`autostart_linux.go`、`autostart_android.go` 等 6 个文件（共 869 行）；`repoint_windows.go` 在安装路径变化时更新注册表；`tray.go` 通过读 PE/Mach-O 头判断程序是否带 GUI 托盘；`gui_build.go`/`nogui_build.go` 用 build tag 区分 `magpie-cli`。测试有 15 个、1724 行。
+
+## 上下游语义
+
+上游是 `internal/appdir`（定位可执行文件与启动器）、`internal/edit`、`internal/lazyre`、`internal/update`（升级后重新指向新路径）、`internal/testenv`。下游是 `internal/cli`（`magpie autostart on/off`）、`internal/gui`（设置页开关）、`internal/daemon`、`internal/tui`、`internal/uninstall`（卸载时清理记录）。它只碰系统自己的启动记录，不写 magpie 的配置文件。
+
+## 阅读建议
+
+先读 `autostart.go` 的包注释，理解“系统记录才是唯一真相”的设计；再按你的平台读对应的 `autostart_<os>.go`（macOS 看 LaunchAgent plist，Windows 看 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`，Linux 看 `~/.config/autostart`）。`NeedsAllowing` 与 `LoginItemsURL` 是 macOS 特有的坑；`tray.go` 的“只读文件头、不运行程序”也值得一眼。
+<!-- AI:END -->

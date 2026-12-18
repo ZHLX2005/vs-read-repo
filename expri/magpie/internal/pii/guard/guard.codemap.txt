@@ -1,0 +1,95 @@
+# 目录 codemap：internal/pii/guard
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：33｜语言：go/py
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| kernel*（5 个：kernel.go、kernel_amd64.go、kernel_amd64.s …） | 898 | 源码 | - |
+| coreml*（4 个：coreml.go、coreml.json、coreml.mlmodel …） | 554 | 源码 | - |
+| mapfile_other.go | 17 | 源码 | - |
+| mapfile_unix.go | 72 | 源码 | - |
+| bert.go | 433 | 源码 | - |
+| embedder.go | 230 | 源码 | - |
+| guard.go | 359 | 源码 | Package guard runs AstrLink Guard (QuantumNous/astrlink-guard, Apache-2.0), a t… |
+| npu.go | 562 | 源码 | - |
+| onnx.go | 264 | 源码 | - |
+| prep.go | 160 | 源码 | - |
+| tokenizer.go | 597 | 源码 | - |
+| 测试文件（15 个：coreml_inputs_test.go、coreml_test.go、cores_test.go …） | 2116 | 测试 | - |
+
+## 对外暴露的符号（21 个）
+
+- `BenchmarkCoreMLInputs`
+- `EmbedFiles` —— EmbedFiles are the files LoadEmbedder reads, in its folder.
+- `Embedder` —— Embedder is paraphrase-multilingual-MiniLM-L12-v2, loaded.
+- `LoadEmbedder` —— LoadEmbedder reads the model in dir.
+- `Embed` —— Embed is text's embedding, of EmbedDim numbers and length 1: the same
+- `Files` —— Files are the model's files Load reads, in its folder.
+- `Model` —— Model is the model, loaded.
+- `HasNPU` —— HasNPU reports whether this computer has an Intel NPU the model tried to use.
+- `Backend` —— Backend is what reads the model now, as Settings › Privacy names it:
+- `Span` —— Span is what the model found: text[Start:End], a Label of its (email,
+- `MinScore` —— MinScore is the publisher's default threshold, under which masking
+- `Floor` —— Floor is the probability under which Find drops a span: the lowest
+- `Load` —— Load reads the model in dir.
+- `Close` —— Close lets go of the CoreML program or the NPU graph the model reads
+- `Cores` —— Cores is how many cores the model reads on at most: half of them, and
+- `Find` —— Find is what the model finds in text, at Floor, each span with its score.
+- `NPUCrashed` —— NPUCrashed notes that this computer's NPU driver crashed magpie (a run's
+- `BenchmarkTokenizerUnigram`
+- `BenchmarkTokenizerReal` —— BenchmarkTokenizerReal loads the real tokenizer (held-MB is what it
+- `BenchmarkTokenizerLoad`
+- `UnmarshalJSON` —— UnmarshalJSON keeps the list's bytes, which are the file's: no copy.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pii/guard/coreml` ← `github.com/yetone/magpie/internal/pii/guard/coreml`
+- `internal/pii/guard/levelzero` ← `github.com/yetone/magpie/internal/pii/guard/levelzero`
+
+外部依赖：
+- `coremltools`
+- `coremltools.converters.mil`
+- `coremltools.proto`
+- `github.com/clipperhouse/uax29/v2/graphemes`
+- `golang.org/x/sys/cpu`
+- `golang.org/x/sys/unix`
+- `hashlib`
+- `json`
+- `numpy`
+- `onnx`
+- `os`
+- `shutil`
+- `sys`
+- `tempfile`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/memembed`
+- `internal/pii`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/memdistill`、`internal/memembed` 与 `internal/memory` 构成 magpie 的长期记忆层：保存事实、按语义检索，并用模型定期蒸馏会话。
+
+## 目录职责
+
+`memory/memory.go` 定义 `Memory`、`Save`、`Edit`、`Forget` 等核心操作，`store.go` 负责持久化，`digest.go`/`publish` 生成注入 agent 的摘要，`search.go` 提供检索，`import.go`/`promote.go`/`tidy.go` 管理导入、提升与整理，另有 19 个测试文件。`memdistill/memdistill.go` 读取已结束的会话并让模型提炼记忆（`Run`、`Dream`、`Set`、`Undo`），`dream.go` 管理夜间整理，`mark.go` 标记自动化来源。`memembed/memembed.go` 实现按语义搜索（`On`、`Set`、`Keep`、`Index`、`Embed`），`vectors.go` 管理向量；模型下载到 `Root`，状态写在 `StatePath`。
+
+## 上下游语义
+
+上游 `internal/sessions` 提供会话数据，`internal/provider` 提供模型请求通道，`internal/access` 控制访问，`internal/filelock`/`internal/appdir`/`internal/lastgood` 负责文件持久化，`internal/usage` 计费，`memembed` 依赖 `pii/guard` 的嵌入模型。下游 `internal/gateway` 在请求时取用记忆，`internal/gui` 展示与管理；`backup`、`cli`、`library`、`davsync` 等也会读写记忆。
+
+## 阅读建议
+
+先读 `memory/memory.go` 的包注释与 `Memory`/`Save`，再读 `store.go` 理解落盘格式；接着看 `memdistill.go` 的 `Run` 与 `memembed.go` 的 `On`/`Keep`；`digest.go` 适合在理解注入 agent 的内容时再读。
+<!-- AI:END -->

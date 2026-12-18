@@ -1,0 +1,46 @@
+# 目录 codemap：plugins/usage
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| usage.go | 17 | 源码 | Package usage is the Usage page: the allowances, what was spent and on what, th… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Usage 页插件：把额度、花在哪、会话、单次请求与上下文窗口占用画成一页。
+
+## 目录职责
+
+`usage.go` 只有 17 行，是这批插件里最薄的一层：`Register` 声明 `ID:"usage"`、`Requires:["window"]`、`Essential:true`，页面部件 `nav.page`→`usage`，客户端脚本 `i18n.js`/`client.js`/`page.js`。关闭后页面离开窗口，但网关仍然统计它转发的调用，托盘面板的 Usage tab 也仍显示额度——数据与显示分离。没有 `Settings` 结构。
+
+## 上下游语义
+
+上游只有 `internal/pluginrt`。真正的数据在 `internal/usage`，把数据变成页面 JSON 的是 `internal/usageapi`；本目录只是「把页面挂进窗口」。下游只有 `plugins/all`。
+
+## 阅读建议
+
+17 行一眼看完，然后直接去 `internal/usageapi` 的 `Page`/`State` 与 `internal/usage` 的 `Record`/`ledger.go`。记住这一层几乎不含逻辑：页面行为问题基本都在 `usageapi` 与前端 `page.js`。
+<!-- AI:END -->

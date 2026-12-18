@@ -1,0 +1,52 @@
+# 目录 codemap：internal/fonts
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：9｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| fonts*（6 个：fonts.go、fonts_darwin.go、fonts_darwin.m …） | 464 | 源码 | - |
+| 测试文件（3 个：fonts_darwin_test.go、fonts_test.go、fonts_windows_test.go …） | 162 | 测试 | - |
+
+## 对外暴露的符号（6 个）
+
+- `Face` —— Face is one installed style. Name is the font's own style name; Style is
+- `Family`
+- `Validate` —— Validate also accepts an absent choice, which keeps the platform's stack.
+- `ValidateFamily` —— ValidateFamily checks a family chosen by name alone, the fallback font
+- `List` —— List reads a fresh system collection, including fonts installed for just
+- `Available`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/settings`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/fonts` 枚举本机已安装的字体，给桌面页面提供可选的字体族/字重/样式清单，只返回名字与 CSS 特征，从不返回字体文件或路径。
+
+## 目录职责
+`fonts.go` 定义 `Face`（Family、Name、Weight、Style、Stretch）与 `Family`，并提供 `List`（实时读取系统字体集合，包括刚安装的）、`Available`、`Validate` / `ValidateFamily`（校验用户选择，缺失选择表示沿用平台默认栈，已删除字体仍保留已保存选择）。平台部分由 `fonts_darwin.go`、`fonts_windows.go` 及 Objective-C 辅助文件实现，外部依赖 `golang.org/x/sys/windows`；三个 `_test.go` 验证跨平台枚举与校验。
+
+## 上下游语义
+本目录无项目内上游，只通过系统 API 读本机字体。下游 `internal/settings`（设置页的字体选择器）和 `internal/gui`（页面渲染与字体 DPI 处理）拿它把「用户选的字体名」翻译成可直接写进 CSS 的描述；字体本身由浏览器/GTK 解析，magpie 不做字体文件管理。
+
+## 阅读建议
+先读 `fonts.go` 的 `Face`/`Family` 与 `Validate`，再按平台看 `fonts_darwin.go` / `fonts_windows.go` 如何枚举。注意「可用」与「有效选择」是两件事：字体被卸载后选择仍有效，只是不再可用。
+<!-- AI:END -->

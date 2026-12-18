@@ -1,0 +1,46 @@
+# 目录 codemap：internal/plugin/testdata/loaderauth
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 4 层｜文件数：1｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| index.js | 34 | 源码 | A plugin whose loader reads its account's sign-in once, as agy-cli's does (an a… |
+
+## 对外暴露的符号（1 个）
+
+- `LoaderAuthPlugin`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata` 下的认证类插件夹具，模拟各种真实 vendor 的登录/取号行为，供 magpie 的插件加载与认证流程做集成测试。它们都不是产品代码，而是「故意写成某种怪样子」的测试用例。
+
+## 目录职责
+
+`fake/index.js`（726 行）是最完整的一个：按 OpenCode 插件写法导出 `FakePlugin`，对虚构 provider（默认 `fakeco`，可用 `FAKE_ID` 改成别人的 id）登录，请求打到 `$FAKE_BASE`；`born` 时间让账号续期窗口像真实 vendor 那样按加载时刻计算，避免 Smart routing 对「跨小时读取」误判；`fakeWho()` 模拟团队/OfficeAce 那种带 uid 的账号命名；`h2()` 用 `node:http2` 连测试服务器做 POST；还有本机回调式登录（`/callback`、`/next`，模拟 Kiro AWS 登录）。`importer/index.js`（16 行）导出 `ImporterPlugin`，演示 magpie 自己的 `auth.import` 字段：从文本按行读 `who:refresh`，`who === "bad"` 的行故意返回 failed。`loaderauth/index.js`（34 行）导出 `LoaderAuthPlugin`，演示 `auth.loader`：loader 只读一次账号登录（`getAuth()`），把账号 metadata 里的 home 和加载次数写进 options 与 fetch 的响应里，模拟 agy-cli「账号 home 记在登录元数据里」的写法。这些夹具没有配置文件（fake 也没有 package.json），行为靠环境变量（如 `$FAKE_BASE`、`$FAKE_ID`）和喂进去的文本控制。
+
+## 上下游语义
+
+AUTO 段显示三者都没有项目内上游、也没有下游引用——这正是 testdata 夹具的特征：它们不被编译进产品，而是由测试代码（在 `internal/plugin` 及认证相关测试里）按需加载，注入进程后观察宿主如何处理它们的 auth 钩子、`config` 钩子与 loader。外部依赖只有 `node:fs`、`node:http`、`node:http2` 等 Node 内置模块，刻意保持零 npm 依赖。
+
+## 阅读建议
+
+按 importer（16 行）→ loaderauth（34 行）→ fake（726 行）的顺序读，先建立「认证钩子能做什么」的最小印象，再看 fake 里堆在一起的边界情况。读 fake 时重点看文件头注释和 `fakeWho` / `h2` / 本机回调三个片段，不必逐行读完整 726 行；要验证某个具体行为时，用注释里的环境变量名去测试里搜对应用例。
+<!-- AI:END -->

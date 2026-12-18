@@ -1,0 +1,52 @@
+# 目录 codemap：internal/update/launcher
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| main_other.go | 7 | 源码 | - |
+| main_windows.go | 86 | 源码 | Command launcher is magpie.com, the console program magpie writes beside the Wi… |
+| args.go | 67 | 源码 | - |
+| 测试文件（1 个：args_test.go …） | 65 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Windows 上的 `magpie.com` 控制台启动器：主程序以 `-H windowsgui` 链接、双击不开黑窗，但 shell 不会等待这种程序；`.COM` 在 `PATHEXT` 里排在 `.EXE` 前，shell 于是调用它。
+
+## 目录职责
+
+`main_windows.go`（86 行）是全部逻辑：读自身末尾字节拿到被启动的 app 名（`update.comText` 写入），用当前控制台的标准句柄启动它、等待并原样返回退出码；对会开窗的命令（`app`、`gui`、`tray`、`panel`、`magpie://` 链接等）则启动后立即放手。`args.go` 定义「哪些参数算开窗命令」的判断，`main_other.go` 在非 Windows 上提供空实现以保持可编译。没有导出符号，也没有配置。
+
+## 上下游语义
+
+项目内没有目录 import 它（它是独立 `main` 包），真正的关系在运行时：`internal/update` 的 `EnsureCompanion` 把编译好的 `magpie.com` 写到 exe 旁，`internal/update/cli_path.go` 保证 PATH 里有 shell 能找到的 `magpie`。它自己只依赖 `golang.org/x/sys/windows`，被 shell 按 `PATHEXT` 规则调用。
+
+## 阅读建议
+
+先读 `main_windows.go` 顶部注释（动机与 `.COM` 优先规则都写在那），再看 `main()` 里「等待 vs 放手」的分叉，最后看 `args.go` 的命令清单。这是 7 行到 86 行的完整程序，可以一遍读完。
+<!-- AI:END -->

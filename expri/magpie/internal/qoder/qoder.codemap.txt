@@ -1,0 +1,54 @@
+# 目录 codemap：internal/qoder
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| LICENSE | 22 | 其他 | - |
+| endpoints.go | 82 | 源码 | Package qoder holds what the move of Qoder's and Qoder CN's built-in accounts o… |
+
+## 对外暴露的符号（8 个）
+
+- `ProviderKey` —— ProviderKey is how magpie names this subscription.
+- `CNProviderKey` —— CNProviderKey is how magpie names the Qoder CN subscription; it is also the
+- `Site` —— Site is one Qoder deployment.
+- `Global` —— Global is qoder.com.
+- `CN` —— CN is qoder.cn.
+- `SiteOf` —— SiteOf is the site a provider id or a credential's Site names; anything but
+- `Credential` —— Credential is kept in the account's auth blob in magpie's logins.json.
+- `NewMachineID` —— NewMachineID generates the stable identity kept with one account: a
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/qoder` 保存 Qoder 与 Qoder CN 两个「已退役内置订阅」迁移到插件所需的站点标识与凭证结构，自身不再提供登录与请求能力。
+
+## 目录职责
+
+只有 `endpoints.go`（114 行）和一份 `LICENSE`。包注释明确：Qoder（`qoder`）与 Qoder CN（`qoder-cn`）已转为插件 `@magpie-community/opencode-qoder-auth` 服务，内置登录/模型/请求/用量全部移除，只有 `internal/provider/migrate_qoder.go` 的迁移还在读它们的账户。文件定义 `ProviderKey`/`CNProviderKey` 两个 ID、`Site`（`Global`/`CN`）、`SiteOf`（区分 CN 与 global）、`Credential`（`uid`/`token`/`refresh_token`/`device_token`/`MachineID`/`Site`/`DeviceChat` 等，结构移植自 CLIProxyAPI）。`NewMachineID` 生成随账户保留的稳定机器标识。凭证形态来自上游 MIT 项目，故附带 LICENSE。
+
+## 上下游语义
+
+本目录没有项目内上游依赖，只依赖标准库的 `crypto/rand`/`encoding/hex`/`encoding/json`；唯一的下游消费者是 `internal/provider` 的 Qoder 迁移代码。修复逻辑应写到 `magpie-community/plugins` 的 `packages/qoder` 里，并提高迁移器的 min 版本。这是「核心代码只保留数据形状、行为交给插件」的典型样本。
+
+## 阅读建议
+
+先读 `endpoints.go` 顶部的 PLUGIN-SERVED 说明（谁已退役、修复归属哪里），再看 `Credential` 字段与 `SiteOf` 的 CN 判定；要追踪迁移流程，跳到 `internal/provider/migrate_qoder.go`。不要把这里当成仍在工作的供应商实现。
+<!-- AI:END -->

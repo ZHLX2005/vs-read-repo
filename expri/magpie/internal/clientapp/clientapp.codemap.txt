@@ -1,0 +1,69 @@
+# 目录 codemap：internal/clientapp
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：15｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| os*（4 个：os_darwin.go、os_linux.go、os_other.go …） | 97 | 源码 | - |
+| bundle.go | 78 | 源码 | - |
+| clientapp.go | 167 | 源码 | Package clientapp names the app a process is part of, by what the system regist… |
+| desktop.go | 207 | 源码 | - |
+| found.go | 90 | 源码 | - |
+| winexe.go | 183 | 源码 | - |
+| 测试文件（6 个：bundle_test.go、clientapp_test.go、desktop_test.go …） | 531 | 测试 | - |
+
+## 对外暴露的符号（6 个）
+
+- `App` —— App is an app as the system shows it.
+- `Of` —— Of is the app process pid is part of. A runtime or an interpreter (node,
+- `Look` —— Look is an app as found for a client's name: the name the system shows
+- `Found` —— Found are the apps found for clients, by the name their calls are
+- `FoundChecked` —— FoundChecked is Found with the error of a file that is there but can't
+- `Remember` —— Remember keeps a as the app found for client, its icon stored by store
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/desktopiso` ← `github.com/yetone/magpie/internal/desktopiso`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `github.com/tc-hib/winres`
+- `github.com/tc-hib/winres/version`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/clientapp` 通过系统注册信息认出『这个进程属于哪个桌面应用』，取出它的名字和图标，让 gateway 能把匿名调用者标成 `Cherry Studio` 这样的真实应用，而不是笼统的 `other`。一个 portable 应用没有系统注册信息时，才由用户自己命名，识别不到就落到笼统的 other。
+
+## 目录职责
+
+`clientapp.go`（167 行）定义 `App`（`Name` + `Icon`，图标上限 1 MB）和 `Of(pid)`：它最多向上追溯 4 层父进程，跳过 node/python/bun 等运行时、shell/终端/浏览器/代理以及 magpie 自己的进程，找到真正的宿主应用。`bundle.go`（78 行）解析 macOS `.app` 的 Info.plist；`desktop.go`（207 行）解析 Linux `.desktop` 文件；`winexe.go`（183 行）读 Windows 可执行文件的版本信息与开始菜单快捷方式；`found.go` 的 `Found`/`Remember` 把结果缓存起来，`os_*.go` 提供平台差异。
+
+## 上下游语义
+
+上游是 `internal/desktopiso`、`internal/lazyre`、`internal/proc`、`internal/appdir`、`internal/edit`、`internal/filememo`：`proc` 提供进程树与可执行路径，`desktopiso` 提供 magpie 自己生成的 Claude Magpie.app 的识别，`appdir`/`edit`/`filememo` 用于缓存与图标存储。下游是 `internal/gateway`（给每个调用打上 app 名与图标）、`internal/gui`（界面展示调用来源）和 `internal/provider`。它是调用者身份这一层的实现，不参与请求路由。
+
+## 阅读建议
+
+先读 `clientapp.go` 的包注释与 `Of`，理解向上找父进程和跳过运行时的规则；再按你的平台读 `bundle.go`（macOS）、`desktop.go`（Linux）或 `winexe.go`（Windows），看看名字与图标分别从哪里取；最后看 `found.go` 的 `Found`/`Remember` 缓存策略。6 个测试文件覆盖了各平台的解析边界，遇到『应用名显示成 other』时从这里入手排查。
+<!-- AI:END -->

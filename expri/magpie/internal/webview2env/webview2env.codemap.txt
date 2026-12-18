@@ -1,0 +1,47 @@
+# 目录 codemap：internal/webview2env
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| webview2env.go | 20 | 源码 | Package webview2env keeps WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS as magpie was s… |
+
+## 对外暴露的符号（2 个）
+
+- `Name` —— Name is the variable WebView2 reads extra browser arguments from.
+- `Args` —— Args is the variable's value when magpie started, "" when it wasn't set.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+只有一个目的：抢在 Wails 的 WebView2 loader 之前，把 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 保存下来。
+
+## 目录职责
+
+`webview2env.go` 仅 20 行，导出 `Name`（变量名常量）与 `Args`（启动时的值）。它的巧妙之处完全在 import：只 import `syscall`，于是 Go 初始化顺序里它排在 `os` 之前——loader 需要 `os`，所以 loader 的 `init` 清空变量之前，本包已经读过（包注释详细解释了这条初始化链，以及 #2753 的 `--disable-features=RendererCodeIntegrity` 案例）。没有配置项、没有测试。
+
+## 上下游语义
+
+项目内零上游、零外部依赖；下游只有 `internal/gui`——它把 `Args` 传给 WebView2 的创建参数，让用户的浏览器参数真正到达 renderer。理解它的关键不是代码而是 Go 的包初始化排序规则，改 import 会直接破坏功能。
+
+## 阅读建议
+
+整文件 20 行一次读完，重点读包注释里的初始化顺序推理；然后去 `internal/gui` 找 `webview2env.Args` 的使用点。若要扩展，只能加「不引入 `os` 依赖」的东西，否则顺序保证失效。
+<!-- AI:END -->

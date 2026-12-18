@@ -1,0 +1,56 @@
+# 目录 codemap：site/deck
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| build.mjs | 26 | 源码 | Bundles the deck (deck/main.js and the three it imports) into public/deck.js, m… |
+| main.js | 1533 | 源码 | usemagpie.ai/cards: every contributor's card in one deck, in WebGL (cards.js de… |
+
+## 对外暴露的符号（1 个）
+
+- `sourceHash`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `node:crypto`
+- `node:fs`
+- `node:path`
+- `node:url`
+- `three`
+- `three/examples/jsm/environments/RoomEnvironment.js`
+- `three/examples/jsm/utils/BufferGeometryUtils.js`
+
+## 下游引用者（谁在用本目录）
+
+- `site`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`usemagpie.ai/cards` 的 WebGL 卡片牌堆：把每位贡献者的卡片做成薄黑金属板，四种布局排开，拿起一张可在手里翻转。
+
+## 目录职责
+
+`main.js`（1533 行）是全部实现：用 three.js 建场景与材质，卡片两面复用 `cards.js` 的 `window.magpieCard`；数千张卡的数量下，每条边先以小尺寸画进 GPU 图集（不带照片，按离读者由近到远逐行上传），最靠近眼睛的少数再全尺寸重绘并叠在缩略图上。`build.mjs`（26 行）把 `main.js` 与 three 打包压缩成 `public/deck.js`，并在首行写入源码哈希（`sourceHash`）；`deck.test.mjs` 在 deck/ 或 three 变化而产物未重建时失败。
+
+## 上下游语义
+
+上游无项目内依赖，只用 `three` 与标准库。下游是 `site`：`cards.js` 的 `deckPage` 提供 `/cards` 页面并加载 `public/deck.js`，`deck.browser.mjs` 在真浏览器里验收交互。构建命令写在 `build.mjs` 注释：`cd site && npm ci && bun deck/build.mjs`。
+
+## 阅读建议
+
+先读 `main.js` 顶部注释（图集与全尺寸重绘的两级策略都在），再看 `build.mjs` 的哈希锚定；改视觉先在小数量下关掉图集路径验证，再放大。改完必须重新构建 `public/deck.js`，否则测试与线上都会落后。
+<!-- AI:END -->

@@ -1,0 +1,47 @@
+# 目录 codemap：build/assetpack
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| main.go | 106 | 源码 | assetpack writes the GUI's assets as one zip, which a release build embeds in p… |
+| 测试文件（1 个：main_test.go …） | 90 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/zipzstd` ← `github.com/yetone/magpie/internal/zipzstd`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+发布构建的“压缩打包三件套”：把 GUI 资源、聊天页和数据快照压成可嵌入二进制的 zip 或 gz，显著缩小各平台下载体积，同时保证解包后的字节与源文件完全一致，是把 `internal/gui` 与 gateway 资产塞进单文件二进制的关键步骤。
+
+## 目录职责
+
+`assetpack/main.go` 把 `internal/gui/assets` 打成一个 zip：已压缩的图片、字体原样存储，其余用 Zstandard 帧压缩（`internal/zipzstd`），12MB 的脚本、样式和 SVG 压到约 3.0MB，供 `-tags packedassets` 的 `internal/gui/assets_packed.go` 读取。`chatpack/main.go` 处理 `internal/gateway/chatpage/chat-demo-v0.1.1.zip`：文本用 Zstandard，并丢掉同字体已有 `.woff2` 时的 `.woff`/`.ttf`（约省 0.6MB）。`datapack/main.go` 扫描 `internal` 下 `packedassets` 文件里的 `//go:embed <name>.gz`，把对应 JSON 快照 gzip 到源文件旁边。
+
+## 上下游语义
+
+三者都是 `package main` 的构建期命令，不被任何 Go 包 import。共同上游是 `internal/zipzstd`（assetpack 与 chatpack 使用），chatpack 另外用到 `internal/lazyre`；下游是根 `Makefile` 的 `assets-pack` 目标，生成的 `assets.zip`、`chat-demo.packed.zip` 和 `*.json.gz` 再被 `-tags packedassets` 的 GUI 与 gateway 代码在编译期嵌入，三者产物都不进 git。
+
+## 阅读建议
+
+先读 `assetpack/main.go` 的 1-10 行与 `pack()`，这是最典型的 zip + Zstandard 写法；再读 `chatpack/main.go` 开头的字体裁剪规则；最后看 `datapack/main.go` 的 `packed()` 如何定位 `//go:embed`。排查“发布包变大”时，从这三个文件的 `stored` 列表与压缩策略入手，各自的 `main_test.go` 也说明了边界条件。
+<!-- AI:END -->

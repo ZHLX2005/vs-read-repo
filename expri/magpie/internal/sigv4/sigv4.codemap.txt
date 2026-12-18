@@ -1,0 +1,52 @@
+# 目录 codemap：internal/sigv4
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| sigv4.go | 134 | 源码 | Package sigv4 signs a request with AWS Signature Version 4: by hand, a few doze… |
+| 测试文件（1 个：sigv4_test.go …） | 112 | 测试 | - |
+
+## 对外暴露的符号（4 个）
+
+- `Signer` —— Signer is a credential and where it is used.
+- `Sign` —— Sign sets req's X-Amz-Date, X-Amz-Security-Token when there is a token,
+- `Hash` —— Hash is b's SHA-256, in hex: a payload's hash for Sign.
+- `Escape` —— Escape is URI encoding as SigV4 has it: all but A–Z a–z 0–9 - _ . ~
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/davsync`
+- `internal/gateway`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/sigv4` 手写的 AWS Signature Version 4 签名实现（几十行，不引 SDK），供 S3 兼容同步与 Amazon Bedrock 访问密钥鉴权使用。
+
+## 目录职责
+
+`sigv4.go`（134 行）是唯一源码，配套 `sigv4_test.go`。`Signer` 持有 `ID`/`Secret`、临时凭证的 `Token`、`Region`/`Service`，以及两个行为开关：`Few` 只签 host 与 x-amz-* 头（用于签名后网关还会追加 anthropic-beta 等头的场景）、`Twice` 把路径再转义一次（除 S3 外多数服务要求每段 URI 编码两次）。`Sign(req, payload, t)` 设置 `X-Amz-Date`、可选 `X-Amz-Security-Token` 与 `Authorization`，按选定头集合与 host 计算签名；`Hash(b)` 返回 body 的 SHA-256 十六进制；`Escape` 按 SigV4 规则做 URI 编码（A–Z a–z 0–9 - _ . ~ 之外都编码）。S3 服务方还需要调用方自行把 payload hash 写入 `X-Amz-Content-Sha256`。
+
+## 上下游语义
+
+没有项目内上游依赖，只用标准库 `crypto/hmac`/`crypto/sha256`/`net/url` 等。下游 `internal/davsync`（S3 兼容的 WebDAV 同步）、`internal/gateway`（Bedrock 上游请求签名）、`internal/provider`（Bedrock 供应商）。包注释明确「手写而非 SDK」的取舍：只需一小套签名能力，避免引入庞大依赖。
+
+## 阅读建议
+
+先读 `sigv4.go` 包注释与 `Signer` 的两个开关（`Few`/`Twice` 是不同服务差异的关键），再看 `Sign` 的规范化头与路径处理；测试 `sigv4_test.go` 用官方示例向量验证签名正确性。接入新服务时先确认它属于 S3 还是通用 SigV4，以决定 Twice。
+<!-- AI:END -->

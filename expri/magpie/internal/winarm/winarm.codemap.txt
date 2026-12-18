@@ -1,0 +1,54 @@
+# 目录 codemap：internal/winarm
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| winarm.go | 18 | 源码 | Package winarm says whether magpie runs under Windows on Arm's x64 emulation: a… |
+| winarm_other.go | 8 | 源码 | - |
+| winarm_windows.go | 19 | 源码 | - |
+| 测试文件（1 个：winarm_test.go …） | 37 | 测试 | - |
+
+## 对外暴露的符号（1 个）
+
+- `Emulated` —— Emulated says this process runs under Windows on Arm's x64 emulation:
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/pii`
+- `internal/update`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+回答一个问题：这个 x64 的 magpie 是否正跑在 Windows on Arm 的 x64 模拟上（对应 macOS 的 Rosetta）。
+
+## 目录职责
+
+`winarm.go` 18 行定义 `Emulated` 与平台无关的判断（`emulated(goarch, native, err)`：amd64 且 native machine 为 ARM64 才算，调用失败或老系统算「非转译」）；`winarm_windows.go` 用 `IsWow64Process2` 取 native machine；`winarm_other.go` 恒为 false。它是 `internal/rosetta` 的 Windows 对偶，单独成包是因为「告诉用户什么」不同（下载 arm64 原生包 vs 说明性能）。无配置。
+
+## 上下游语义
+
+零项目内上游，只依赖标准库 `debug/pe` 与 `golang.org/x/sys/windows`。下游三处：`internal/update` 决定拉哪个架构的发布包、`internal/pii` 决定本地屏蔽模型用不用、`internal/gui` 在界面上提示「magpie 是转译的」（#EV_John_Liu 的反馈）。
+
+## 阅读建议
+
+先读 `winarm.go` 的 `emulated` 三分支，再看 `winarm_windows.go` 如何拿 native machine；测试用表驱动覆盖各组合，可对照 `winarm_test.go`。这是「一行判断影响三处行为」的典型，改动前先把三个下游都看一遍。
+<!-- AI:END -->

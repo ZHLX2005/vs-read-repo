@@ -1,0 +1,80 @@
+# 目录 codemap：internal/maskrec
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：10｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| checked.go | 281 | 源码 | - |
+| first.go | 86 | 源码 | - |
+| maskrec.go | 694 | 源码 | Package maskrec keeps the record of what masking swapped for placeholders befor… |
+| summary.go | 288 | 源码 | - |
+| 测试文件（6 个：checked_test.go、first_test.go、hold_alloc_test.go …） | 918 | 测试 | - |
+
+## 对外暴露的符号（26 个）
+
+- `Looked` —— Looked is an agent's turns over some days, as Checked counted them.
+- `Checked` —— Checked counts one turn of agent's that went to a vendor while masking
+- `RulesAlone` —— RulesAlone counts a request of agent's with texts the local model
+- `Fresh` —— Fresh are the values r masked that no record before it had: masked for
+- `BenchmarkHoldSent` —— BenchmarkHoldSent is what Hold allocates for a 300 KB request: "new"
+- `Unread` —— Unread is a Value's Action for an image sent as written because its
+- `SentMax` —— SentMax is the longest request a record keeps as sent; a longer one is
+- `Value` —— Value is one value a request had masked, as often as it had it.
+- `Record` —— Record is one request's masking.
+- `Dir` —— Dir is where the days are kept.
+- `Add` —— Add records r, its Values made from hits as they came: one for each
+- `Hold` —— Hold is Add for a request whose provider isn't known yet: a group's
+- `Clear` —— Clear deletes every record kept: each day's file, and what memory has
+- `ForgetText` —— ForgetText lets go of what memory keeps of the requests' text: each
+- `Restored` —— Restored tells the record of key what its answer put back: by
+- `SentOf` —— SentOf is the request of key as the vendor got it, while memory keeps
+- `Filter` —— Filter narrows List: by kind (one, or several split by commas), by
+- `List` —— List is up to limit records before key (0: the latest), newest first,
+- `Get` —— Get is the record of key, with its snips while memory has them.
+- `Held` —— Held says memory has the record of key: made since magpie last
+- `OfRoute` —— OfRoute is the record of the trace's route id, while memory has it.
+- `Day` —— Day is one day's count.
+- `Count` —— Count is a kind's, an agent's or a provider's share.
+- `Seen` —— Seen is one different value, as the record has it.
+- `Summary` —— Summary is what masking did over some days.
+- `Sum` —— Sum is the summary of the days days up to today.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/zstdidle` ← `github.com/yetone/magpie/internal/zstdidle`
+
+外部依赖：
+- `github.com/klauspost/compress/zstd`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/memdistill`、`internal/memembed` 与 `internal/memory` 构成 magpie 的长期记忆层：保存事实、按语义检索，并用模型定期蒸馏会话。
+
+## 目录职责
+
+`memory/memory.go` 定义 `Memory`、`Save`、`Edit`、`Forget` 等核心操作，`store.go` 负责持久化，`digest.go`/`publish` 生成注入 agent 的摘要，`search.go` 提供检索，`import.go`/`promote.go`/`tidy.go` 管理导入、提升与整理，另有 19 个测试文件。`memdistill/memdistill.go` 读取已结束的会话并让模型提炼记忆（`Run`、`Dream`、`Set`、`Undo`），`dream.go` 管理夜间整理，`mark.go` 标记自动化来源。`memembed/memembed.go` 实现按语义搜索（`On`、`Set`、`Keep`、`Index`、`Embed`），`vectors.go` 管理向量；模型下载到 `Root`，状态写在 `StatePath`。
+
+## 上下游语义
+
+上游 `internal/sessions` 提供会话数据，`internal/provider` 提供模型请求通道，`internal/access` 控制访问，`internal/filelock`/`internal/appdir`/`internal/lastgood` 负责文件持久化，`internal/usage` 计费，`memembed` 依赖 `pii/guard` 的嵌入模型。下游 `internal/gateway` 在请求时取用记忆，`internal/gui` 展示与管理；`backup`、`cli`、`library`、`davsync` 等也会读写记忆。
+
+## 阅读建议
+
+先读 `memory/memory.go` 的包注释与 `Memory`/`Save`，再读 `store.go` 理解落盘格式；接着看 `memdistill.go` 的 `Run` 与 `memembed.go` 的 `On`/`Keep`；`digest.go` 适合在理解注入 agent 的内容时再读。
+<!-- AI:END -->

@@ -1,0 +1,46 @@
+# 目录 codemap：internal/jsmod
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| jsmod.go | 57 | 源码 | Package jsmod compiles a plugin's JavaScript module for moejs, the JavaScript e… |
+
+## 对外暴露的符号（1 个）
+
+- `Compile` —— Compile compiles the module in file and the modules it imports, which
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `github.com/MoeForge/moejs`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agentplug`
+- `internal/middleware`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/jsmod` 把插件的 JavaScript 模块（连同它 import 的本地文件）编译成 moejs 模块，供 magpie 在自己进程里运行插件代码。
+
+## 目录职责
+`jsmod.go`（57 行）只导出 `Compile(root, file, what)`：读取 file 及其在 root 下的相对 import，用 `moejs.Compile` 把入口编译成 `*moejs.Module`；没有 node_modules，依赖被打包进模块，`what` 参数用于在错误信息里说明模块类型（如「一个中间件」）。外部依赖只有 `github.com/MoeForge/moejs`。没有配置和测试文件。
+
+## 上下游语义
+没有项目内上游。两个下游：`internal/middleware`（网关 JS 中间件）和 `internal/agentplug`（agent 插件），它们把用户的 JS 插件编译后交给 moejs 执行。这一层是「插件源码 → 可执行模块」的唯一入口，magpie 不用 Node 子进程，插件代码和 Go 网关跑在同一进程。
+
+## 阅读建议
+读 `jsmod.go` 全文即可；结合 `internal/middleware` 与 `internal/agentplug` 的调用点理解 root/file 的约定（插件根目录与入口文件），以及为什么必须把依赖打进模块而不是走 node_modules。
+<!-- AI:END -->

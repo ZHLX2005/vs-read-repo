@@ -1,0 +1,53 @@
+# 目录 codemap：internal/plugin/testdata/github/raw/someone/word-guard/main
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 8 层｜文件数：2｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| package.json | 15 | 配置 | - |
+| word-guard.middleware.js | 141 | 源码 | New API's 敏感词过滤 as magpie gateway middleware: words or patterns you list are ke… |
+
+## 对外暴露的符号（3 个）
+
+- `onRequest`
+- `onEvent`
+- `onResponse`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: @magpie-community/middleware-word-guard
+- type: module
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/plugin/testdata/github/raw` 下的远端夹具，模拟 someone/word-guard 插件：把 New API 的「敏感词过滤」实现为 magpie 网关中间件，按用户配置的词表/正则对 agent 请求做拒绝或打码。
+
+## 目录职责
+
+`word-guard.middleware.js`（141 行，文件头给出完整配置示例与行为说明）导出三个网关中间件钩子：`onRequest`、`onResponse`、`onEvent`。核心逻辑按 `ctx.options` 工作——`words` 与 `patterns` 定义要匹配的词和正则，`action: "reject"` 让请求带着命中词信息失败，`action: "mask"` 把命中处换成 `mask`（默认 `***`），`check: "last"` 只读最后一条有文本的用户消息（New API 读 prompt 的语义）、`check: "all"` 读所有用户消息，`replies: true` 时对返回文本也做打码。注释特别说明只读 API 用户消息的 text，不读工具结果、工具调用或 system prompt，且跨流式事件被拆开的词不会被识别。`package.json`（15 行）是唯一配置文件，name 为 `@magpie-community/middleware-word-guard`、type module。没有项目内 import；外部依赖为零，纯 Node/JS 实现。
+
+## 上下游语义
+
+本目录是 testdata 叶子夹具，不被项目内代码引用；由网关中间件相关测试加载，验证 `onRequest` / `onResponse` / `onEvent` 三个钩子如何被宿主调用，以及 options 里的词表、动作、检查范围等配置如何生效。AUTO 段里导出符号恰好是这三个钩子，正对应中间件插件的标准形态。
+
+## 阅读建议
+
+先读 `word-guard.middleware.js` 文件头 16 行——它把配置示例和「只匹配用户文本、不读工具调用」的边界写得最清楚；然后按 `onRequest` → `onResponse` / `onEvent` 看三个钩子如何共享 `matcher(ctx.options)` 与 `userTexts()`。改匹配规则前，注意注释里关于流式事件拆词的已知局限。
+<!-- AI:END -->

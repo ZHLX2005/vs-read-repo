@@ -1,0 +1,42 @@
+# 目录 codemap：internal/gui/genpurposes
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| main.go | 35 | 源码 | genpurposes generates the browser's request-kind catalog from usage's catalog. |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gui/genpurposes` 是一次性代码生成器：从 `internal/usage` 的请求种类目录生成浏览器侧用的「请求类别清单」。
+
+## 目录职责
+只有一个 35 行的 `main.go`，文件头写明「generates the browser's request-kind catalog from usage's catalog」。它是 `package main` 的生成工具而非运行时组件，没有导出符号和配置文件；输入来自 `internal/usage` 维护的请求种类定义，输出供 GUI 页面判断某条记录属于哪一类请求（供展示/分组）。目录归属在 `internal/gui` 下，说明产物面向浏览器页面，但生成动作在构建/维护阶段完成。
+
+## 上下游语义
+上游 `internal/usage` 是统计与请求种类的权威来源，生成器读它的目录以免浏览器侧另写一份、两边漂移。本目录没有代码内下游引用（生成物是数据文件，被页面以资源形式消费），`internal/gui` 的其他部分间接使用生成结果来渲染分类。
+
+## 阅读建议
+先读 `main.go` 全文（很短），确认它读写的路径与生成格式；若请求种类有增删，先改 `internal/usage` 的目录再重跑本生成器，不要在 GUI 页面里手写分类常量。
+<!-- AI:END -->

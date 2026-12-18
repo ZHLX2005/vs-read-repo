@@ -1,0 +1,73 @@
+# 目录 codemap：internal/fasttools
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：13｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| group_other.go | 30 | 源码 | - |
+| group_windows.go | 14 | 源码 | - |
+| checks.go | 213 | 源码 | - |
+| edits.go | 314 | 源码 | - |
+| fasttools.go | 216 | 源码 | Package fasttools is a stdio MCP server that does in one call what an agent oth… |
+| plugin.go | 210 | 源码 | - |
+| search.go | 736 | 源码 | - |
+| session.go | 278 | 源码 | - |
+| slices.go | 238 | 源码 | - |
+| tools.go | 105 | 源码 | - |
+| 测试文件（3 个：fasttools_test.go、main_test.go、perf_opt_test.go …） | 781 | 测试 | - |
+
+## 对外暴露的符号（14 个）
+
+- `UnmarshalJSON` —— UnmarshalJSON takes a command as a plain string too.
+- `Run` —— Run is `magpie fast-tools …`: mcp serves the tools on stdin and stdout;
+- `BenchmarkFasttoolsTextSearch`
+- `PluginName` —— PluginName is the plugin's folder under Antigravity's plugins.
+- `Dir` —— Dir is the plugin's folder: Antigravity's global customization folder,
+- `On` —— On says the plugin magpie writes is there.
+- `ErrNotOurs` —— ErrNotOurs: a plugin of this name that magpie didn't write is there.
+- `Write` —— Write writes the plugin, its MCP server and its SessionStart hook
+- `Remove` —— Remove takes the plugin out, if it is magpie's.
+- `Keep` —— Keep writes the plugin again when it is on but starts a magpie that is
+- `SessionStart` —— SessionStart is the SessionStart hook: it reads the hook's input from in
+- `Snapshot` —— Snapshot is what a new conversation in dir is told of it.
+- `Outline` —— Outline is the declarations of the file at path, one line each with its
+- `ServerName` —— ServerName is the MCP server's name in the plugin; agy names its tools
+
+## 上游依赖（本目录用到谁）
+
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/cli`
+- `internal/gateway`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/fasttools` 是给 Antigravity（agy）用的 stdio MCP 服务器加插件：把原本需要 agent 多轮完成的多次搜索、批量读文件大纲、批量编辑和并行检查，压缩成一次工具调用，减少 Antigravity 每轮几秒的固定开销。它不是给所有 agent 用的通用 MCP，而是专门优化 agy 的回合成本。
+
+## 目录职责
+
+`fasttools.go`（216 行）是入口：`Run(args)` 分派 `mcp`（在 stdin/stdout 上服务）与 `session-start`（SessionStart hook）。`search.go`（736 行）实现 `batch_search`，一次跑多组搜索；`slices.go`（238 行）实现 `read_slices`，一次取多个文件的 `Outline` 与行区间；`edits.go`（314 行）实现 `apply_edits`，先检查全部改动再写入、写后验证；`checks.go`（213 行）实现 `run_checks`，并行执行互不依赖的检查。
+
+## 上下游语义
+
+上游是 `internal/lazyre`、`internal/proc`、`internal/testenv`。下游是 `internal/agent`（确保 Antigravity 插件已安装）、`internal/cli`（`fast-tools` 子命令与 `mcp` 分支）、`internal/gateway`（MCP 路由）。插件与 MCP server 必须由同一个 magpie 二进制提供，`Keep` 会在 magpie 路径变化时重写插件。
+
+## 阅读建议
+
+先读 `fasttools.go` 包注释与 `Run`，明确两种运行模式；再按工具读 `search.go`、`slices.go`、`edits.go`、`checks.go`，重点看输入 schema 与 `outCap = 8000` 的输出上限（超过会被 Antigravity 落到文件里、反而多一轮）；最后读 `plugin.go`/`session.go` 理解插件安装与 SessionStart hook。3 个测试文件里 `fasttools_test.go` 覆盖协议，`perf_opt_test.go` 可看批量操作的性能预期。
+<!-- AI:END -->

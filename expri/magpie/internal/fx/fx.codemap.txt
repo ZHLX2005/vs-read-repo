@@ -1,0 +1,57 @@
+# 目录 codemap：internal/fx
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| fx.go | 245 | 源码 | Package fx keeps the dollar-to-yuan rate the CNY currency preference (see inter… |
+| 测试文件（2 个：fx_test.go、main_test.go …） | 230 | 测试 | - |
+
+## 对外暴露的符号（11 个）
+
+- `SetRateURL` —— SetRateURL points the rate at u until the returned func puts it back; for
+- `TTL` —— TTL is how long a fetched rate is used before another is asked for.
+- `Fallback` —— Fallback is the rate shown when magpie has never reached rateURL and has
+- `Rate` —— Rate is a USD→CNY snapshot: how much one dollar is worth right now
+- `Stale` —— Stale is true once a rate is older than TTL — shown on hover so "using
+- `CachePath` —— CachePath is where the rate is kept between runs.
+- `Get` —— Get is the rate to show right now: what this process (or, failing that,
+- `Soon` —— Soon is Get without the wait, for a page that must not stand on the
+- `Known` —— Known is Soon without Fallback: the rate last learned, however old,
+- `Settle` —— Settle waits for a fetch Soon started to end; for tests, whose home goes
+- `Reset` —— Reset forgets the in-memory rate, so the next Get rereads the cache file
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+- `internal/provider`
+- `internal/tui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/fx` 负责把美元计价的成本按美元→人民币汇率换算后展示给开了 CNY 偏好的人，汇率会缓存、会过期、离线时回退。
+
+## 目录职责
+`fx.go` 从一个免密钥的汇率端点拉取 USD 汇率，缓存到 `appdir` 下的小文件里，`TTL` 控制复用时长、过期后 `Stale` 为真可在悬停时提示；`CachePath` 是跨运行缓存位置，`Fallback` 是从未联网时的固定兜底汇率，`Get` 取当前汇率（必要时等待拉取），`Soon` 不等待、`Known` 不带兜底、`Settle` 等待正在进行的拉取（供测试），`Reset` 清内存缓存强制重读，`SetRateURL` 让测试改端点。注意底层 `usage.Record`/Totals 始终以美元存储，只有展示时才换算。
+
+## 上下游语义
+上游 `internal/appdir` 给出缓存文件位置，`internal/testenv` 配合 `SetRateURL` 做离线/假服务测试。下游 `internal/cli`、`internal/tui`、`internal/gui`、`internal/provider` 在显示费用时调用 `Get`/`Soon`，让「CNY 货币偏好」只影响显示而不污染实际计量数据。
+
+## 阅读建议
+先读 `fx.go` 头部理解「只换算展示、不改存储」的边界，再读 `Get`/`Soon`/`Settle` 的并发与回退逻辑，`fx_test.go` 展示了 TTL、离线与缓存重读的行为。
+<!-- AI:END -->

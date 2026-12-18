@@ -1,0 +1,131 @@
+# 目录 codemap：internal/catalog
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：94｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| catalog.go | 3453 | 源码 | Package catalog knows which models exist. It reads the models.dev catalog (from… |
+| catalog_share.go | 72 | 源码 | - |
+| authheader.go | 74 | 源码 | - |
+| bundled.go | 166 | 源码 | - |
+| cache_key.go | 120 | 源码 | - |
+| family.go | 207 | 源码 | - |
+| fresh.go | 149 | 源码 | - |
+| gemini_list.go | 152 | 源码 | - |
+| labs.go | 161 | 源码 | - |
+| listsign.go | 22 | 源码 | - |
+| live.go | 1792 | 源码 | - |
+| load_idle.go | 97 | 源码 | - |
+| magpie_via.go | 128 | 源码 | - |
+| media.go | 274 | 源码 | - |
+| names.go | 354 | 源码 | - |
+| newest.go | 34 | 源码 | - |
+| openrouter.go | 46 | 源码 | - |
+| peak.go | 122 | 源码 | - |
+| pricelike.go | 263 | 源码 | - |
+| pricememo.go | 70 | 源码 | - |
+| public.go | 157 | 源码 | - |
+| samemodel.go | 123 | 源码 | - |
+| synthetic.go | 60 | 源码 | - |
+| unprefixed.go | 128 | 源码 | - |
+| userheader.go | 30 | 源码 | - |
+| v2models.go | 399 | 源码 | - |
+| yuan.go | 62 | 源码 | - |
+| 测试文件（67 个：bundled_test.go、cache_key_test.go、canonical_test.go …） | 7537 | 测试 | - |
+
+## 对外暴露的符号（118 个）
+
+- `OneAuthOrder` —— OneAuthOrder is the order the two headers are tried in alone when a
+- `BothAuthRefused` —— BothAuthRefused is a 401 whose body says x-api-key and Authorization
+- `OneAuth` —— OneAuth leaves h with the key in the one header only names: x-api-key
+- `WithListAuth` —— WithListAuth has a model list asked under ctx send its key in the one
+- `Seed` —— Seed writes the shipped copy where Sync keeps the catalog when no
+- `CacheKey` —— CacheKey names the catalog kept on disk, models.dev's provider catalog
+- `Model` —— Model is one entry the picker can offer.
+- `CodexLevels` —— CodexLevels are the efforts of a Codex catalog entry's
+- `CodexEntry` —— CodexEntry reports whether raw, one row of a model list, is a model as
+- `Kinds` —— Kinds is a list's modalities as models.dev words them (text, image,
+- `Price` —— Price is what a model costs, in USD per million tokens.
+- `Tier` —— Tier is a price from a request's input size on: what the whole request
+- `UnmarshalJSON` —— UnmarshalJSON reads a price as magpie writes it, and as models.dev does,
+- `OneHourFor` —— OneHourFor gives a Claude model's price its 1-hour cache write where none
+- `Times` —— Times is the price at r times each of its parts.
+- `Same` —— Same is whether two prices are the same in every part and tier.
+- `At` —— At is the flat price a request whose input, cached and cache-written
+- `OneHour` —— OneHour is what a 1-hour cache write costs at this flat price: the price
+- `Cost` —— Cost of a call at this price, every cache write a 5-minute one.
+- `CostSplit` —— CostSplit is Cost where cacheWrite1h of the cacheWrite tokens were
+- `LeastWindow` —— LeastWindow is the smallest context window a list is taken at its word
+- `Window` —— Window is n as a model's context window: n, or 0 — not known, for
+- `CachePath` —— CachePath is where `magpie sync` stores the models.dev catalog.
+- `Source` —— Source reports which catalog file is in use ("" when only built-ins are).
+- `BenchmarkDecorateNamed` —— A provider's live list decorated and named, as Provider.listed does on
+- `Family` —— Family is what an id's name says about it: the family it belongs to and
+- `FamilyOf` —— FamilyOf reads id's family off its name.
+- `BestInFamily` —— BestInFamily is ms with only the newest model of each family left
+- `NamedFree` —— NamedFree says one of names says free as a word of its own (OpenRouter's
+- `KeepFresh` —— KeepFresh fetches the catalog whenever it is stale, now and every hour
+- `Missing` —— Missing says a call's model has no price: the catalog is fetched again,
+- `Asked` —— Asked says a model list made of the catalog alone is being fetched: a
+- `KeepFreshForTest` —— KeepFreshForTest has the catalog kept fresh from url, as the app's
+- `FetchGemini` —— FetchGemini lists the models at a Gemini API's base (…/v1beta), as
+- `GeminiAuth` —— GeminiAuth is how FetchGeminiAs sends the key to a relay's Gemini API
+- `FetchGeminiAs` —— FetchGeminiAs is FetchGemini, the key sent as auth says.
+- `LabsPath` —— LabsPath is where Sync keeps models.dev's lab catalog (models.json),
+- `Describe` —— Describe is a model a vendor or an account lists by id, described as
+- `WithListSigner` —— WithListSigner is ctx with sign called on each request for a model list
+- `LivePath` —— LivePath is where the fetched model list of one provider is kept.
+- … 其余 78 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/budget`
+- `internal/cli`
+- `internal/codexcat`
+- `internal/gateway`
+- `internal/gui`
+- `internal/otlp`
+- `internal/plugin`
+- `internal/profile`
+- `internal/provider`
+- `internal/settings`
+- `internal/settingsapi`
+- `internal/stats`
+- `internal/tui`
+- `internal/usage`
+- `internal/usageapi`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/catalog` 是 magpie 的『模型字典』：它决定有哪些模型可用、每个模型的显示名、价格、上下文窗口、推理档位与模态，数据来源是 models.dev 目录、各 vendor 的 `/models` 实时列表、Codex 的模型缓存，最后回退到编译进二进制的内置副本，保证选择器永不为空。它是全项目的模型元数据单一事实来源，选型与额度都依赖它给出的价格和窗口。
+
+## 目录职责
+
+94 个文件里，`catalog.go`（3453 行）定义核心类型 `Model`、`Price`、`Tier`、`Window` 以及 `CachePath`/`Source`/`Seed` 等入口；`live.go`（1792 行）按 provider 抓取并缓存实时模型列表（`LivePath`）；`bundled.go` 嵌入 `bundled/api.json.gz` 作为离线兜底；`fresh.go` 实现 `KeepFresh`（每小时检查，过期 24 小时刷新，缺价模型 6 小时后重试）；`labs.go` 读 lab 目录；`gemini_list.go`/`openrouter.go`/`v2models.go` 适配特定 vendor。
+
+## 上下游语义
+
+上游是 `internal/appdir`（缓存目录）、`internal/filememo`（文件记忆）、`internal/lazyre`（懒加载正则）、`internal/testenv`。下游几乎覆盖所有需要模型信息的模块：`internal/provider` 和 `internal/agent` 查模型与价格，`internal/budget` 用价格估算额度，`internal/codexcat` 渲染 Codex 目录，`internal/cli`/`internal/gui`/`internal/tui` 提供选择器，`internal/settings`、`internal/stats`、`internal/usage` 做展示与统计。它是全项目的模型元数据单一事实来源。
+
+## 阅读建议
+
+先读 `catalog.go` 顶部注释与 `Model`/`Price` 结构，建立字段语义；再读 `fresh.go` 的 `KeepFresh`/`Stale` 和 `live.go` 的抓取逻辑，理解缓存何时失效、vendor 列表如何覆盖 models.dev；随后看 `bundled.go` 的离线兜底与 `Seed`。最后按需要读 `names.go`、`family.go`、`pricelike.go` 等专题文件。`catalog_test.go` 与各专题测试是行为说明书。
+<!-- AI:END -->

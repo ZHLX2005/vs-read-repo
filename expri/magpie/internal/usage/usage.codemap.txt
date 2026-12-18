@@ -1,0 +1,176 @@
+# 目录 codemap：internal/usage
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：279｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| request*（9 个：request_build_share.go、request_cells.go、request_disk.go …） | 5255 | 源码 | - |
+| log*（8 个：log_change_darwin.go、log_change_linux.go、log_change_other.go …） | 1141 | 源码 | - |
+| window*（4 个：window_holds.go、window_holds_carry.go、window_holds_history.go …） | 1466 | 源码 | - |
+| codex_actors.go | 92 | 源码 | - |
+| codex_identity.go | 870 | 源码 | - |
+| codex_used.go | 126 | 源码 | - |
+| claude_message_pairs.go | 201 | 源码 | - |
+| claude_side.go | 68 | 源码 | - |
+| feed.go | 806 | 源码 | - |
+| feed_window.go | 355 | 源码 | - |
+| gateway_alias.go | 89 | 源码 | - |
+| gateway_sessions.go | 614 | 源码 | - |
+| heat_digest_disk.go | 264 | 源码 | - |
+| heat_disk.go | 325 | 源码 | - |
+| mcp_activity.go | 305 | 源码 | - |
+| mcp_tools.go | 110 | 源码 | - |
+| plugin_calls.go | 29 | 源码 | - |
+| plugin_outside.go | 401 | 源码 | - |
+| provider_last.go | 134 | 源码 | - |
+| provider_spend.go | 154 | 源码 | - |
+| shared.go | 316 | 源码 | - |
+| shared_settle.go | 275 | 源码 | - |
+| speed_parts.go | 55 | 源码 | - |
+| speed_rank.go | 421 | 源码 | - |
+| spend.go | 248 | 源码 | - |
+| spend_calls.go | 131 | 源码 | - |
+| summary_cache.go | 172 | 源码 | - |
+| summary_fold.go | 446 | 源码 | - |
+| appended.go | 36 | 源码 | - |
+| backup_log.go | 207 | 源码 | - |
+| big_write.go | 34 | 源码 | - |
+| block_price.go | 414 | 源码 | - |
+| catalog_asks.go | 266 | 源码 | - |
+| cleared.go | 112 | 源码 | - |
+| client_agents.go | 74 | 源码 | - |
+| cold_split.go | 262 | 源码 | - |
+| derived_idle.go | 149 | 源码 | - |
+| direct.go | 256 | 源码 | - |
+| effort_split.go | 281 | 源码 | - |
+| extra.go | 392 | 源码 | - |
+| heatmap.go | 494 | 源码 | - |
+| ledger.go | 1510 | 源码 | - |
+| match_chunks.go | 121 | 源码 | - |
+| media_billing.go | 38 | 源码 | - |
+| observe.go | 162 | 源码 | - |
+| page_split.go | 713 | 源码 | - |
+| period_range.go | 174 | 源码 | - |
+| picked.go | 144 | 源码 | - |
+| probes.go | 297 | 源码 | - |
+| purpose.go | 100 | 源码 | - |
+| query_gate.go | 79 | 源码 | - |
+| refset.go | 59 | 源码 | - |
+| remote_callers.go | 182 | 源码 | - |
+| reported.go | 164 | 源码 | - |
+| served.go | 347 | 源码 | - |
+| session_provider.go | 202 | 源码 | - |
+| totals_sum.go | 7 | 源码 | - |
+| usage.go | 1398 | 源码 | Package usage keeps the token count of every call the gateway serves, so magpie… |
+| vias_cache.go | 162 | 源码 | - |
+| visit_from.go | 43 | 源码 | - |
+| … 其余 2 组 | | | |
+
+## 对外暴露的符号（205 个）
+
+- `Appended` —— Appended is a channel closed once the next row is in the log, from
+- `LogBackup` —— LogBackup is usage.jsonl's whole lines, gzipped, and how many there
+- `MergeLog` —— MergeLog adds the lines of a log LogBackup packed that usage.jsonl
+- `BigWrite` —— BigWrite is the request that wrote the most to the cache among a page's
+- `BenchmarkChunkRowsPass` —— BenchmarkChunkRowsPass is one pass over a history's chunks, as a page's
+- `OfSession` —— OfSession is what the gateway sent a listed session's calls to, under
+- `LastVia` —— LastVia is when the last call of vs was sent, zero for none.
+- `ClaudeSides` —— ClaudeSides puts each Claude Code session of list whose last turn went
+- `ReportedAs` —— ReportedAs is the agent the Usage and Sessions pages count a client's
+- `ReportingAs` —— ReportingAs is ReportedAs for a page that names agents outside a pass
+- `CodexModelEffort` —— CodexModelEffort reports each Codex thread's own priced ledger consumption.
+- `CodexUsed` —— CodexUsed is the models Codex asked for in the last 30 days, as its
+- `CodexUsedBy` —— CodexUsedBy is CodexUsed for the Codex calls made with one gateway key
+- `ForgetPages` —— ForgetPages lets go at once of what the Requests page and its heatmap
+- `Direct` —— Direct is a period's calls the agents made on their own, which the gateway
+- `Summaries` —— Summaries is Summarize(p) and Direct(p) asked at one moment, for a page
+- `SummarizeAllTopIn` —— directRows are the rows of LedgerOfAt(p, Filter{}, now) that Direct sums,
+- `BenchmarkExportAmbiguousSession`
+- `Extra` —— Extra is what a line tells beside its Record. Every field is left out
+- `IsZero` —— IsZero is whether x tells nothing.
+- `AppendWith` —— AppendWith is Append for a row that has an Extra to tell: the same
+- `ExtraLookup` —— ExtraLookup reads the lines written since the last look and gives the
+- `FeedKeep` —— FeedKeep is how long a tombstone is kept, and so how long a client may be
+- `FeedError` —— FeedError is a cursor magpie can't resume from. Code is one of
+- `Error`
+- `FeedRequest` —— FeedRequest is one read.
+- `FeedItem` —— FeedItem is one change: the row as it is now, or, Gone, the id that no
+- `FeedPage` —— FeedPage is a read's answer.
+- `FeedPath` —— FeedPath is the journal.
+- `ResetFeedForTest` —— ResetFeedForTest forgets what is loaded, as a restart does.
+- `FeedRead` —— FeedRead answers one read of the feed.
+- `FeedReadContext` —— FeedReadContext is FeedRead for an asker that may go away (an HTTP
+- `MagpieAlias` —— MagpieAlias says id is one of magpie's own alias ids for a model, the names
+- `GatewaySessionWindow` —— GatewaySessionWindow returns gateway sessions and their daily usage for a
+- `GatewaySessionWindowExcept`
+- `GatewayDayUsage`
+- `GatewaySession` —— GatewaySession is a read-only projection of requests served by this
+- `SpentNothing` —— SpentNothing reports whether a gateway session has nothing to show: no
+- `GatewayModel`
+- `GatewaySessions` —— GatewaySessions aggregates one usage snapshot without reading routing
+- … 其余 165 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/dayzone` ← `github.com/yetone/magpie/internal/dayzone`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/probelog` ← `github.com/yetone/magpie/internal/probelog`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `github.com/klauspost/compress/s2`
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/backup`
+- `internal/budget`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/gui`
+- `internal/gui/genpurposes`
+- `internal/memdistill`
+- `internal/middleware`
+- `internal/otlp`
+- `internal/tui`
+- `internal/usageapi`
+- `plugins/middleware`
+- `plugins/otel`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+用量记账的核心：网关每服务一次调用就往 `usage.jsonl` 追加一条记录（token、模型、agent、成本），再在上面长出账本、请求 feed、汇总、热力图、会话与花费视图。
+
+## 目录职责
+
+`usage.go`（1398 行）定义 `Record` 与追加/读取；`ledger.go` 把一段时间的调用排成账本行（带生效价格）；`feed.go` 是游标式增量 feed（`feedID` 由记录自身字段算出，重启不变，`FeedRead`/`FeedPage`/`FeedKeep`）；`window_holds*.go` 推算订阅窗口用了多少；`gateway_sessions.go`、`summary_*.go`、`heat*.go`、`spend*.go`、`block_price.go` 分别是会话聚合、汇总缓存、热力图与计价；`request_*.go` 负责 Requests 页的分页、导出与大写入统计；`mcp_*.go`/`plugin_*.go`/`codex_*.go`/`claude_*.go` 把不同来源（MCP、插件、Codex、Claude 会话）归一；`backup_log.go` 的 `LogBackup`/`MergeLog` 压缩/合并整份日志；`log_change_*.go` 监听文件变化触发刷新。没有配置文件，数据都在 `providers.json` 旁的 `usage.jsonl`。
+
+## 上下游语义
+
+上游是「解释一次调用需要的事实」：`internal/catalog` 定价目录、`internal/provider` 账号与模型、`internal/settings`、`internal/dayzone`（按用户时区切天）、`internal/sessions`、`internal/plugin`，以及 `internal/edit`/`filememo`/`lastgood`/`lazyre`/`probelog` 等工具包。下游很广：`internal/gateway` 写记录、`internal/usageapi` 读它出 JSON，`internal/budget`、`internal/backup`、`internal/davsync`、`internal/memdistill`、`internal/middleware`、`internal/otlp`、`internal/tui` 与 `plugins/middleware`、`plugins/otel` 各自消费。
+
+## 阅读建议
+
+先读 `usage.go` 的 `Record` 和包注释，知道一行日志长什么样；再读 `ledger.go`（最常被引用的查询层）；然后按问题挑：实时推送看 `feed.go`，窗口用量看 `window_holds.go`，会话看 `gateway_sessions.go`，页面数字对不上就看 `summary_fold.go` 与 `spend.go`。文件多但彼此线性，别从测试切入。
+<!-- AI:END -->

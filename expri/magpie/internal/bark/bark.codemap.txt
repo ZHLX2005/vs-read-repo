@@ -1,0 +1,50 @@
+# 目录 codemap：internal/bark
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| bark.go | 99 | 源码 | Package bark pushes a message to the iOS Bark app (bark.day.app): one POST of J… |
+| 测试文件（1 个：bark_test.go …） | 89 | 测试 | - |
+
+## 对外暴露的符号（4 个）
+
+- `DefaultServer` —— DefaultServer is the Bark app's own server, used when none is set.
+- `Target` —— Target is where a push goes: Server ("" is DefaultServer) and the device
+- `On` —— On is whether there is a device key to push to.
+- `Push` —— Push sends title and body to t. The error names the server's answer,
+
+## 上游依赖（本目录用到谁）
+
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+iOS Bark 推送的极简客户端：通过一次 JSON POST 把通知发到 Bark 服务器，让 magpie 能把重要事件（如额度耗尽、任务完成）推到用户手机；它不依赖任何项目内基础设施，只复用代理设置。
+
+## 目录职责
+
+`bark.go`（99 行）定义 `DefaultServer = "https://api.day.app"`、`Target{Server, Key}`、`On()` 与 `Push(ctx, t, title, body)`；device key 放在请求体而绝不放进 URL，避免被日志、代理或错误信息记录；`proxied()` 复用 `internal/netproxy` 的代理策略；`group = "magpie"` 与 `icon` 常量决定通知在 Bark 列表里的分组与图标。`bark_test.go` 覆盖请求构造与错误处理。
+
+## 上下游语义
+
+上游是 `internal/netproxy`（跟随系统或应用代理）。下游只有 `internal/gui`——设置页保存 server 与 key 后，由 GUI 侧在事件发生时调用 `Push`。它不进入网关请求路径，也不被 CLI 使用，属于纯通知出口；测试用 `httptest` 起假服务器，不触网。
+
+## 阅读建议
+
+整个包不到 100 行，直接读 `bark.go` 即可；重点看 `Target.url()` 与 `Push` 如何把 key 放在 body，以及 `proxied()` 三行如何克隆 `http.DefaultTransport` 并接入 `netproxy.Dispatch`。新增通知场景时只需要在调用方拼好标题与正文。
+<!-- AI:END -->

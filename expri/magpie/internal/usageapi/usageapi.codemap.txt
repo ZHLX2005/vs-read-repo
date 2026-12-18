@@ -1,0 +1,98 @@
+# 目录 codemap：internal/usageapi
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：19｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| agy_signin.go | 65 | 源码 | - |
+| day.go | 209 | 源码 | - |
+| feed.go | 111 | 源码 | - |
+| model_names.go | 71 | 源码 | - |
+| page_cache.go | 258 | 源码 | - |
+| usageapi.go | 700 | 源码 | Package usageapi builds what magpie tells of its usage log: the Usage page's su… |
+| 测试文件（13 个：agy_signin_test.go、autoref_test.go、canceled_test.go …） | 1461 | 测试 | - |
+
+## 对外暴露的符号（40 个）
+
+- `DayTotals` —— DayTotals are the counts of a day, an agent or a model.
+- `DayModel` —— DayModel is a model's share of an agent's day.
+- `DayAgent` —— DayAgent is an agent's day, and its models'.
+- `DayCount` —— DayCount is a day that had calls.
+- `Day` —— Day is a day's usage.
+- `DayOf` —— DayOf is the day date (YYYY-MM-DD; "" for today) in zone (nil is this
+- `SpanAll` —— SpanAll as SpanOf's from is every day there is a call for, up to date.
+- `SpanOf` —— SpanOf is the days from from to date, both included (YYYY-MM-DD; date ""
+- `Originals` —— Originals are the ids the sources themselves gave a call, each told by who
+- `FeedRow` —— FeedRow is a row of the feed. Every row is one request: a call the
+- `Gone` —— Gone is an id that is no row now: replaced by another row (a call from an
+- `FeedResult` —— FeedResult is a read of the feed: the rows to upsert by id and the ids to
+- `Feed` —— Feed reads the feed. key narrows it to one gateway key's calls.
+- `FeedContext` —— FeedContext is Feed for an asker that may go away (an HTTP request),
+- `HeatmapContext` —— HeatmapContext returns the last 53 weeks' daily heatmap for f, coalescing
+- `Client` —— Client is an agent as the usage JSON names it.
+- `Clients` —— Clients are the agents magpie knows, for their names and logos, then
+- `Tilde` —— Tilde is p with the home folder written ~.
+- `Group` —— Group is a usage.Group with what the UI needs to draw it.
+- `Usage`
+- `State` —— State is the Usage page's gateway summary of a period: what /api/usage
+- `PageSessions` —— PageSessions is how many sessions Page lists: the Usage page draws none of
+- `Page` —— Page is State with the top PageSessions sessions only, which is what the
+- `PageIn` —— PageIn is Page with the period's days and the chart's hours in zone, the
+- `PageAllIn` —— PageAllIn is PageIn with this computer's local agent session calls (not
+- `ZoneOf` —— ZoneOf is the reader's time zone, which the Usage page names in ?tz= (its
+- `FilterIn` —— FilterIn is FilterOf with the reader's zone, ZoneOf(r), which its Day and
+- `PeriodOf` —— PeriodOf is the period a ?period= names: a preset, or days picked as
+- `FilterOf` —— FilterOf is the filter a request's query names. A found routing group's
+- `Row` —— Row is a usage.Row with the names the page shows it by.
+- `ModelSpeed` —— ModelSpeed is a usage.ModelSpeed with the name the page shows the model by.
+- `ProviderSpeed` —— ProviderSpeed is a usage.ProviderSpeed with the names the page shows
+- `Ledger`
+- `Share` —— Share is a usage.Share with the name and logo the page shows it by.
+- `Account` —— Account is a subscription account the Account filter offers: its
+- `Named`
+- `Merged` —— Merged is a deleted provider merged into another.
+- `LedgerPage` —— LedgerPage is one page of the ledger: limit rows (100 when none is
+- `LedgerPageContext` —— LedgerPageContext is LedgerPage for a reader that may go away (an HTTP
+- `OwnPage` —— OwnPage is l, a page filtered to the gateway key key's own calls, with
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+把 `internal/usage` 的日志翻译成 Usage 页与网关共用的 JSON：同一份答案喂给 GUI 的 `/api/usage` 和网关的 `/v1/magpie/usage`。
+
+## 目录职责
+
+`usageapi.go`（700 行）是主体：`State`/`Page`/`PageIn`/`PageAllIn` 组装一个周期的用量摘要，`FilterOf`/`FilterIn`/`PeriodOf`/`ZoneOf` 解析查询参数（周期预设、自选日期、读者时区），`Row`/`Share`/`ModelSpeed`/`ProviderSpeed`/`Group`/`Account` 是带展示名和 logo 的视图类型，`Ledger`/`LedgerPage`/`OwnPage` 管账本分页；`day.go` 提供 `Day`/`DayOf`/`SpanOf` 按天聚合；`feed.go` 暴露 `FeedRow`/`Feed`/`FeedResult`；`page_cache.go` 缓存页面；`model_names.go` 与 `agy_signin.go` 处理模型别名和某个 agent 的登录态展示。
+
+## 上下游语义
+
+上游全是数据来源：`internal/usage`（原始日志与查询）、`internal/provider`（模型/账号名）、`internal/settings`（客户端展示名）、`internal/catalog`、`internal/access`（网关 key）、`internal/sessions`、`internal/testenv`。下游只有两个，但都是门面：`internal/gateway` 的 `/v1/magpie/usage` 与 `internal/gui` 的 `/api/usage`，两端读到的 JSON 必须一致——这正是拆出本目录的目的。
+
+## 阅读建议
+
+先读 `usageapi.go` 包注释和 `Page`/`State` 的结构，建立「一个周期 = 摘要 + 会话 + 行」的模型；再看 `FilterOf`/`PeriodOf`/`ZoneOf` 三个参数解析函数；然后读 `day.go` 与 `feed.go` 的轻量包装；`page_cache.go` 最后看，它只是性能层。
+<!-- AI:END -->

@@ -1,0 +1,79 @@
+# 目录 codemap：internal/wslrun
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| wslrun.go | 714 | 源码 | Package wslrun runs, from magpie on Windows, a command that is installed only i… |
+| 测试文件（4 个：hostat_test.go、main_test.go、nets_fresh_test.go …） | 522 | 测试 | - |
+
+## 对外暴露的符号（25 个）
+
+- `BenchmarkNets`
+- `Tool` —— A Tool is a command of a WSL distro's own.
+- `On` —— On is whether there is WSL to look in: on Windows, or in tests.
+- `Run` —— Run runs wsl.exe and returns what it printed; a var for tests.
+- `Find` —— Find is the command name of a running WSL distro's own, the default
+- `ErrDown` —— ErrDown is In's answer for a distro that isn't running, which it doesn't
+- `ErrNotFound` —— ErrNotFound is In's answer for a command the distro hasn't.
+- `In` —— In is command name, a program's name or its path, as distro has it, for
+- `Up` —— Up is whether distro runs now. Anything magpie does in a distro on its
+- `Known` —— Known is the tool Find found last for name, however long ago, without
+- `Forget` —— Forget drops what Find and In know, so the next one looks again.
+- `Nets` —— Nets are the networks Windows has an address on that WSL distros reach
+- `HostAt` —— HostAt is the address a distro in networking mode reaches Windows at,
+- `Via` —— Via are Windows' own addresses off the WSL networks that a distro under
+- `SetVia` —— SetVia makes via the vias and trying those tried (Via); none of either
+- `HostLoopback` —— HostLoopback reports whether 127.0.0.1 inside a WSL 2 distro reaches
+- `Command` —— Command is the wsl.exe that runs t with args, in the distro, on the PATH
+- `Probe` —— Probe is Command for a short answer, as proc.ProbeContext runs one.
+- `Stop` —— Stop ends the processes of the run marked mark in the distro.
+- `Args` —— Args is Command's arguments to wsl.exe, without what Command adds to end
+- `Linux` —— Linux is where Windows path win is inside the distro: C:\Users\me is
+- `Windows` —— Windows is where path linux inside the distro is on Windows:
+- `Env` —— Env is env for a run of t: WSLENV names the variables of env that go
+- `Distros` —— Distros reads wsl.exe -l -q: UTF-16LE (with or without a BOM), or UTF-8
+- `Exe` —— Exe is magpie's own executable as a run in the distro starts it (a
+
+## 上游依赖（本目录用到谁）
+
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/claudetui`
+- `internal/gateway`
+- `internal/library`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+让 Windows 上的 magpie 到 WSL 发行版里执行只装在那边的命令（例如在 Ubuntu 里登录的 Claude Code），通过 `wsl.exe`，且不替用户启动已停止的发行版。
+
+## 目录职责
+
+单文件 `wslrun.go`（714 行）覆盖四件事：找命令（`Tool`/`Find`/`In`/`Known`/`Forget`，只查运行中的 distro）、判断与执行（`On`/`Up`/`Command`/`Probe`/`Stop`/`Args`/`Exe`）、路径转换（`Linux`/`Windows`/`Env`/`Distros`，处理 UTF-16LE 输出）、网络（`Nets`/`Via`/`HostAt`/`HostLoopback`/`SetVia` 算出 distro 访问 Windows 该用哪个地址，解决 WSL2 的 localhost 不通）。`ErrDown`/`ErrNotFound` 把「没在跑」与「没装」区分开。
+
+## 上下游语义
+
+上游是通用工具层：`internal/proc`（探针与进程）、`internal/edit`/`internal/lazyre`（解析 `wsl.exe -l -q` 输出）、`internal/settings`、`internal/testenv`。下游是把「运行时」抽象掉的几个模块：`internal/agent`、`internal/claudetui`、`internal/gateway`、`internal/library`、`internal/provider`——它们要在 distro 里跑命令、或让 distro 回连 magpie 时都走这里。
+
+## 阅读建议
+
+先读包注释与 `Command`/`Args`（一次运行由什么拼成），再读 `Find`/`In` 的「只查运行中的 distro」约束；网络部分单独读 `Nets`/`HostAt` 与 `HostLoopback`，它是 WSL2 回连失败最常见的坑。测试集中在 `hostat_test.go`/`nets_fresh_test.go`，可当规格读。
+<!-- AI:END -->

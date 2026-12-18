@@ -1,0 +1,45 @@
+# 目录 codemap：internal/libc
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| libc.go | 32 | 源码 | Package libc tells which C library this Linux runs on, for the downloads that c… |
+| 测试文件（1 个：libc_test.go …） | 33 | 测试 | - |
+
+## 对外暴露的符号（1 个）
+
+- `Musl` —— Musl is whether this is a Linux whose C library is musl (Alpine). It is
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/claudecode`
+- `internal/cli`
+- `internal/plugin`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/libc` 判断这台 Linux 用的是 glibc 还是 musl，好让 Claude Code / Bun 的下载选对构建版本。
+
+## 目录职责
+`libc.go`（32 行）导出 `Musl`：在非 Linux 上恒为 false；在 Linux 上按 Anthropic 安装器的判定方式检查 musl loader 文件（`/lib/libc.musl-x86_64.so.1`、`/lib/libc.musl-aarch64.so.1`），命中则说明是 Alpine 这类 musl 系统。`muslLoaders` 是判定清单。背景是 glibc 构建把 `/lib64/ld-linux-x86-64.so.2` 写进解释器，musl 系统没有它，内核直接报 "no such file or directory"（#1877），所以选错包表现为「装了却跑不起来」。单测试文件验证不同系统下的判定。
+
+## 上下游语义
+没有项目内上游，只读文件系统与 `runtime.GOOS`。下游 `internal/claudecode`、`internal/cli`、`internal/plugin` 在下载/安装 Claude Code 与 Bun 时调用 `Musl` 选 glibc 还是 musl 的压缩包，避免把 #1877 的坑留给用户。
+
+## 阅读建议
+读 `libc.go` 全文即可；注意判定基于「文件是否存在」而非发行版名字，容器里缺少标准路径时可能误判，改动时对照 `libc_test.go` 的模拟方式。
+<!-- AI:END -->

@@ -1,0 +1,47 @@
+# 目录 codemap：plugins/routing
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| routing.go | 23 | 源码 | Package routing is the Routing page: each request the gateway routes, played as… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Routing 页插件：把网关每一次路由决策「放慢回放」——权衡了哪些账号、各自答了什么——并内置路由组编辑器。
+
+## 目录职责
+
+`routing.go`（23 行）。`Register` 声明 `ID:"routing"`、`Requires:["window","gateway"]`、`Essential:true`、页面部件 `nav.page`→`routing`，客户端脚本 `i18n.js`/`routing.css`/`client.js`，`InUse` 直接用 `provider.NamedGroups`。关掉后网关照常路由，只是失去这页；用户在设置里有一个路由组时，编辑它的页面就保持开启。没有 `Settings` 结构。
+
+## 上下游语义
+
+上游：`internal/pluginrt`（页面部件与脚本分发）、`internal/provider`（`NamedGroups` 与决策数据）。下游只有 `plugins/all`。它读的数据来自 `internal/provider`/`internal/routes` 的决策记录，写回的是组的定义；与 `plugins/groups`（组的运行时）和 `plugins/rotation`（排序策略）构成完整闭环。
+
+## 阅读建议
+
+23 行一遍读完；然后看 `internal/provider` 里组的数据结构与 `NamedGroups`，再看前端 `client.js`/`routing.css` 如何渲染回放。若「回放里账号顺序看不懂」，对照 `plugins/rotation` 的策略实现即可。
+<!-- AI:END -->

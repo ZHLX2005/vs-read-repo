@@ -1,0 +1,71 @@
+# 目录 codemap：.github/ui-preview
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：8｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| .gitignore | 2 | 其他 | - |
+| README.md | 34 | 文档 | - |
+| cursor.js | 108 | 源码 | Drawn into every page the recorder opens, so the video shows where the mouse is… |
+| package.json | 10 | 配置 | - |
+| publish.mjs | 189 | 源码 | The trusted half of the UI preview: never runs the PR's code. node publish.mjs … |
+| record.mjs | 556 | 源码 | Records a PR's UI changes in the real app: magpie is already running (run.sh), … |
+| run.sh | 102 | 源码 | - |
+| seed.mjs | 479 | 源码 | Gives the UI preview's sandbox (run.sh) data to show: a fresh home has one Deep… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `node:child_process`
+- `node:crypto`
+- `node:fs`
+- `node:fs/promises`
+- `node:http`
+- `node:https`
+- `node:net`
+- `node:os`
+- `node:path`
+- `node:url`
+- `playwright`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+**package.json**
+
+- name: magpie-ui-preview
+- type: module
+- dependencies: playwright
+
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+PR 的 UI 预览流水线：在真实运行的 magpie 里重放 PR 的界面改动，生成截图或录屏并贴回 PR 描述，让评审者不必下载代码就能看到效果。它由 GitHub Actions 驱动，本目录提供检测、沙箱、造数与录制四个环节的全部脚本，是 GUI 改动的可视回归工具。
+
+## 目录职责
+
+`publish.mjs` 是“可信的一半”，从不执行 PR 代码：`detect` 判断改动是否触及 `internal/gui/assets/` 或 `internal/gui/*.go`，`publish` 把产物推到 `ui-previews` 分支并更新 PR 描述中的固定块。`run.sh` 负责沙箱：构建 PR 的 nogui 版 magpie，在独立 HOME 里启动 `magpie web` 并注入真实 `DEEPSEEK_API_KEY`。`seed.mjs` 造出假 provider、30 天请求、会话和 ChatGPT 配额历史，再以 mock 接口提供；`record.mjs` 让 DeepSeek 依据 diff 与页面大纲规划场景，用 Playwright 录制，`cursor.js` 画出鼠标轨迹。
+
+## 上下游语义
+
+本目录不 import 项目内任何 Go/JS 代码，只通过命令行与运行中的 magpie 交互：`run.sh` 调用仓库根的 `go build -tags nogui` 得到二进制，`seed.mjs`/`record.mjs` 访问 `MAGPIE_URL` 上的 web UI 与网关。项目内没有目录引用它；真正的调用方是本目录之外的 `.github/workflows/ui-preview.yml`，它按 detect → run → record → publish 四步串起流程，因此这里的改动只影响 CI 预览任务。
+
+## 阅读建议
+
+先读 `README.md` 的四步流程与安全说明（录制任务会执行 PR 的代码，所以 key 额度要低、写入任务绝不跑 PR 代码），再按 `publish.mjs`（入口与 PR 描述块）→ `run.sh`（沙箱与端口）→ `seed.mjs`（假数据与 mock）→ `record.mjs`（规划与录制）的顺序阅读。调试时优先用 `PLAN_FILE` 固定计划重放；`cursor.js` 只在关心画面观感时再看。
+<!-- AI:END -->

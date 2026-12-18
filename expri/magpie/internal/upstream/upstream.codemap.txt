@@ -1,0 +1,56 @@
+# 目录 codemap：internal/upstream
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| upstream.go | 291 | 源码 | Package upstream reads the vendors' own status pages (#971, emo172): a request … |
+| 测试文件（2 个：main_test.go、upstream_test.go …） | 261 | 测试 | - |
+
+## 对外暴露的符号（10 个）
+
+- `Vendor` —— Vendor is a vendor whose status page magpie knows.
+- `Vendors` —— Vendors are the ones whose pages were checked by hand (2026-10-06):
+- `VendorOf` —— VendorOf is the vendor a provider calling these base URLs reaches, ""
+- `Status` —— Status is what a vendor's page says of its API.
+- `Part` —— Part is a component of the page and its state as the page words it
+- `Incident` —— Incident is an open incident the page lists.
+- `Fresh` —— Fresh is how long a page read is kept: the pages change by the
+- `Of` —— Of is what each of these vendors' pages said when last read. One not
+- `Wait` —— Wait is Of, after waiting up to d for the pages being asked for: for
+- `Forget` —— Forget drops every reading, for tests.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+把厂商自己的状态页变成 provider 列表上的提示：当 Anthropic/OpenAI 的 API 真的挂了，别再让用户反复重登、怀疑额度。
+
+## 目录职责
+
+单文件 `upstream.go`（291 行）。`Vendor`/`Vendors` 是内置的厂商表（代码里注明 2026-10-06 手工核对过），`VendorOf` 按 provider 的 base URL 反查厂商；`Status`/`Part`/`Incident` 是页面解析结果；`Of`/`Wait` 批量读取并等待，`Fresh` 是缓存时长（页面变化慢，不必每次请求都读），`Forget` 供测试清缓存。只读「API 所在组件」的状态（Claude API/Claude Code，而非 claude.ai；OpenAI 的 Chat Completions/Responses/Codex，而非 ChatGPT），读不到一律算未知，绝不算「正常」。
+
+## 上下游语义
+
+上游只有 `internal/testenv`（测试环境隔离），它自己直接用 `net/http` 抓页面。下游只有 `internal/gui`：provider 列表渲染时调 `Of`/`Wait` 拿状态，把降级标出来。它不在任何请求路径上——包注释明确说「never on a request's way」，读页面只发生在 GUI 主动询问时。
+
+## 阅读建议
+
+先读 `upstream.go` 顶部注释，理解「为什么只认 API 组件、为什么不阻塞请求」；再看 `Vendors` 表与 `VendorOf` 的匹配规则；然后看 `Fresh` 的缓存逻辑和 `Of`/`Wait` 的并发读取方式。要加新厂商，改 `Vendors` 与对应解析即可。
+<!-- AI:END -->

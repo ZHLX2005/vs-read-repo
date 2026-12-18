@@ -1,0 +1,53 @@
+# 目录 codemap：internal/kirocrew
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| home.go | 44 | 源码 | Package kirocrew reads the local format shared by Kiro Crew's backends. |
+| session.go | 167 | 源码 | - |
+| 测试文件（1 个：session_test.go …） | 106 | 测试 | - |
+
+## 对外暴露的符号（10 个）
+
+- `Home` —— Home is Kiro Crew's home, as config_dir finds it.
+- `SessionID` —— SessionID is the name Crew gave a transcript. A member's name may
+- `Time`
+- `Header` —— Header is the first line of a Crew session. The title can change in
+- `HeaderMax` —— HeaderMax is the most of a first line Crew reads for its memory mode
+- `ParseHeader` —— ParseHeader distinguishes Crew's own transcripts from other JSONL.
+- `LocalProject` —— LocalProject is empty for a remote executor even if its project
+- `Message` —— Message holds only a prompt or reply. A reply can name its own
+- `Dialogue` —— Dialogue follows user turns in file order. An unmarked user row
+- `ParseMessage` —— ParseMessage skips Crew's injected instructions, tools and status
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/kirocrew` 读取 Kiro Crew 后端共用的本地 JSONL 会话格式，让 magpie 的 agent 能识别并接入 Crew 的对话记录。
+
+## 目录职责
+`home.go`（44 行）的 `Home` 按 config_dir 约定定位 Crew 的家目录；`session.go`（167 行）提供 `SessionID`（从 `.jsonl` 文件名提取会话 id，成员名可含点，但排除锁文件与附件目录）、`Header`/`ParseHeader`（首行标题可变，`HeaderMax` 限制读取长度，用来区分 Crew 自己的记录与其他 JSONL）、`Time`（兼容带时区的 ISO 时间与旧本地时间）、`Message`/`ParseMessage`（只保留用户提示与回复，跳过 Crew 注入的指令、工具与状态行）、`Dialogue`（按文件顺序跟随用户轮次）、`LocalProject`（远程执行器即使有项目名也返回空）。单测试文件验证解析边界。
+
+## 上下游语义
+没有项目内上游，也没有配置；唯一的下游是 `internal/agent`，它借此把 Crew 的本地会话纳入统一管理（例如会话列表与上下文恢复），不必自己解析 JSONL。
+
+## 阅读建议
+先读 `home.go` 的 `Home`，再读 `session.go` 的 `ParseHeader`/`ParseMessage`：重点是「哪些行不算对话」的过滤规则。改格式兼容时优先补 `session_test.go` 的样本。
+<!-- AI:END -->

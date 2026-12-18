@@ -1,0 +1,186 @@
+# 目录 codemap：internal/proc
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：143｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| conn*（7 个：conn.go、conn_darwin.go、conn_darwin_nocgo.go …） | 413 | 源码 | - |
+| listener*（6 个：listener.go、listener_darwin.go、listener_linux.go …） | 438 | 源码 | - |
+| rss*（5 个：rss.go、rss_darwin.go、rss_posix.go …） | 413 | 源码 | - |
+| started*（5 个：started.go、started_darwin.go、started_linux.go …） | 130 | 源码 | - |
+| env*（4 个：env.go、env_darwin.go、env_linux.go …） | 119 | 源码 | - |
+| held*（4 个：held.go、held_darwin.go、held_unix.go …） | 259 | 源码 | - |
+| disclaim.go | 55 | 源码 | - |
+| disclaim_darwin.go | 170 | 源码 | - |
+| disclaim_other.go | 23 | 源码 | - |
+| efficiency.go | 48 | 源码 | - |
+| efficiency_other.go | 10 | 源码 | - |
+| efficiency_windows.go | 92 | 源码 | - |
+| list.go | 36 | 源码 | - |
+| list_other.go | 34 | 源码 | - |
+| list_windows.go | 96 | 源码 | - |
+| mem_darwin.go | 12 | 源码 | - |
+| mem_linux.go | 21 | 源码 | - |
+| mem_other.go | 6 | 源码 | - |
+| peak_darwin.go | 15 | 源码 | - |
+| peak_linux.go | 15 | 源码 | - |
+| peak_other.go | 8 | 源码 | - |
+| probe.go | 89 | 源码 | - |
+| probe_other.go | 28 | 源码 | - |
+| probe_windows.go | 24 | 源码 | - |
+| proc.go | 50 | 源码 | Package proc makes the commands magpie runs: agents' CLIs, the probes that ask … |
+| proc_other.go | 16 | 源码 | - |
+| proc_windows.go | 33 | 源码 | - |
+| tree.go | 106 | 源码 | - |
+| tree_other.go | 78 | 源码 | - |
+| tree_windows.go | 83 | 源码 | - |
+| killtree_other.go | 7 | 源码 | - |
+| killtree_windows.go | 109 | 源码 | - |
+| nodever.go | 341 | 源码 | - |
+| nodever_other.go | 29 | 源码 | - |
+| orphans_linux.go | 115 | 源码 | - |
+| orphans_other.go | 10 | 源码 | - |
+| path_other.go | 692 | 源码 | - |
+| path_windows.go | 147 | 源码 | - |
+| realpath_other.go | 9 | 源码 | - |
+| realpath_windows.go | 41 | 源码 | - |
+| wsl.go | 207 | 源码 | - |
+| wsl_fake.go | 12 | 源码 | - |
+| wslreg_other.go | 10 | 源码 | - |
+| wslreg_windows.go | 60 | 源码 | - |
+| appmain.go | 74 | 源码 | - |
+| ask.go | 100 | 源码 | - |
+| batch_windows.go | 150 | 源码 | - |
+| browser.go | 119 | 源码 | - |
+| desktop.go | 53 | 源码 | - |
+| family.go | 113 | 源码 | - |
+| find.go | 202 | 源码 | - |
+| folder_linux.go | 51 | 源码 | - |
+| guiexe.go | 50 | 源码 | - |
+| holder.go | 149 | 源码 | - |
+| hostauth.go | 75 | 源码 | - |
+| listing.go | 188 | 源码 | - |
+| look.go | 213 | 源码 | - |
+| memlimit.go | 94 | 源码 | - |
+| output.go | 141 | 源码 | - |
+| portreserved.go | 26 | 源码 | - |
+| … 其余 6 组 | | | |
+
+## 对外暴露的符号（100 个）
+
+- `Ask` —— Ask runs a system tool (ps, lsof, pgrep) for what it prints, and returns
+- `OpenBrowser` —— OpenBrowser opens url in the user's default browser. The error is the
+- `ErrNoOwner` —— ErrNoOwner: no process this user can see holds the connection.
+- `ConnOwner` —— ConnOwner is the process that holds the TCP connection from client to
+- `Parent` —— Parent is the id of the process that started pid, 0 when it can't be
+- `ClaudeDesktop` —— ClaudeDesktop reports whether the program at path is the Claude
+- `CombinedOutputOwn` —— CombinedOutputOwn runs cmd, as made by Command or CommandContext with
+- `ChildrenAnswerToStarter` —— ChildrenAnswerToStarter reports whether a child started the plain way
+- `Responsible` —— Responsible is the process macOS holds responsible for pid, the one its
+- `PowerState` —— PowerState is how the computer is powered now: running on its battery
+- `EfficiencyActive` —— EfficiencyActive reports whether magpie runs in Windows' efficiency mode
+- `PowerNow` —— PowerNow reports how the computer is powered now; where that cannot be
+- `SetEfficiencyMode` —— SetEfficiencyMode puts this process in Windows' efficiency mode
+- `ClearProcessEfficiencyMode` —— ClearProcessEfficiencyMode hands a started child process's power-throttling
+- `End` —— End ends process pid as its own clean exit would look to its parent:
+- `ErrNoEnv` —— ErrNoEnv is a system that doesn't tell another process's environment
+- `EnvOf` —— EnvOf is the value of each of names that process pid's environment has
+- `Kin` —— A Kin is a running process with its parent's id, as a listing of every
+- `Family` —— Family lists every process this user can see, with its parent's id
+- `EndTrees` —— EndTrees ends the processes match picks from every process this user
+- `FindTool` —— FindTool is the command-line tool name as a terminal would run it: on
+- `Isolated` —— Isolated reports whether this is a test binary testenv isolated, where
+- `SystemDirs` —— SystemDirs are paths of the machine's own, outside any home (Homebrew's
+- `ToolIn` —— ToolIn is name's program in the first of dirs that has one, as toolIn
+- `FindTools` —— FindTools is every program for the command-line tool name this machine
+- `OpenFolder` —— OpenFolder shows path in the desktop's file manager and returns once the
+- `Held` —— A Held is one of an app's processes and the memory it holds, in bytes:
+- `AppMemory` —— AppMemory lists root and the processes it answers for: every one started
+- `Holder` —— Holder is a process listening on a port.
+- `PortHolder` —— PortHolder is the first process other than this one that this user can
+- `IsTailscale` —— IsTailscale says whether the holder is Tailscale's: tailscaled, the
+- `TailscaleServes` —— TailscaleServes says whether Tailscale's serve or funnel is set to answer
+- `LeaveHostAuth` —— LeaveHostAuth takes a host app's sign-in marks out of magpie's own
+- `Process` —— A Process is one running on this computer, as the system lists it: its
+- `List` —— List lists the running processes (Windows: only those named prefix*;
+- `CommandLine` —— CommandLine is the command line process pid was started with, "" when
+- `BenchmarkList`
+- `ErrDenied` —— ErrDenied is a process this user may not end: another user's, or one
+- `ListeningOn` —— ListeningOn is the ids of the processes listening on TCP port, that this
+- `Executable` —— Executable is the path of the program process pid runs, as the system
+- … 其余 60 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `build/delta`
+- `internal/agent`
+- `internal/applog`
+- `internal/awake`
+- `internal/backup`
+- `internal/ccswitchlink`
+- `internal/claudecode`
+- `internal/claudetui`
+- `internal/cli`
+- `internal/clientapp`
+- `internal/coderun`
+- `internal/codexrelay`
+- `internal/daemon`
+- `internal/desktopiso`
+- `internal/fasttools`
+- `internal/gateway`
+- `internal/gui`
+- `internal/imgmask`
+- `internal/library`
+- `internal/mcpauth`
+- `internal/netproxy`
+- `internal/omarchy`
+- `internal/pii`
+- `internal/plugin`
+- `internal/provider`
+- `internal/ramuse`
+- `internal/tui`
+- `internal/tuidrive`
+- `internal/uilang`
+- `internal/uninstall`
+- … 另有 2 个
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+magpie 启动、探查、管理所有外部进程的统一外壳：agent 的 CLI、探测工具、系统命令都从这里构造，而不是散落地调用 `os/exec`；在 Windows 上特别保证子进程不弹控制台窗口。想理解「magpie 怎么起一个 agent、怎么找到它、怎么收掉它」，从本目录开始。
+
+## 目录职责
+
+`proc.go`（文件头注释详述 Windows GUI 程序无 console 时子进程需用 CREATE_NO_WINDOW、终端里启动则共享 console 以保留 Ctrl+C）导出 `Command` / `CommandContext` 两个 exec.Command 的替代，内部串起 `wslOff` / `batch` / `hide`、`WaitDelay` 和 cancelTree。其余文件按主题成组，且大多按 OS 用文件名后缀分流：进程发现与列举（`list.go`、`listing.go`、`find.go`、`look.go`、`family.go` / `tree.go` / `tree_windows.go` / `tree_other.go`、`killtree_windows.go`、`orphans_linux.go`，导出 `List`/`Kin`/`Family`/`EndTrees`/`FindTool`/`ToolIn` 等）；连接与端口占用（`conn*.go` 7 个、`holder.go`、`portreserved.go`，导出 `ConnOwner`/`ListeningOn`/`PortHolder`/`IsTailscale`）；资源与状态（`rss*.go`/`mem_*.go`/`peak_*.go`、`held.go`、`efficiency*.go`、`powernow` 一类，导出 `AppMemory`/`Held`/`PowerNow`/`SetEfficiencyMode`）；环境、路径与工具查找（`env*.go`、`path_other.go` 692 行、`path_windows.go`、`realpath_*.go`、`nodever.go`、`wsl.go`、`wslreg_*.go`、`hostauth.go`、`disclaim*.go`、`browser.go`、`desktop.go`、`guiexe.go`、`folder_linux.go`、`probe*.go`、`appmain.go`、`ask.go`、`output.go`）。测试文件一批。没有配置文件；关键旋钮是 `waitDelay = 2s`、各 `_windows.go` / `_darwin.go` / `_linux.go` 的实现分派，以及 `testenv` 注入的隔离行为。
+
+## 上下游语义
+
+上游是能力型小包：`internal/agentenv`、`internal/appdir` 定位 agent 与配置路径，`internal/settings` 提供设置，`internal/edit` 与 `internal/lazyre` 支持命令/输出处理，`internal/testenv` 提供测试用的隔离进程（导出 `Isolated`）。下游覆盖 30+ 目录——`internal/agent`、`internal/claudecode`、`internal/codexrelay`、`internal/gateway`、`internal/gui`、`internal/netproxy`、`internal/provider`、`internal/plugin`、`internal/tui`、`internal/daemon`、`build/delta` 等都靠它起子进程、查端口占用、看进程树、限制内存。可以说凡是 magpie 要和「外部可执行文件」打交道，都经过这里。
+
+## 阅读建议
+
+严格按 `proc.go` 文件头注释 → `Command` / `CommandContext` → 你关心的主题组读，不要试图一口气扫完 143 个文件。看进程树就从 `family.go` / `tree.go` 起，看端口占用从 `conn.go` / `holder.go` 起，看 Windows 特殊行为对照 `*_windows.go` 与 `*_other.go`。改任何进程行为前，先用 `Isolated` 相关的测试环境跑测试，避免误杀真实进程；`killtree_windows.go` 和 `orphans_linux.go` 尤其要小心。
+<!-- AI:END -->

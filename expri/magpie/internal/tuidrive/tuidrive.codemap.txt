@@ -1,0 +1,105 @@
+# 目录 codemap：internal/tuidrive
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：19｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| term.go | 468 | 源码 | Package tuidrive runs an agent's interactive terminal UI (TUI) in a pseudo-term… |
+| term_unix.go | 77 | 源码 | - |
+| term_windows.go | 248 | 源码 | - |
+| waiting.go | 32 | 源码 | - |
+| waiting_unix.go | 99 | 源码 | - |
+| waiting_windows.go | 8 | 源码 | - |
+| pty_darwin.go | 45 | 源码 | - |
+| pty_linux.go | 29 | 源码 | - |
+| conpty.go | 30 | 源码 | - |
+| dialog.go | 94 | 源码 | - |
+| screen.go | 259 | 源码 | - |
+| 测试文件（8 个：agy_test.go、conpty_test.go、pty_darwin_test.go …） | 625 | 测试 | - |
+
+## 对外暴露的符号（40 个）
+
+- `Dialog` —— Dialog is how far up the screen's words a dialog is looked for: a
+- `TailAfter` —— TailAfter is how many characters of words follow byte offset end.
+- `Options` —— Options is whether words end on a question: each of its option rows
+- `Heading` —— Heading is whether words end on a screen drawn under heading ask (an
+- `LastMatchNear` —— LastMatchNear is whether re matches in words with at most n characters
+- `LastAt` —— LastAt is where re's last match in p starts, -1 with none.
+- `Deadline` —— Deadline reads a deadline given as Unix milliseconds: when the
+- `Grid` —— Grid is an agent's screen as a terminal shows it: what it draws is
+- `NewGrid` —— NewGrid is an empty screen of cols by rows.
+- `Text` —— Text is the screen, a line a row, each without its trailing spaces.
+- `Draw` —— Draw draws b. An escape or character cut off at its end is kept for
+- `Term` —— Term is an agent's terminal: the program running in it, what it has
+- `Reply` —— Reply is an answer the terminal gives: Answer, each time the agent
+- `New` —— New is a terminal with no program in it yet: Start runs one, or Attach
+- `Attach` —— Attach reads what is drawn on rw, and writes what is typed to it, as a
+- `Write` —— Write types p to the agent.
+- `Changed` —— Changed ticks when the agent has drawn something since it was last read.
+- `Exited` —— Exited closes when the agent has ended (Exit).
+- `Exit` —— Exit is how the agent ended, once Exited is closed.
+- `BytesRead` —— BytesRead is how many bytes the agent has drawn.
+- `Ended` —— Ended records how the agent ended, err, once read has what it drew
+- `Feed` —— Feed takes d as drawn by the agent: kept as drawn since the screen was
+- `Locked` —— Locked runs f under the lock the screen is kept under, which OnDraw and
+- `ANSI` —— ANSI matches a terminal escape: CSI, OSC, DCS/PM/APC strings, and the
+- `Plain` —— Plain is what the agent drew since the screen was last cleared
+- `ClearScreen` —— ClearScreen forgets what was drawn so far (Plain): what is read after
+- `Seen` —— Seen is what to read the screen by: what the agent drew since it was
+- `Now` —— Now is the screen as it stands, "" before the agent draws.
+- `NowLocked` —— NowLocked is Now for a caller in Locked.
+- `LastScreen` —— LastScreen is the end of what the agent drew, for an error to say: with
+- `Screen` —— Screen is the screen as it stands, row by row as drawn, for a person
+- `Rows` —— Rows is the screen as it stands, row by row, for a log to keep whole
+- `Read`
+- `EndSignals` —— EndSignals are what a driver ends on, its agent with it.
+- `Start` —— Start runs the program at path with args and the environment env (its
+- `Stop` —— Stop ends the agent: asked, then made to.
+- `OldConsole` —— OldConsole is whether the terminal is Windows' own pseudo console of a
+- `Running` —— Running is a command the agent runs, and how long it has run.
+- `Program` —— Program is the name of the program args run, and of the script an
+- `Waiting` —— Waiting is what the agent is doing while it has drawn nothing: the
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/conptypair` ← `github.com/yetone/magpie/internal/conptypair`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+
+外部依赖：
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/text/width`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/claudetui`
+- `internal/tuihelper`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/tuidrive` 在 magpie 自建的伪终端里运行 agent 的交互式 TUI，像人在键盘上操作一样读它画出的屏幕、向它输入，供上层驱动（如 `internal/claudetui`）实现自动化。
+
+## 目录职责
+
+`term.go`（468 行）是核心：`Term` 持有 pty（`io.ReadWriter`）、子进程、屏幕字节、锁、变更通知与退出状态；`Start`/结束进程、读屏幕、写输入都在这一层。平台实现分三套：macOS/Linux 用伪终端（`term_unix.go`、`pty_darwin.go`/`pty_linux.go`），Windows 用伪控制台（`term_windows.go`、`conpty.go`）；`waiting.go`/`waiting_unix.go`/`waiting_windows.go` 判断 agent「没画东西时在等待什么」。`grid`/`Grid`/`NewGrid`/`Screen`/`Rows` 把字节流渲染成终端实际显示的网格（Cols=200、Rows=50，包注释记录了 80×24 误读导致 /usage 面板错位的事故 #4988）；`dialog.go` 在屏幕底部找提问对话框；`ANSI`/`Find`（`lazyre`）、`Text`/`width`（`golang.org/x/text/width`）处理转义与宽度。导出符号包括 `Start`/`Reader`/`Write`/`Now`/`ClearScreen`/`Waiting`/`EndSignals` 等。包注释明确：代理无关的能力在这里，具体 agent 的屏幕语义归属各自的驱动（Claude Code → `internal/claudetui`）。
+
+## 上下游语义
+
+上游 `internal/appdir`（临时/配置目录）、`internal/proc`（进程）、`internal/conptypair`（Windows 控制台对）、`internal/lazyre`（正则），以及 `golang.org/x/sys/unix`/`windows`。下游 `internal/claudetui`（Claude Code 的 TUI 驱动）与 `internal/tuihelper`（把这套能力暴露给非 Go 插件的 JSON 帮助进程）。
+
+## 阅读建议
+
+先读 `term.go` 包注释与 `Cols`/`Rows` 那段事故说明（尺寸错配会直接导致屏幕误读）；再看 `Term` 的结构、`Start`/`Reader`/`Write` 的生命周期；`screen.go`/`grid` 的渲染单独读；平台差异按文件后缀区分。具体的「问了什么、怎么答」去 `internal/claudetui`，这里不处理。
+<!-- AI:END -->

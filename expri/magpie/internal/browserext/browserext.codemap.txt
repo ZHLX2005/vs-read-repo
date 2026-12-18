@@ -1,0 +1,59 @@
+# 目录 codemap：internal/browserext
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| browserext.go | 176 | 源码 | Package browserext is Magpie Browser, the browser extension through which the a… |
+| 测试文件（4 个：browserext_test.go、capture_test.go、stop_test.go …） | 520 | 测试 | - |
+
+## 对外暴露的符号（11 个）
+
+- `ID` —— ID is the extension's ID in every Chromium browser, fixed by the public
+- `Origin` —— Origin is what the extension's requests carry as Origin.
+- `Version` —— Version is the extension's version, from its manifest.
+- `File` —— File is one of the extension's files as magpie has it.
+- `Write` —— Write puts the extension in dir, pointed at the gateway at gatewayURL
+- `Zip` —— Zip is the extension as a zip of its folder, pointed at the gateway at
+- `Folder` —— Folder is the name of the extension's folder.
+- `Dir` —— Dir is where the extension is written: in the home folder, where Finder
+- `OldDir` —— OldDir is where v0.1.2442 wrote it, a hidden folder no one could find;
+- `Refresh` —— Refresh writes this magpie's extension over every folder an older one
+- `Older` —— Older says whether version a (0.1.3) is before b: a newer extension's
+
+## 上游依赖（本目录用到谁）
+
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/browserext` 是 Magpie Browser 扩展的 Go 侧宿主：把内嵌的 `ext/` 目录写成用户可直接加载的 Chrome 扩展，并把当前网关的 WebSocket 地址和密钥写进扩展的 `config.js`。扩展 ID 由 manifest 公钥固定为 `dmlhojidlfnkgamkekjhacgkpanbkeko`，网关只接受这个 `Origin` 的连接，所以它是浏览器能力与 gateway 之间的信任锚点。
+
+## 目录职责
+
+目录只有 `browserext.go`（176 行）和 4 个测试文件。主要旋钮：`Write(dir, gatewayURL, key)` 逐文件比较后原子替换，浏览器已加载的目录不会因无意义改动而要求重载；`Zip(gatewayURL, key)` 为另一台电脑或容器里的浏览器打包 zip；`Version()` 从 `ext/manifest.json` 取版本；`Folder`、`Dir()`、`OldDir()` 决定落盘位置——家目录下的 Magpie Browser Extension 及 v0.1.2442 用过的隐藏旧目录；`Refresh`、`Older` 负责把旧版扩展原地升级。
+
+## 上下游语义
+
+上游只有 `internal/settings`：`OldDir()` 通过 `settings.Dir()` 定位旧版扩展目录，其余内容全部来自同目录的 `//go:embed ext`。下游是 `internal/agent`、`internal/gateway`、`internal/gui`：`gateway/browser.go` 在 WebSocket 另一端接收扩展连接，把 agent 的浏览器工具调用中继给扩展；GUI 的安装与导出流程调用 `Write`/`Zip` 把扩展交给用户；agent 需要浏览器能力时确保有可用扩展。它本身不执行业务动作，只负责把正确的文件和网关配置放到磁盘上。
+
+## 阅读建议
+
+先读 `browserext.go` 顶部包注释、`ID`/`Origin` 常量和 `Write`/`Zip`，理解『写入扩展并指向网关』这条主线；再读 `Dir`、`OldDir`、`Refresh`、`Older` 看清升级与旧目录兼容；最后跳到 `ext/manifest.json` 和 `ext/background.js`，看浏览器端如何消费生成的 `config.js`。`capture_test.go`、`stop_test.go` 覆盖文件写入与版本比较的边界，改写入逻辑前值得对照。
+<!-- AI:END -->

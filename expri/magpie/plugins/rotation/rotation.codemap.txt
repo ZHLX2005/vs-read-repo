@@ -1,0 +1,50 @@
+# 目录 codemap：plugins/rotation
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| rotation.go | 51 | 源码 | Package rotation is the routings a provider or group can be set to besides Quot… |
+| 测试文件（1 个：rotation_test.go …） | 101 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/routes` ← `github.com/yetone/magpie/internal/routes`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+路由策略插件：提供「Quota first」之外的排序方式（In order、Until used up、In turn、Least used first、Use before expiry、By weight、Free first、Speed first，以及组的 Cheapest first 等）。
+
+## 目录职责
+
+`rotation.go`（51 行）。`Register` 声明 `ID:"rotation"`、`Requires:["providers","gateway"]`、`Essential:true`、展示名 `Routing strategies`、`Opens:"providers"`。它是网关 router strategy point（P3）的第一个消费者：`Apply` 把 `internal/routes` 里的策略注册进去；关掉后，设了这些策略的池只会按列出顺序试，窗口只提供 Smart。`InUse` 数「有多少 provider/组设成了这些策略」。无独立配置文件。
+
+## 上下游语义
+
+上游：`internal/routes`（策略实现）、`internal/provider`（provider/组与当前设置）、`internal/pluginrt`、`internal/testenv`。下游只有 `plugins/all`。领域上和 `plugins/groups`（组的定义）、`plugins/routing`（页面与回放）相邻；策略本身是纯函数式的排序器，改动集中、风险可控。
+
+## 阅读建议
+
+51 行一次读完；然后去 `internal/routes` 挑一两个策略看输入输出（通常是对候选账号列表排序）；配合 `plugins/routing` 的回放页验证「为什么这次选了它」。加策略时两处都要动：`internal/routes` 实现 + 这里注册。
+<!-- AI:END -->

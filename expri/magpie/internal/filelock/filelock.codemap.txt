@@ -1,0 +1,69 @@
+# 目录 codemap：internal/filelock
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| lock_unix.go | 23 | 源码 | - |
+| lock_windows.go | 24 | 源码 | - |
+| filelock.go | 113 | 源码 | Package filelock keeps a change to a file one at a time across the magpies on a… |
+| 测试文件（2 个：filelock_test.go、main_test.go …） | 165 | 测试 | - |
+
+## 对外暴露的符号（5 个）
+
+- `Wait` —— Wait is how long Mutex waits for another magpie to let go, before it
+- `Lock` —— Lock takes the lock on the file at path, made if it isn't there, waiting
+- `Mutex` —— Mutex is a sync.Mutex that also holds the lock on the file Path names
+- `Unlock`
+- `TryLock` —— TryLock takes f's lock when no other process (or other descriptor of
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/access`
+- `internal/agent`
+- `internal/artifact`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/mailbox`
+- `internal/mcpauth`
+- `internal/memdistill`
+- `internal/memembed`
+- `internal/memory`
+- `internal/oidc`
+- `internal/plugin`
+- `internal/pluginrt`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/filelock` 提供跨进程文件锁：同一台电脑上常驻的 gateway 与临时启动的 CLI/TUI 可能同时改同一个配置文件，它用操作系统文件锁把修改串行化，锁随进程结束自动释放。它不关心文件内容，只提供互斥，是多个 magpie 进程共享配置写入的安全底座，锁随进程结束自动释放，不会留下死锁文件。
+
+## 目录职责
+
+`filelock.go`（113 行）定义 `Wait = 10 * time.Second`、`Lock(path, wait)`（返回 unlock 函数与是否真正拿到锁）、`TryLock`、`Mutex`（同时持进程内 mutex 与文件锁）、`Unlock`。关键设计：系统在文件上持锁，进程无论怎么退出都会释放，所以不会留下死锁文件；文件本身保留在磁盘上，避免删掉旧锁文件后别人又在新文件上加锁的竞态。`stuckWait = 200ms` 处理上一个等待者超时后仍被别的 magpie 持有的场景，避免 TUI 启动时因 `caller-keys.json.lock` 卡住十秒（#9274）。`lock_unix.go`/`lock_windows.go` 分别用 flock 与 LockFileEx 实现。
+
+## 上下游语义
+
+上游只有 `internal/testenv`。下游覆盖 14 个内部目录：`internal/access`、`agent`、`artifact`、`davsync`、`gateway`、`mailbox`、`mcpauth`、`memdistill`、`memembed`、`memory`、`oidc`、`plugin`、`pluginrt`、`provider`——凡是多进程可能同时写同一份 JSON/DB 的地方都用它包一层。`Wait` 超时后调用方仍可继续（`held=false`），这是为了兼容没有文件锁的文件系统。
+
+## 阅读建议
+
+先读 `filelock.go` 包注释与 `Lock`/`TryLock`/`Mutex` 的语义，重点理解锁文件永不删除和超时后继续这两个反直觉设计；再读 `lock_unix.go`/`lock_windows.go` 看平台原语；最后看 `stuckWait` 的注释，它解释了为什么不能简单复用同一个超时。测试 `filelock_test.go`、`main_test.go` 覆盖并发与跨进程场景，改锁语义前先跑它们。
+<!-- AI:END -->

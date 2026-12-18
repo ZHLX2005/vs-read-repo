@@ -1,0 +1,49 @@
+# 目录 codemap：internal/signinpage
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| magpie.svg | - | 资源 | - |
+| signinpage.go | 64 | 源码 | Package signinpage is the page a browser lands on at the end of a sign-in magpi… |
+| 测试文件（1 个：signinpage_test.go …） | 45 | 测试 | - |
+
+## 对外暴露的符号（1 个）
+
+- `Write` —— Write answers with the page: a check when ok, a cross when not, the
+
+## 上游依赖（本目录用到谁）
+
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/mcpauth`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/signinpage` 生成 magpie 自己的登录完成页：浏览器在 provider 账号或 MCP 服务器登录后落到此页，显示勾/叉结果，而不是厂商默认的「返回 CLI」提示。
+
+## 目录职责
+
+`signinpage.go`（64 行）是唯一源码，另有内嵌资源 `magpie.svg`（来自 `build/icon/magpie-small.svg`）与 1 个测试。`Write(w, status, ok, title, msg)` 写一个完整的 HTML 响应：Content-Type 为 `text/html; charset=utf-8`，`Cache-Control: no-store`，按 `ok` 选对勾或叉号 SVG path，标题与消息经 `html.EscapeString` 转义；`text()` 额外用 `lazyre` 把带连字符的短词（如 sign-in）包进 `<span class="nb">` 防止浏览器在连字符处断行。样式内联，支持浅色/深色配色与 `prefers-reduced-motion`，页面底部是 magpie 标识。包注释强调「这是 magpie 自己的黑白页面，不是厂商的」。
+
+## 上下游语义
+
+上游只有 `internal/lazyre`（短词正则）。下游 `internal/provider`（provider 账号登录回调）与 `internal/mcpauth`（MCP 服务器登录回调）——两者都把浏览器终点指向这里。没有配置与持久化，纯 HTTP 响应生成。
+
+## 阅读建议
+
+先读 `signinpage.go` 包注释和 `Write` 的签名，明确何时被调用（登录结束、需要展示成功/失败）；再看 `text()` 对连字符词的处理与内嵌 SVG；若某厂商登录页表现异常，先确认是否走了这里而非厂商自己的跳转。
+<!-- AI:END -->

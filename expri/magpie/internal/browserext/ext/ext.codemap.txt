@@ -1,0 +1,90 @@
+# 目录 codemap：internal/browserext/ext
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：13｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| icon*（4 个：icon-128.png、icon-16.png、icon-32.png …） | 0 | 资源 | - |
+| popup.html | 40 | 其他 | - |
+| popup.js | 33 | 源码 | - |
+| background.js | 999 | 源码 | Magpie Browser: magpie's gateway hands this extension the browser tool calls of… |
+| cdp.js | 518 | 源码 | The DevTools protocol over chrome.debugger, one attachment per tab. A tab is at… |
+| config.js | 6 | 源码 | The gateway this extension talks to. magpie writes this file when it writes the… |
+| human.js | 259 | 源码 | Input as a person makes it. A site that watches for automation reads how input … |
+| keys.js | 107 | 源码 | Keys as Input.dispatchKeyEvent wants them. A press is a name ("Enter", "a", "Ar… |
+| manifest.json | 13 | 配置 | - |
+| snapshot.js | 305 | 源码 | A page as the model reads it: its accessibility tree as indented text, each ele… |
+
+## 对外暴露的符号（36 个）
+
+- `state`
+- `forget`
+- `attach`
+- `watchConsole`
+- `hold`
+- `release`
+- `releaseAll`
+- `detach`
+- `fault`
+- `send`
+- `world`
+- `read`
+- `evaluate`
+- `resolve`
+- `watch`
+- `settle`
+- `waitLoad`
+- `capture`
+- `VIEW_MAX`
+- `viewport`
+- `sized`
+- `GATEWAY`
+- `KEY`
+- `pace`
+- `done`
+- `aim`
+- `move`
+- `click`
+- `drag`
+- `wheel`
+- `keyOf`
+- `typingTime`
+- `type`
+- `press`
+- `take`
+- `find`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/browserext/ext` ← `./config.js`、`./cdp.js`、`./snapshot.js` 等 5 处
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/browserext/ext` 是 Magpie Browser 的浏览器端本体：一个 Manifest V3 Chrome 扩展，通过 WebSocket 接收 magpie 网关下发的浏览器工具调用，并在用户真实登录的标签页里执行点击、输入、读取页面等操作。它由 `internal/browserext` 用 `//go:embed` 内嵌进二进制，是 magpie 能被 agent 驱动浏览器的前端载体。
+
+## 目录职责
+
+`background.js`（999 行）是总调度：维护与网关的连接（`config.js` 的 `GATEWAY`/`KEY`，也可由 `popup.js` 写入 `chrome.storage.local`）、分发工具调用并回传结果。`cdp.js`（518 行）封装 `chrome.debugger` 上的 DevTools 协议，每次调用后 20 秒自动释放 attachment，操作跑在隔离 world 里且默认关闭 Runtime。`snapshot.js`（305 行）把无障碍树渲染成带稳定 ref（如 `e3`）的缩进文本供模型定位；`human.js`（259 行）按真人节奏移动点击打字，`keys.js`（107 行）翻译按键名。
+
+## 上下游语义
+
+Go 侧没有任何目录直接 import 它：`internal/browserext` 用 `//go:embed ext` 把整个目录打进二进制，并在写入时用生成的 `config.js` 替换源文件，所以 AUTO 段里的『自引用』只是脚本对 `./config.js` 等相对导入的解析结果。运行时真正的对端是 `internal/gateway` 的 `browser.go`：扩展主动连上网关，网关把 agent 的浏览器工具调用转发过来，再把结果送回会话。它不依赖任何 Go 包，属于纯前端资产。
+
+## 阅读建议
+
+先看 `manifest.json` 了解权限边界，再看 `config.js` 和 `background.js` 顶部的连接与重连逻辑、消息分发，这是理解全部工具的入口；随后读 `cdp.js` 的 `attach`/`send`/`world`/`settle`，弄清一次调用如何落到某个 tab；最后读 `snapshot.js` 的 `find`/`take` 和 `human.js` 的 `pace`/`move`/`click`/`type`。改选择器或交互手感时优先动 snapshot 与 human，改协议时先动 background。
+<!-- AI:END -->

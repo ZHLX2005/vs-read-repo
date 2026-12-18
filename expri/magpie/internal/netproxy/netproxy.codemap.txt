@@ -1,0 +1,133 @@
+# 目录 codemap：internal/netproxy
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：57｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| system*（4 个：system_darwin.go、system_linux.go、system_other.go …） | 104 | 源码 | - |
+| bridge.go | 357 | 源码 | - |
+| calm.go | 359 | 源码 | - |
+| clientcert.go | 273 | 源码 | - |
+| desktop.go | 110 | 源码 | - |
+| envroots.go | 81 | 源码 | - |
+| failover.go | 251 | 源码 | - |
+| fresh.go | 91 | 源码 | - |
+| group.go | 357 | 源码 | - |
+| http1.go | 188 | 源码 | - |
+| lan.go | 128 | 源码 | - |
+| localname.go | 87 | 源码 | - |
+| netproxy.go | 870 | 源码 | Package netproxy decides which proxy magpie's own requests to vendors go throug… |
+| resolve.go | 226 | 源码 | - |
+| scutil.go | 74 | 源码 | - |
+| shell.go | 156 | 源码 | - |
+| ssh.go | 597 | 源码 | - |
+| unchecked.go | 94 | 源码 | - |
+| v4fallback.go | 207 | 源码 | - |
+| why.go | 122 | 源码 | - |
+| windows.go | 42 | 源码 | - |
+| 测试文件（33 个：allproxy_test.go、boot_test.go、bridge_test.go …） | 5364 | 测试 | - |
+
+## 对外暴露的符号（84 个）
+
+- `IsSOCKS` —— IsSOCKS is whether the proxy's address is a SOCKS5 one.
+- `Bridge` —— Bridge is the http:// address of a proxy on loopback carrying what it is
+- `DialSOCKS` —— DialSOCKS connects to addr (host:port) through the SOCKS5 proxy socks,
+- `ForBun` —— ForBun is a proxy's address as the plugin host's Bun can use it: a
+- `EnvForBun` —— EnvForBun is env for a bun that magpie starts (bun add, update, remove,
+- `EnvForBunWith` —— EnvForBunWith is EnvWith's env (the proxy choice names, see With) for a
+- `PingAgain` —— PingAgain is how long a connection still silent after its first health
+- `CalmHTTP2` —— CalmHTTP2 has t, a transport to the vendors, speak HTTP/2 with a health
+- `CalmHTTP2WithPingInterval` —— CalmHTTP2WithPingInterval uses interval between repeat health pings on t
+- `RoundTrip`
+- `RoundTripErr`
+- `GetClientConn`
+- `MarkDead`
+- `CloseIdleConnections` —— CloseIdleConnections shuts every connection no request is on; one a
+- `Read`
+- `Addr`
+- `WithClientCert` —— WithClientCert is ctx for requests made on behalf of a provider that
+- `ErrClientCertOverHTTPSProxy` —— ErrClientCertOverHTTPSProxy is why a request made with a provider's own
+- `CAPool` —— CAPool is caPool for a caller outside: the system's roots with the
+- `CheckClientCert` —— CheckClientCert says why a provider's TLS identity can't be used: a
+- `PinMismatchError` —— PinMismatchError is why a server whose certificate was pinned isn't
+- `Error`
+- `CertSHA256` —— CertSHA256 is c's fingerprint as a pin is kept: the SHA-256 of its DER,
+- `NormalPin` —— NormalPin is a typed SHA-256 fingerprint as a pin is kept: lower-case
+- `ColonHex` —— ColonHex is a pin as people read fingerprints: AB:CD:….
+- `TrustEnvRoots` —— TrustEnvRoots has t take, beside the system's roots, the roots in the
+- `Vouch` —— Vouch says whether root, one of a failover's addresses, may be sent a
+- `WithVouch` —— WithVouch is ctx whose failover (WithFailover) sends a request to an
+- `WithFailover` —— WithFailover is ctx for requests to roots, the addresses of one remote,
+- `Fresh` —— Fresh is ctx for a request that goes out on a connection dialled for it
+- `FreshAsked` —— FreshAsked says ctx's request was marked Fresh.
+- `Close`
+- `GroupSkip` —— GroupSkip and GroupSkipMax are how long a member that failed goes last:
+- `GroupProbeEvery` —— GroupProbeEvery is how often a group in use has each member's latency
+- `GroupUsing` —— GroupUsing is the id of the member a request through g goes through
+- `WithHTTP1` —— WithHTTP1 is ctx for requests made on behalf of a provider the user
+- `OverHTTP1` —— OverHTTP1 is ctx for requests that go over HTTP/1.1 to every host,
+- `BrokeOff` —— BrokeOff says err is a transfer the connection broke off: the
+- `AgainOverHTTP1` —— AgainOverHTTP1 runs get, and once more with every request under its
+- `LocalName` —— LocalName reports whether host, a name, resolves (in lanWait) to at
+- … 其余 44 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/mtls` ← `github.com/yetone/magpie/internal/mtls`
+- `internal/netproxy/sshtest` ← `github.com/yetone/magpie/internal/netproxy/sshtest`
+- `internal/probelog` ← `github.com/yetone/magpie/internal/probelog`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/crypto/ssh`
+- `golang.org/x/net/http2`
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/backup`
+- `internal/bark`
+- `internal/chatpush`
+- `internal/claudecode`
+- `internal/cli`
+- `internal/davsync`
+- `internal/egress`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/mcpauth`
+- `internal/otlp`
+- `internal/pii`
+- `internal/plugin`
+- `internal/provider`
+- `internal/update`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/notices`、`internal/otlp` 与 `internal/omarchy` 是三个面向运行环境的功能模块：分别承载第三方声明、OpenTelemetry 导出，以及 Omarchy 桌面环境的集成。
+
+## 目录职责
+
+`notices/notices.go` 只有 9 行，导出变量 `Text`（即 THIRD_PARTY_NOTICES），由 main 包注入。`otlp/otel.go` 等 `otel*` 文件实现 exporter（`Exporter`、`StartOTel`、`Serve`、`New`，配置 `OTelEvery`、`Bodies`），`request.go` 提供 `RoundTrip`，把网关请求、ledger 用量与 agent 会话观察以 OTLP 发出；`Begin`/`End`/`Attempt` 记录 span。`omarchy/omarchy.go` 检测并适配 Omarchy 桌面（`Detect`、`Theme`、`ThemeDir`、`Vars`、`WidgetID`、`AddWidget`、`KeepWidget`），`hypr.go`/`niri.go`/`umbriel.go` 处理三种合成器下的面板定位（`PanelAt`、`NiriPanel`、`UmbrielPanel`），`widget.go` 管理状态栏部件。
+
+## 上下游语义
+
+`notices` 被根包、`cli`、`gui` 引用以展示第三方声明；`otlp` 上游是 `internal/usage`、`sessions`、`catalog`、`netproxy`、`redact`、`settings`，下游 `internal/gateway` 与 `plugins/otel` 使用；`omarchy` 上游 `appdir`/`proc`/`testenv`，下游 `gateway` 与 `gui` 用它定位下拉面板和读取主题色。
+
+## 阅读建议
+
+`notices.go` 一眼即可；`otlp` 先读 `otel.go` 的 `Exporter`/`Serve` 再看 `request.go` 的 `RoundTrip`；`omarchy` 先读 `omarchy.go` 的 `Detect`/`Theme`，再按合成器读 `hypr.go`/`niri.go`/`umbriel.go`。
+<!-- AI:END -->

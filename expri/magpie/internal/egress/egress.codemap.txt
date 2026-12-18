@@ -1,0 +1,66 @@
+# 目录 codemap：internal/egress
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| egress.go | 451 | 源码 | Package egress finds where this computer's way out to the internet is, through … |
+| regions.go | 98 | 源码 | - |
+| 测试文件（3 个：egress_test.go、main_test.go、waysout_test.go …） | 600 | 测试 | - |
+
+## 对外暴露的符号（16 个）
+
+- `Result` —— Result is what the last lookup through one proxy choice found.
+- `TraceURL` —— TraceURL is the page asked, on the host Claude subscription requests go
+- `Client` —— Client sends the lookup. http.DefaultClient goes through netproxy
+- `Timeout` —— Timeout is how long one lookup may take.
+- `OnChange` —— OnChange has f called after a lookup changes what a choice's state is.
+- `Of` —— Of is the last lookup through choice, judged by the ways out allowed
+- `Worst` —— Worst is the result of choices to show: the first Unsupported, else
+- `Check` —— Check looks up the way out through choice now, and keeps what it found.
+- `Forget` —— Forget drops every lookup kept (a test's cleanup).
+- `Again` —— Again has Keep look every choice up again now (the GUI's Check again).
+- `Keep` —— Keep looks up the way out through each of choices() when it starts,
+- `Hold` —— Hold is the error a Claude subscription's request through choice is
+- `HeldError` —— HeldError is a request Hold kept from going out.
+- `HeldWords` —— HeldWords begin every HeldError's text; the gateway reads them as a
+- `Error`
+- `Supported` —— Supported is Anthropic's Supported Regions Policy
+
+## 上游依赖（本目录用到谁）
+
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/egress` 是网络出口的地区探针：它通过每个代理去请求 Cloudflare 的 trace 页面，读出 `ip=` 与 `loc=` 行，判断该出口是否落在 Anthropic 支持的地区之外，并在不支持时拦住 Claude 订阅请求。用户也可以在设置里指定允许的出口地区与地址，覆盖自动探测的判断。
+
+## 目录职责
+
+`egress.go`（451 行）定义状态机与对外接口：`Result`（一次探测的结果）、`TraceURL`（Claude API 主机上的 Cloudflare trace 页面）、`Client`（默认走 `netproxy`）、`Timeout`、`OnChange`（状态变化回调）、`Of`/`Worst`（按 choice 取结果或汇总）、`Check`、`Forget`、`Again`、`Keep`（启动及网络或代理变化时重新探测）、`Hold`/`HeldError`/`HeldWords`（请求前拦截）、`Supported`（Anthropic 支持地区政策）。`regions.go`（98 行）维护支持地区列表。
+
+## 上下游语义
+
+上游是 `internal/netproxy`（按代理分流请求）、`internal/settings`（读取 `ClaudeWaysOut` 等设置）、`internal/testenv`。下游是 `internal/gateway`（Claude 订阅请求发出前调用 `Hold`，被拦时返回 `HeldError`）与 `internal/gui`（设置页展示每个出口的状态、提供重新检查）。它不修改任何配置，只回答这个代理现在从哪个国家出网、能不能发 Claude 请求。
+
+## 阅读建议
+
+先读 `egress.go` 包注释与三个状态常量，理解为什么查询必须走 Claude 自己的 API 主机（规则型代理可能只把 Anthropic 域名分流到节点）；再读 `Check`/`Keep`/`Hold` 的调用链；最后看 `regions.go` 的地区判断。测试 `waysout_test.go`、`egress_test.go` 覆盖状态机与自定义出口，是验证修改的主要依据。
+<!-- AI:END -->

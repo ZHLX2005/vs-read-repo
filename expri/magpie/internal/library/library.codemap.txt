@@ -1,0 +1,200 @@
+# 目录 codemap：internal/library
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：555｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| mcp*（30 个：mcp.go、mcp_accounts.go、mcp_agent_signin.go …） | 12703 | 源码 | - |
+| skill*（26 个：skill_adopt.go、skill_autoupdate.go、skill_beside.go …） | 6640 | 源码 | - |
+| market*（12 个：market.go、market_addr.go、market_claude.go …） | 8641 | 源码 | - |
+| project*（12 个：project_claude_plugins.go、project_dsh.go、project_export.go …） | 3813 | 源码 | - |
+| rtk*（10 个：rtk.go、rtk_admin.go、rtk_codex_roots.go …） | 3360 | 源码 | - |
+| plugin*（8 个：plugin.go、plugin_carry.go、plugin_check.go …） | 4524 | 源码 | - |
+| bili*（6 个：bili.go、bili_config.go、bili_saved.go …） | 2735 | 源码 | - |
+| subagent*（4 个：subagent_file.go、subagent_front.go、subagent_import.go …） | 1365 | 源码 | - |
+| ctxmode.go | 804 | 源码 | - |
+| ctxmode_stats.go | 312 | 源码 | - |
+| ctxmode_update.go | 358 | 源码 | - |
+| desktop_managed.go | 348 | 源码 | - |
+| desktop_skills.go | 363 | 源码 | - |
+| desktop_twin.go | 59 | 源码 | - |
+| env.go | 465 | 源码 | - |
+| env_alma.go | 124 | 源码 | - |
+| env_pi.go | 114 | 源码 | - |
+| room.go | 135 | 源码 | - |
+| room_other.go | 26 | 源码 | - |
+| room_windows.go | 30 | 源码 | - |
+| skills.go | 3922 | 源码 | - |
+| skills_old.go | 79 | 源码 | - |
+| skills_shared.go | 151 | 源码 | - |
+| carry.go | 1093 | 源码 | - |
+| carry_parts.go | 130 | 源码 | - |
+| claude_native_overlap.go | 285 | 源码 | - |
+| claude_plugins.go | 233 | 源码 | - |
+| dirlink_other.go | 9 | 源码 | - |
+| dirlink_windows.go | 34 | 源码 | - |
+| dsh.go | 378 | 源码 | - |
+| dsh_hooks.go | 337 | 源码 | - |
+| hooks.go | 1583 | 源码 | - |
+| hooks_found.go | 494 | 源码 | - |
+| snapshots_embed.go | 27 | 源码 | - |
+| snapshots_packed.go | 47 | 源码 | - |
+| wsl_asleep.go | 262 | 源码 | - |
+| wsl_skills.go | 194 | 源码 | - |
+| agent_files.go | 742 | 源码 | - |
+| anonymous.go | 38 | 源码 | - |
+| artifacts.go | 128 | 源码 | - |
+| backup.go | 125 | 源码 | - |
+| borrow.go | 697 | 源码 | - |
+| bridge_mcp.go | 376 | 源码 | - |
+| ccswitch.go | 58 | 源码 | - |
+| cindy_leftovers.go | 109 | 源码 | - |
+| cmdvars.go | 281 | 源码 | - |
+| command_import.go | 385 | 源码 | - |
+| commands.go | 406 | 源码 | - |
+| download.go | 189 | 源码 | - |
+| elsewhere.go | 401 | 源码 | - |
+| envref.go | 662 | 源码 | - |
+| fx.go | 103 | 源码 | - |
+| github.go | 51 | 源码 | - |
+| instr_field.go | 140 | 源码 | - |
+| instructions.go | 1497 | 源码 | - |
+| library.go | 631 | 源码 | Package library keeps what every agent should know, once: the instructions each… |
+| linkmemo.go | 113 | 源码 | - |
+| liveagent.go | 402 | 源码 | - |
+| memory_skill.go | 136 | 源码 | - |
+| native.go | 1104 | 源码 | - |
+| … 其余 29 组 | | | |
+
+## 对外暴露的符号（418 个）
+
+- `AgentFile` —— AgentFile is one agent's settings file, as its keys.
+- `AgentKey` —— AgentKey is one key path and its value, JSON; Merge marks a list put in
+- `AgentFilesResult` —— AgentFilesResult is what putting agents' settings in did.
+- `CollectAgentFiles` —— CollectAgentFiles reads each agent's settings file here: an agent
+- `PutAgentFiles` —— PutAgentFiles puts agents' settings, as CollectAgentFiles read them on
+- `AgentFilesChanged` —— AgentFilesChanged is when an agent's settings file here last changed.
+- `Anonymous` —— Anonymous marks ctx's install as asked for by someone other than the
+- `ArtifactsServerName` —— ArtifactsServerName is the name Magpie Artifacts' server is written
+- `ArtifactsAgents` —— ArtifactsAgents is the agents Magpie Artifacts is ticked on, sorted,
+- `BackupDir` —— BackupDir is where a file is copied before magpie first changes it in a
+- `BiliURL` —— BiliURL is billion-context's page.
+- `BiliAgent` —— BiliAgent is one agent bili's plugin can be given to.
+- `BiliView` —— BiliView is the billion-context part of the Library page.
+- `ReadBili`
+- `SetBili` —— SetBili gives bili's plugin to an agent with bili's own installer, or
+- `InstallBili` —— InstallBili installs billion-context the way its README says.
+- `BiliConfigFile` —— BiliConfigFile is billion-context.json where bili itself looks for it
+- `RekeyBili` —— RekeyBili puts the key magpie's recipe is sent with into bili's store
+- `BiliSettings` —— BiliSettings are the settings of billion-context.json the Library's tab
+- `BiliGrowthDefault` —— BiliGrowthDefault is bili's nudge step when none is set.
+- `ReadBiliSettings` —— ReadBiliSettings is billion-context.json's settings the tab shows.
+- `BiliChange` —— BiliChange is a change to the settings BiliSettings shows; a nil field
+- `SetBiliSettings` —— SetBiliSettings changes billion-context.json and has the bilis running
+- `BenchmarkKeepBiliServe` —— BenchmarkKeepBiliServe is one tick of KeepLinked's billion-context
+- `BiliSaved` —— BiliSaved is bili's own count of what it saved.
+- `BiliLatest` —— BiliLatest is npm's latest billion-context, from the registry unless it
+- `CheckLatest` —— CheckLatest fills in Latest for an installed bili that follows npm's
+- `UpdateBili` —— UpdateBili updates the bili the tab found to npm's latest, with bili's
+- `BiliDistro` —— BiliDistro is the bili of one WSL distro an agent listed lives in.
+- `InstallBiliIn` —— InstallBiliIn installs billion-context in WSL distro the way its README
+- `KeepBorrowing` —— KeepBorrowing runs keepBorrowed every interval until ctx ends, for a
+- `Borrowed` —— Borrowed is what this computer took from one Remote magpie's Library:
+- `Shared` —— Shared is the Library as another magpie is told it: the instruction
+- `NoAgentsShown` —— NoAgentsShown says the page shows no agent to tick a skill or the
+- `BorrowedOn` —— BorrowedOn are the Remote magpies (provider ids) whose Library is used
+- `SetBorrow` —— SetBorrow turns the switch of the Remote magpie id on or off. On, its
+- `BorrowResult` —— BorrowResult says what a read of a Remote magpie's Library did.
+- `Borrow` —— Borrow keeps the Library b of the Remote magpie id (called name) here,
+- `BorrowNote` —— BorrowNote is what the last read of the Remote magpie id's Library
+- `UseRemoteLibrary` —— UseRemoteLibrary reads the Library of the Remote magpie id and keeps it
+- … 其余 378 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/agentplug` ← `github.com/yetone/magpie/internal/agentplug`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/artifact` ← `github.com/yetone/magpie/internal/artifact`
+- `internal/capre` ← `github.com/yetone/magpie/internal/capre`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/claudelock` ← `github.com/yetone/magpie/internal/claudelock`
+- `internal/coderun` ← `github.com/yetone/magpie/internal/coderun`
+- `internal/desktopdir` ← `github.com/yetone/magpie/internal/desktopdir`
+- `internal/dirent` ← `github.com/yetone/magpie/internal/dirent`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/ghtoken` ← `github.com/yetone/magpie/internal/ghtoken`
+- `internal/gitaddr` ← `github.com/yetone/magpie/internal/gitaddr`
+- `internal/iconproxy` ← `github.com/yetone/magpie/internal/iconproxy`
+- `internal/imagemcp` ← `github.com/yetone/magpie/internal/imagemcp`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/mcpauth` ← `github.com/yetone/magpie/internal/mcpauth`
+- `internal/mcpauth/mcpauthtest` ← `github.com/yetone/magpie/internal/mcpauth/mcpauthtest`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/mtls` ← `github.com/yetone/magpie/internal/mtls`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/skillscan` ← `github.com/yetone/magpie/internal/skillscan`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/sqlitedb` ← `github.com/yetone/magpie/internal/sqlitedb`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+- `internal/wslrun` ← `github.com/yetone/magpie/internal/wslrun`
+
+外部依赖：
+- `github.com/pelletier/go-toml/v2`
+- `github.com/tidwall/gjson`
+- `github.com/tidwall/jsonc`
+- `golang.org/x/image/draw`
+- `golang.org/x/image/webp`
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+- `gopkg.in/yaml.v3`
+- `modernc.org/sqlite`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/backup`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gui`
+- `internal/libshare`
+- `internal/profile`
+- `internal/stats`
+- `internal/tui`
+- `internal/uninstall`
+- `plugins/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/library` 是 magpie 的「资料库」：把每个 agent 该知道的东西（对话前指令、可调用的 MCP 服务器、可加载的技能）集中维护一次，再按各 agent 的格式写进它自己的文件。
+
+## 目录职责
+`library.go`（文件头即包定位）定义 `Library` = library.json（Instructions/MCP/Skills/Projects 与分配给哪些 agent），导出 `CollectAgentFiles`/`PutAgentFiles`/`AgentFilesChanged` 管理各 agent 配置文件的收敛。按主题成族：`mcp*`（30 个文件，账号、登录、服务器管理）、`skill*`（26 个，adopt/autoupdate/beside 等）、`market*` 与 `project*`、`rtk*` 处理市场、项目与大上下文，`plugin*`/`bili*`/`subagent*` 处理插件、billion-context 与子代理，`instructions.go`/`skills.go`/`hooks.go`/`env.go` 是指令、技能、钩子与环境变量的核心，`carry.go`、`borrow.go`、`native.go` 处理导入、借用远端资料库与原生格式。418 个导出符号覆盖完整的读写与同步面。
+
+## 上下游语义
+上游 `internal/agent`、`internal/edit`、`internal/gateway`、`internal/settings`、`internal/redact`、`internal/filememo` 等几十个目录提供 agent 信息、编辑能力、网关访问与安全规则；外部用 `go-toml`、`gjson`/`jsonc`、`yaml.v3`、sqlite 解析各 agent 的配置。下游 `internal/gui`（Library 页面）、`internal/cli`/`internal/tui`、`internal/backup`、`internal/davsync`、`internal/libshare`、`internal/profile`、`internal/stats`、`plugins/library` 都依赖它；`libshare` 在它的基础上做对外分享。
+
+## 阅读建议
+先读 `library.go` 头部与 `Library` 结构，理解「一份源、多份 agent 格式、只收回自己写过的」这一核心原则；再按主题钻 `instructions.go`/`skills.go`/`mcp.go`。符号多，用 `@Name` 搜源码比按行号找更稳。
+<!-- AI:END -->

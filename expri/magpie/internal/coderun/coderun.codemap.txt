@@ -1,0 +1,66 @@
+# 目录 codemap：internal/coderun
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| helper.go | 281 | 源码 | - |
+| script.go | 614 | 源码 | Package coderun runs the MCP router's code mode scripts (run_code) in a process… |
+| 测试文件（1 个：helper_test.go …） | 57 | 测试 | - |
+
+## 对外暴露的符号（12 个）
+
+- `Command` —— Command is the hidden subcommand that runs a script: magpie's own
+- `Helping` —— Helping is whether this process was started as the helper: before
+- `Run` —— Run runs sc in a helper process, exe started as Command, each tool call
+- `Main` —— Main is the helper: it runs the script the gateway gives it on stdin,
+- `Write`
+- `String`
+- `Limits` —— Limits are what one script may do.
+- `Script` —— Script is one script to run: code, the body of an async function, with
+- `Skill` —— Skill is a skill with code: its code.js, whose default export is an
+- `SkillSource` —— SkillSource is code, a skill's code.js, as an expression whose value is
+- `Call` —— Call runs one tool by name for a script: its result as the tool gave
+- `Result` —— Result is a tool result of text.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `github.com/MoeForge/moejs`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/library`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/coderun` 实现 MCP router 的 code mode：它把 `run_code` 脚本放进一个独立的 `magpie run-code-helper` 进程，用 moejs 解释执行，并通过回调为主进程提供工具调用，从而避免脚本的 CPU/内存问题拖垮 magpie 本体。这让一次脚本调用可以替代多次模型回合。
+
+## 目录职责
+
+`script.go`（614 行）定义执行模型：`Script`（脚本代码、参数、可用工具与技能）、`Limits`（`Calls` 最多调用次数、`AtOnce` 并发数、`Max` 返回与日志字符上限、`Heap` 堆上限、`Wait` 总时长）、`Skill`/`SkillSource`（技能 `code.js` 的包装）、`Call`/`Result`（单次工具调用与文本结果）。`helper.go`（281 行）是子进程侧：`Command = "run-code-helper"`、`Helping()` 判断当前进程是否是 helper、`Run` 在父进程侧启动 helper、`Main` 在子进程里从 stdin 读脚本并执行。脚本跑在 moejs 中，不接触本机能力，超过堆或时间会被进程级终止。
+
+## 上下游语义
+
+上游是 `internal/lazyre`（懒加载）、`internal/proc`（启动子进程）、`internal/testenv`，外部依赖 `github.com/MoeForge/moejs`。下游是 `internal/cli`（注册隐藏子命令）、`internal/gateway`（MCP router 的 `run_code` 调用它执行脚本）、`internal/library`（技能里的 `code.js` 通过 `Skill`/`SkillSource` 执行）。它使 code mode 可以用一次脚本替代多次模型回合，同时保持 magpie 自身稳定。
+
+## 阅读建议
+
+先读 `script.go` 包注释，理解为什么必须在独立进程运行（内置工具是 Go 实现，可能绕过 JS 侧的内存/超时检查）；再读 `Limits` 与 `Run` 的启动参数；然后读 `helper.go` 的 `Command`/`Helping`/`Main`，弄清 stdin/stdout 上的脚本与结果协议。`helper_test.go` 虽然只有 57 行，但能说明 helper 的握手方式。改限制值时同时考虑 gateway 侧的超时设置。
+<!-- AI:END -->

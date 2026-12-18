@@ -1,0 +1,47 @@
+# 目录 codemap：plugins/warmups
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| warmups.go | 46 | 源码 | Package warmups is warm-up and check-in: start a subscription's usage window at… |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+预热与签到插件：在用户挑的时间点提前开启订阅的用量窗口，并领取厂商的每日签到额度。
+
+## 目录职责
+
+`warmups.go`（46 行）。`Register` 声明 `ID:"warmups"`、`Requires:["window","settings"]`、展示名 `Warm-up and check-in`、`Opens:"providers"`。`InUse` 逐项数设置里的开关：`CodexWarmup`、`ClaudeWarmup`、`CodexWarmAt`（及其列表 `CodexWarmAts`）等，任一项非空就算在用。具体调度与领取逻辑在对应实现里，本目录负责注册与「是否在用」的判定。配置全在 Settings。
+
+## 上下游语义
+
+上游：`internal/pluginrt`、`internal/settings`（`LoadChecked` 与上述字段）。下游只有 `plugins/all`。它面向 provider/订阅账号（`Opens:"providers"`），与 `plugins/rotation` 的「Use before expiry」策略在概念上相邻——都是围绕订阅窗口做时间文章。
+
+## 阅读建议
+
+46 行一次读完，重点看 `InUse` 里那串字段名（那就是全部旋钮）；然后去 Settings 页找对应开关，再顺着实现看调度时机与失败重试。想加一种签到，改实现并在这里的 `InUse` 里补一个条件。
+<!-- AI:END -->

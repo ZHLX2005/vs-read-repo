@@ -1,0 +1,49 @@
+# 目录 codemap：plugins/groups
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| groups.go | 32 | 源码 | Package groups is routing groups: several models agents pick as one, each reque… |
+| 测试文件（1 个：groups_test.go …） | 78 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+路由组插件：把多个模型当成一个给 agent 选，每个请求送到合适的一个，失败就顺延到下一个。
+
+## 目录职责
+
+`groups.go`（32 行）。`Register` 的 `Manifest` 声明 `ID:"groups"`、`Requires:["window","providers"]`、展示名 `Routing groups`、`Opens:"groups"`，`InUse` 直接用 `provider.NamedGroups`（读不出 `providers.json` 就保持开启）。`Apply` 在网关的 router strategy point（P3）挂上 `provider.ServeGroups`；关掉后，网关既不列出也不路由用户自建的组。magpie 自己发现的组（一个模型多家 provider 提供）属于 core，与本插件无关。无配置项。
+
+## 上下游语义
+
+上游：`internal/pluginrt`、`internal/provider`（`ServeGroups`、`NamedGroups`）、`internal/testenv`。下游只有 `plugins/all`。它与 `plugins/routing`（页面）和 `plugins/rotation`（策略）是同一片领域的三层：groups 是「组是什么」，routing 是「怎么看」，rotation 是「怎么选」。
+
+## 阅读建议
+
+32 行一次读完；然后去 `internal/provider` 找 `ServeGroups` 与 `SharedGroup`（分享文本格式），再看 `plugins/routing/routing.go` 里组编辑器如何调用。理解「哪些组是用户的、哪些是 core 发现的」是关键。
+<!-- AI:END -->

@@ -1,0 +1,65 @@
+# 目录 codemap：internal/memembed
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| memembed.go | 528 | 源码 | Package memembed is memory's search by meaning: paraphrase-multilingual-MiniLM-… |
+| vectors.go | 145 | 源码 | - |
+| 测试文件（1 个：memembed_test.go …） | 392 | 测试 | - |
+
+## 对外暴露的符号（12 个）
+
+- `Root` —— Root is where the model is kept, in magpie's cache: a folder per
+- `StatePath` —— StatePath is the switch's file; a variable for tests.
+- `Size` —— Size is the bytes the model downloads.
+- `Installed` —— Installed says every file is on disk at its size.
+- `On` —— On says search by meaning is switched on. A switch file that can't be
+- `Status` —— Status is what the Memory tab shows of it.
+- `Now` —— Now is its status.
+- `Set` —— Set switches it on, fetching the model when it isn't on disk, or off,
+- `Poke` —— Poke asks Keep to read what is new now, not on its next tick.
+- `Keep` —— Keep reads memories not read yet while ctx lasts: every tick and when
+- `Index` —— Index reads every memory a search can return that has no vector for its
+- `Embed`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/pii/guard` ← `github.com/yetone/magpie/internal/pii/guard`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/mcpauth` 及其测试包 `mcpauthtest`、`internal/oidc` 及其测试包 `oidctest` 负责 magpie 对外部服务的认证：MCP 服务器的 OAuth 登录，以及 CI 用 OIDC 令牌换网关密钥。
+
+## 目录职责
+
+`mcpauth/mcpauth.go` 实现远端 MCP 服务器的 OAuth 登录全流程（`Client`、`Record`、`Token`、`Renew`、`SignOut`、`RoundTrip`），处理令牌过期、限流与重试，并暴露 `Status`、`Accounts` 等页面数据。`mcpauthtest/fake.go` 提供一个本地假服务器（`Fake`、`New`、`SignIn`、`Revoke`、`Throttle`、`FailRenewals`），模拟授权、吊销与令牌端点故障。`oidc/rules.go` 定义 OIDC 准入规则（`Rule`、`Add`、`Match`、`DefaultTTL`），`verify.go` 验证令牌与签发方密钥（`Claims`、`Client`、`Now`）。`oidctest/oidctest.go` 用 httptest TLS 服务模拟签发方（`Issuer`、`New`、`AddKey`、`Sign`）。
+
+## 上下游语义
+
+上游 `internal/settings` 提供配置，`internal/filelock`/`internal/filememo`/`internal/lastgood`/`internal/steady` 持久化登录状态，`internal/netproxy` 走代理发请求，`internal/proc` 启动浏览器，`internal/redact` 脱敏，`internal/edit` 与 `signinpage` 提供页面交互。下游 `internal/gateway` 在转发 MCP 请求时取令牌，`internal/gui` 展示登录状态，`internal/library` 与 `cli` 管理规则。
+
+## 阅读建议
+
+先读 `mcpauth.go` 包注释与 `Record`/`Token`，再读 `mcpauthtest/fake.go` 看真实流程如何被测出来；OIDC 侧先读 `rules.go` 的 `Rule`/`Match`，再读 `verify.go` 与 `oidctest.go` 理解验证细节。
+<!-- AI:END -->

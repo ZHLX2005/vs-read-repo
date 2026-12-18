@@ -1,0 +1,62 @@
+# 目录 codemap：internal/agentenv
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| agentenv.go | 228 | 源码 | Package agentenv names the environment variables through which an agent really … |
+| 测试文件（1 个：agentenv_test.go …） | 81 | 测试 | - |
+
+## 对外暴露的符号（3 个）
+
+- `Vars` —— Vars are the variables, by the agent they belong to. A sandbox clears all
+- `NotPaths` —— NotPaths are the Vars that name no folder or file under the working
+- `ClaudeProviders` —— ClaudeProviders are Claude Code's switches that send its requests to a
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/appdir`
+- `internal/backup`
+- `internal/cli`
+- `internal/daemon`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/proc`
+- `internal/profile`
+- `internal/provider`
+- `internal/testenv`
+- `internal/tui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+全项目共享的“代理环境变量清单”：列出每个 magpie 支持的 agent 真正读取的配置与目录变量，供测试沙箱清除，避免测试误连开发者本机上的真实 agent；它也是 `appdir` 判断某个变量是否为路径的依据。
+
+## 目录职责
+
+只有 `agentenv.go` 与 `agentenv_test.go` 两个文件。`Vars` 是按代理分组的全部变量名：Claude Code 的 `CLAUDE_CONFIG_DIR`/`CLAUDE_CODE_TMPDIR`/`CLAUDE_CODE_GIT_BASH_PATH`，Codex 的 `CODEX_HOME`/`CODEX_SQLITE_HOME`，以及 `COPILOT_HOME`、`GEMINI_CLI_HOME`、`CLINE_DIR`、`PI_CODING_AGENT_DIR`、`HERMES_HOME` 等一长串；`NotPaths` 标出其中不是路径的变量（如 `PI_PROFILE`、`AGY_LLM_GATEWAY_URL`），供 `appdir` 判断相对值；`ClaudeProviders` 是 Claude Code 把请求指向 Bedrock/Vertex 等云端的开关，一旦打开就绕过 magpie。`TestVarsAreRead` 保证清单里的每个名字确实被 magpie 读取。
+
+## 上下游语义
+
+本目录不依赖任何项目内包。下游有 14 个：`internal/agent`、`internal/appdir`、`internal/backup`、`internal/cli`、`internal/daemon`、`internal/davsync`、`internal/gateway`、`internal/gui`、`internal/library`、`internal/proc`、`internal/profile`、`internal/provider`、`internal/testenv`、`internal/tui`。各测试包用 `Vars` 清空环境后再放夹具，`appdir` 用 `NotPaths` 区分目录型变量，`internal/proc` 则用 `ClaudeProviders` 检查登录 shell 里的 Claude Code 是否被云开关带偏。
+
+## 阅读建议
+
+先读 `agentenv.go` 的包注释（解释了 #522：Qoder 子进程继承变量导致测试读到真实 agent），再看 `Vars` 的分组注释；新增代理时把它的目录变量加进 `Vars` 并跑 `TestVarsAreRead`。若某个变量不是路径，记得同时加入 `NotPaths`，否则 `appdir` 会把它当相对目录解析。
+<!-- AI:END -->

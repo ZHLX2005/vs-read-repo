@@ -1,0 +1,50 @@
+# 目录 codemap：internal/claudeseal
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| claudeseal.go | 48 | 源码 | Package claudeseal carries Claude's signed reasoning through a Responses client… |
+
+## 对外暴露的符号（4 个）
+
+- `Mark` —— Mark begins the encrypted_content of a reasoning item carrying a
+- `Seal` —— Seal is the encrypted_content carrying block, a Messages content block
+- `Open` —— Open is the block an encrypted_content carries: ours is false for one
+- `Is` —— Is reports whether encrypted is one magpie sealed.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/redact`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/claudeseal` 解决一个协议搬运问题：Claude 的 thinking 与 redacted_thinking 块必须原样回传，而 Codex 这类 Responses 客户端只保存不透明的 `encrypted_content`，于是它把 Claude 的签名块封进 `encrypted_content`，让 magpie 在工具循环里能原样取回，避免 Claude 拒绝缺少签名的后续请求。
+
+## 目录职责
+
+`claudeseal.go` 只有 48 行，四个符号构成完整编解码：`Mark = "magpie-claude1:"` 是识别前缀；`Seal(block)` 把 JSON 块 base64 编码后加上前缀；`Open(encrypted)` 返回解出的块并告知是不是 magpie 封的；`Is` 快速判断前缀。前缀保证只有 magpie 能识别；发给 OpenAI 上游前 gateway 会把它丢掉，否则会被判为 `invalid_encrypted_content`。整个包不依赖任何其他内部包，只是 base64 与 JSON 的薄封装。
+
+## 上下游语义
+
+没有项目内上游依赖。下游是 `internal/gateway` 与 `internal/redact`：gateway 在 Claude 订阅桥接到 Responses 协议时调用 `Seal` 保存 thinking 块，并在发往 OpenAI 前剥离；`redact` 做敏感信息脱敏时需要识别这是 magpie 封的内容。它还影响 `sessions.PortCodexRollouts`——导出会话时会把这种块丢掉以保证可移植。理解它等于理解 magpie 如何在两套推理协议之间保存 Claude 的签名。
+
+## 阅读建议
+
+48 行全部读完即可，重点看 `Open` 的三态返回：`ours=false` 表示不是 magpie 封的，`ours=true` 且 `block=nil` 表示是 magpie 的但内容损坏。然后到 `internal/gateway` 搜索 `claudeseal.Seal`/`Open` 的调用点，看它在请求与响应两个方向上如何被使用；再对照 `internal/codexsummary`，两者都是同一思路：用自定义前缀把私有数据藏进 `encrypted_content`。
+<!-- AI:END -->

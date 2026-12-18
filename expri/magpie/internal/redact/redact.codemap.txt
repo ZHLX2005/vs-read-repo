@@ -1,0 +1,130 @@
+# 目录 codemap：internal/redact
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：117｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| allowkept.go | 92 | 源码 | - |
+| bip39english.txt | 2049 | 文档 | - |
+| crypto.go | 411 | 源码 | - |
+| dateword.go | 198 | 源码 | - |
+| fieldvalue.go | 305 | 源码 | - |
+| ids.go | 310 | 源码 | - |
+| images.go | 272 | 源码 | - |
+| json.go | 1882 | 源码 | - |
+| known.go | 587 | 源码 | - |
+| linkkey.go | 108 | 源码 | - |
+| lookalike.go | 126 | 源码 | - |
+| model.go | 1314 | 源码 | - |
+| more.go | 635 | 源码 | - |
+| phone.go | 276 | 源码 | - |
+| places.go | 39 | 源码 | - |
+| redact.go | 2579 | 源码 | Package redact keeps secrets on the machine. What the gateway sends a vendor ha… |
+| rulememo.go | 110 | 源码 | - |
+| rules.go | 147 | 源码 | - |
+| scrub.go | 328 | 源码 | - |
+| sent_file.go | 519 | 源码 | - |
+| shape.go | 585 | 源码 | - |
+| thingname.go | 342 | 源码 | - |
+| writer.go | 587 | 源码 | - |
+| zhdict.txt | 88 | 文档 | - |
+| zhname.go | 492 | 源码 | - |
+| 测试文件（92 个：actions_test.go、allowkept_test.go、allowwild_key_test.go …） | 12488 | 测试 | - |
+
+## 对外暴露的符号（50 个）
+
+- `BenchmarkMaskCryptoProse`
+- `BenchmarkMaskSignedSession` —— BenchmarkMaskSignedSession is BenchmarkMaskLongSession's Claude Code
+- `ModelKinds` —— ModelKinds is modelKinds, for the evaluation in package redact_test,
+- `Forget` —— Forget lets go of every value masked so far, so that what the
+- `Image` —— Image is an image a request carries in its JSON as base64, which
+- `Images` —— Images are the images body carries inline as base64, in body's order;
+- `WithImages` —— WithImages is body with each of imgs (from Images(body)) whose Type or
+- `ImageFormat` —— ImageFormat is the format of the image base64 data holds, by its first
+- `BenchmarkMaskLongSession` —— BenchmarkMaskLongSession is masking one turn of a ~66k-token session
+- `BenchmarkMaskLongSessionModel` —— BenchmarkMaskLongSessionModel is the same with a model on (one that
+- `Found` —— Found is a span the model found in a text: byte offsets, its label,
+- `Model` —— Model finds spans in each of texts, in order. It never fails: one that
+- `Category` —— Category is one kind of personal data the user turns on or off on its
+- `Categories` —— Categories are those of personal data the user can turn on or off, in
+- `BenchmarkNamesOnly`
+- `BenchmarkRestoreShapes`
+- `BenchmarkOutsideEscapesLarge`
+- `BenchmarkInStringsLarge`
+- `BenchmarkWordsAnyCaseLarge`
+- `Place` —— Place is a value Places found in a text: where it is (bytes Start to
+- `Places` —— Places are the values o would mask, warn of or block in text, with
+- `Drawn` —— Drawn is Places for text that goes to a vendor as a picture, with each
+- `Options` —— Options says what to mask.
+- `HasPlaceholder` —— HasPlaceholder says whether s holds text written as Mask writes a
+- `Rule` —— Rule is one the user added (Settings → Privacy) for a secret magpie's own
+- `RuleKind` —— RuleKind is kind as a placeholder can have it: upper case letters, digits
+- `KindName` —— KindName says k is written as a placeholder names a kind (API_KEY, a
+- `CheckRules` —— CheckRules tidies the user's rules (the kind as a placeholder has it,
+- `Scrubbed` —— Scrubbed is what a field or header named for a secret holds once scrubbed.
+- `SecretName` —— SecretName says a field or header called name holds a secret: a token,
+- `Scrub` —— Scrub takes the secrets Mask finds out of s.
+- `ScrubHeader` —— ScrubHeader is a header's value with its secrets taken out: all of it
+- `SecretHeader` —— SecretHeader says a header called name carries a credential, by the
+- `ScrubJSON` —— ScrubJSON is a body with its secrets taken out: a JSON one string by
+- `BenchmarkScrubCodexTurn` —— BenchmarkScrubCodexTurn is one Codex turn recorded: the request, its
+- `BenchmarkSentHeld` —— What the memo holds once a file of the texts sent is read: at a live
+- `BenchmarkSentWrite` —— A write of the file, once read: what every 5s of requests costs.
+- `SetSentPath` —— SetSentPath chooses where what was sent is remembered across restarts;
+- `FlushSent` —— FlushSent writes what is remembered of the texts sent, if anything
+- `BenchmarkFlushSent`
+- … 其余 10 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/claudeseal` ← `github.com/yetone/magpie/internal/claudeseal`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/net/publicsuffix`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gateway`
+- `internal/gui`
+- `internal/imgmask`
+- `internal/library`
+- `internal/libshare`
+- `internal/masking`
+- `internal/mcpauth`
+- `internal/otlp`
+- `internal/pii`
+- `internal/provider`
+- `internal/settings`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/redact` 是 magpie 的敏感信息脱敏引擎：发往厂商的请求里把密钥、个人信息和用户自定义词替换成稳定占位符，响应（含流式）再还原，让厂商看不到秘密而 agent 与用户看到真实内容。
+
+## 目录职责
+
+`redact.go`（2579 行）是主入口：`Options` 控制 `Secrets`（API key/私钥/token/连接串密码）、`Personal`（邮箱、电话、身份证、银行卡）、`Words`（用户自定义名字/代号/主机）及 `Rules`、`Kinds`、`Model` 等；占位符用键控哈希，同一值始终同一占位符（保证会话历史与缓存/思考签名稳定），值只驻留内存。`json.go`（1882 行）处理 JSON 请求体递归脱敏，`model.go`（1314 行）用本地模型识别更多片段，`known.go`/`more.go`/`shape.go`/`crypto.go` 处理已知值、别名、形态与加密。`fieldvalue.go`/`linkkey.go`/`ids.go`/`phone.go`/`zhname.go` 覆盖字段名、链接 key、ID、电话和中文姓名；`images.go`/`scrub.go`/`writer.go` 处理图片 base64、清洗与写出；`bip39english.txt`/`zhdict.txt` 是词表。92 个测试文件覆盖大量真实会话样本与 benchmark。
+
+## 上下游语义
+
+上游 `internal/pii`（个人信息识别）、`internal/claudeseal`、`internal/lazyre`、`internal/steady`、`internal/testenv`，另有 `golang.org/x/net/publicsuffix` 处理域名。下游极广：`internal/gateway`（请求脱敏/还原）、`internal/masking`、`internal/imgmask`、`internal/provider`、`internal/settings`（设置页隐私开关）、`internal/library`/`libshare`、`internal/mcpauth`/`otlp`、`internal/cli`/`gui`。
+
+## 阅读建议
+
+先读 `redact.go` 包注释和 `Options`，理解「占位符稳定、值只在内存」的核心约定；再看 `json.go` 的递归替换与 `known.go` 的已知值映射；改隐私开关配置看 `internal/settings` 的 `redact*` 字段和 `internal/settingsapi.Keys`。测试样本多，按具体场景找对应 `*_test.go` 更快。
+<!-- AI:END -->

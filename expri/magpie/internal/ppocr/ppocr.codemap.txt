@@ -1,0 +1,63 @@
+# 目录 codemap：internal/ppocr
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：14｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| kern*（4 个：kern_amd64.go、kern_amd64.s、kern_arm64.go …） | 142 | 源码 | - |
+| conv.go | 418 | 源码 | - |
+| gemm.go | 142 | 源码 | - |
+| ocr.go | 483 | 源码 | Package ppocr reads the text in an image with PaddleOCR's PP-OCR models, run he… |
+| onnx.go | 342 | 源码 | - |
+| ops.go | 824 | 源码 | - |
+| run.go | 362 | 源码 | - |
+| tensor.go | 78 | 源码 | - |
+| 测试文件（3 个：kern_test.go、ppocr_test.go、spans_test.go …） | 504 | 测试 | - |
+
+## 对外暴露的符号（7 个）
+
+- `Word` —— Word is a word read, with its box in the image's pixels.
+- `Reader` —— Reader reads text with a detection and a recognition model. It is safe
+- `New` —— New is a Reader of the detection and recognition models' ONNX files,
+- `MaxSide` —— MaxSide is the longest side an image is looked at for lines in: a
+- `ErrTooMuchText` —— ErrTooMuchText is an image whose lines would take more than recBudget
+- `Read` —— Read is img's lines, top to bottom, each a list of its words.
+- `Tensor` —— Tensor is a dense row-major array: float32 values, or int64 ones when
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/sys/cpu`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/imgmask`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+纯 Go 实现的离线 OCR（PaddleOCR 的 PP-OCR 模型 + 自写 ONNX 解释器），把图片里的文字按行、按词读出来并带上像素坐标；不依赖系统安装任何库，因此 Linux、Docker、Windows 上行为一致。这是 magpie 需要从截图里认字时（图像遮罩流程）的底层引擎。
+
+## 目录职责
+
+`ocr.go` 是门面与文件头注释所在：导出 `Word`（文本 + Box 像素框 + Space + Edges 字符边界）、`Reader`（检测 det 与识别 rec 两个 net，并发安全）、`New(det, rec, recYAML)`（从 ONNX 字节和推理配置的 character_dict 建 Reader）、`Read`（按行、自上而下返回每行词）、`MaxSide` 与 `ErrTooMuchText` 两个边界旋钮。`onnx.go`（342 行）与 `ops.go`（824 行）是自带的微型 ONNX 解释器与算子实现，`conv.go`（418 行）做卷积，`gemm.go` 做矩阵乘，`tensor.go` 定义 `Tensor`（行优先 dense 数组，float32 / int64 两种），`run.go`（362 行）串起推理流程。`kern_amd64.go` / `kern_amd64.s` / `kern_arm64.go` 等（合计约 142 行）是按 CPU 架构分派的汇编内核，只依赖 `golang.org/x/sys/cpu` 做特性探测。测试文件 kern/ppocr/spans 共约 504 行。本目录没有配置文件，模型的 ONNX 字节由调用方传入而不是从这里读文件。
+
+## 上下游语义
+
+本目录在 AUTO 段里没有项目内上游依赖——它是自足的叶子包，只碰标准库和 `golang.org/x/sys/cpu`。下游只有一个：`internal/imgmask`，它调用 `New` / `Read` 从图片里读出文字位置，用于判断哪些区域需要遮罩。这种「一对一被使用」说明 OCR 不是通用服务，而是专门为图像遮罩场景提供能力的引擎。
+
+## 阅读建议
+
+先看 `ocr.go` 文件头 6 行注释（det 找行框、rec 读行字、自带解释器三个要点），再顺着 `New` → `Read` 的调用链理解数据怎么流动；想深入推理实现再按 `onnx.go` → `run.go` → `ops.go` → `conv.go` → `gemm.go` → `tensor.go` 的顺序读，汇编内核只在关心性能时看。`spans_test.go` 是理解 Edges/Box 语义的好材料，改 OCR 输出格式前先读它。
+<!-- AI:END -->

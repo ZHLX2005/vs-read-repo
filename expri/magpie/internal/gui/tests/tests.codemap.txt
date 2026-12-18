@@ -1,0 +1,79 @@
+# 目录 codemap：internal/gui/tests
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：2351｜语言：js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| ink-align.cjs | 89 | 源码 | Shared by the icon-alignment guard (icon-text-align.test.cjs): every small glyp… |
+| ink-clip.cjs | 56 | 源码 | Shared by the label guard (label-ink.test.cjs): each line of words on a page wh… |
+| README.md | 3778 | 文档 | - |
+| agent-models-waits.cjs | 31 | 源码 | Each click appends its write to the open list's save queue. Wait through the la… |
+| app-pages.cjs | 174 | 源码 | Shared by the guards that walk the whole app (button-text-center, control-overl… |
+| btn-align.cjs | 103 | 源码 | Shared by the button guard (button-text-center.test.cjs): every control on a pa… |
+| card-cramp.cjs | 61 | 源码 | cardsTouching(root): every pair of cards under root drawn closer than 4px, edge… |
+| control-room.cjs | 82 | 源码 | Shared by the overlap guard (control-overlap.test.cjs): every control a pointer… |
+| form-align.cjs | 44 | 源码 | formRows: every label of a form grid that sits beside its control, with how far… |
+| model-sheet.cjs | 13 | 源码 | Model settings opens in a sheet of its own over the provider editor (modelsheet… |
+| reader.cjs | 474 | 源码 | The app deliberately undoes unsolicited scrollIntoView (including Playwright's … |
+| routing-group-source.cjs | 34 | 源码 | The real routing lookup/search functions, without a DOM or a live API. Counting… |
+| row-line.cjs | 47 | 源码 | rowsUndivided(root): every row of a list drawn right under another row of it wi… |
+| skills-win-fixture.cjs | 98 | 源码 | A Windows user's Library › Skills (YujunT46308 on X): a GitHub group of one kep… |
+| strings.cjs | 35 | 源码 | The window's words in each language, as the page has them: i18n.js's, and each … |
+| 测试文件（2336 个：about-log.test.cjs、about-notices.test.cjs、about-ram.test.cjs …） | 368703 | 测试 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- `internal/gui/tests` ← `./reader.cjs`、`./app-pages.cjs`、`./strings.cjs` 等 24 处
+- `internal/gui/tests/fixtures` ← `./fixtures/caller-keys.cjs`、`./fixtures/look-accents.json`、`./fixtures/look-wallpaper.json` 等 7 处
+- `internal/library/testdata` ← `../../library/testdata/rtk-gain-daily.json`
+
+外部依赖：
+- `/pageshare.js`
+- `node:assert/strict`
+- `node:child_process`
+- `node:crypto`
+- `node:events`
+- `node:fs`
+- `node:fs/promises`
+- `node:http`
+- `node:os`
+- `node:path`
+- `node:test`
+- `node:url`
+- `node:util`
+- `node:vm`
+- `node:zlib`
+- `playwright`
+- `playwright-core/lib/utilsBundle`
+- `playwright/lib/transform/babelBundle`
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gui/tests` 是 GUI 的浏览器回归测试套件：2300 多个 `*.test.cjs` 用 Playwright 在真实浏览器里逐页检查按钮、菜单、标签和布局。
+
+## 目录职责
+`README.md`（3700+ 行）按功能记录回归点与复现用户；`reader.cjs`、`app-pages.cjs`、`strings.cjs`、`routing-group-source.cjs` 等公共模块封装页面导航、多语言文案与无 DOM 的路由查询；`ink-align.cjs`、`btn-align.cjs`、`control-room.cjs`、`form-align.cjs`、`card-cramp.cjs`、`row-line.cjs` 是像素级视觉守卫（图标对齐、按钮文字居中、控件不重叠、卡片/行不挤压）；`agent-models-waits.cjs`、`model-sheet.cjs`、`skills-win-fixture.cjs` 处理异步保存、模型弹层与 Windows 技能页样例。环境变量 `MAGPIE_ASSETS`、`BROWSER`、`LANGS`、`WIDTHS`、`THEME`、`ARTIFACT_DIR` 控制运行范围与截图留存。
+
+## 上下游语义
+上游是本目录自己的公共 `.cjs` 模块、`internal/gui/tests/fixtures`（JSON 样例、caller-keys.cjs 等）以及 `internal/library/testdata` 的真实数据；外部依赖 `playwright`。没有 Go 代码引用它——它由 CI/维护者直接运行，消费的是 `internal/gui` 提供的页面，反过来守住 GUI 不回归。
+
+## 阅读建议
+先读 `README.md` 开头了解测试组织与环境变量，再按关注点挑一个 `*.test.cjs` 看它如何断言；像素守卫类测试要连同对应的 `*-align.cjs`/`*-room.cjs` 一起读。新增 UI 行为时优先在这里补一条回归测试。
+<!-- AI:END -->

@@ -1,0 +1,60 @@
+# 目录 codemap：internal/conptypair
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| embed_windows_amd64.go | 13 | 源码 | - |
+| embed_windows_arm64.go | 13 | 源码 | - |
+| pair.go | 149 | 源码 | Package conptypair is the ConPTY a Windows release carries for Windows builds b… |
+| 测试文件（2 个：bundled_windows_test.go、pair_test.go …） | 158 | 测试 | - |
+
+## 对外暴露的符号（8 个）
+
+- `Version` —— Version is the package's version: the one 3leg0ocat ran on Windows 10
+- `URL` —— URL is where the package is fetched, nuget.org's own.
+- `SHA512` —— SHA512 is the package's hash as nuget.org publishes it (its catalog
+- `File` —— File is one of the pair: its name, where the package holds it and its
+- `Files` —— Files are each architecture's pair.
+- `Bundled` —— Bundled is whether this build carries the pair.
+- `Ready` —— Ready writes the bundled pair under cache (cache/conpty/<Version>/<arch>)
+- `Check` —— Check is whether the file at path is the one pinned by sum.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+外部依赖：
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `build/conpty`
+- `internal/tuidrive`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/conptypair` 为 Windows 11 24H2（26100）之前的系统自带一份修好的 ConPTY（`conpty.dll` 与 `OpenConsole.exe`），解决 Windows 10 长粘贴丢括号标记与 1024 字节块、以及旧版 Windows 11 把跨读序列当文本等问题。它使用微软官方 NuGet 包，按架构嵌入二进制，属于平台兼容性补丁。
+
+## 目录职责
+
+`pair.go`（149 行）定义版本与校验：`Version = "1.25.260930003"` 是验证过可用的 Microsoft.Windows.Console.ConPTY NuGet 包版本，`URL` 指向 nuget.org，`SHA512` 是包级哈希；`File`/`Files` 描述两个架构各自的 `conpty.dll` 与 `OpenConsole.exe` 及 SHA-256；`Bundled` 表示当前构建是否带这对文件；`Ready(cache)` 把内嵌文件写到 `cache/conpty/<Version>/<arch>` 并再次校验；`Check` 校验单个文件。
+
+## 上下游语义
+
+没有项目内上游依赖（仅标准库与 `golang.org/x/sys/windows`）。下游是 `build/conpty`（构建脚本，拉取 NuGet 包并生成嵌入文件）和 `internal/tuidrive`（运行期调用 `Ready` 解压并加载这对 DLL）。没有 conptypair 构建标签的版本 `Bundled=false`，会退回系统 ConPTY；Windows 11 24H2 及以后也不需要它。它不影响其他系统。
+
+## 阅读建议
+
+先读 `pair.go` 包注释，里面清楚列出哪些 Windows 版本有什么缺陷、为什么使用微软官方 NuGet 包；再看 `File`/`Files` 与 `Ready`/`Check` 的校验链（包 SHA-512 → 单文件 SHA-256 → 运行时再校验）；最后看 `build/conpty` 如何生成 `embed_windows_*`。测试 `bundled_windows_test.go`、`pair_test.go` 覆盖了嵌入与校验，改版本号时需要同步哪些常量一看便知。
+<!-- AI:END -->

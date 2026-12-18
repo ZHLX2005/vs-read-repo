@@ -1,0 +1,51 @@
+# 目录 codemap：plugins/budget
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| budget.go | 49 | 源码 | Package budget holds each gateway key to the limits its owner set (#585): the t… |
+| 测试文件（1 个：budget_test.go …） | 98 | 测试 | - |
+
+## 对外暴露的符号（1 个）
+
+- `InUse` —— InUse counts the gateway keys held to a limit; caller-keys.json that
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/budget` ← `github.com/yetone/magpie/internal/budget`
+- `internal/gwbudget` ← `github.com/yetone/magpie/internal/gwbudget`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `plugins/all`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+网关 key 的限额插件：按 key 的拥有者设的 token 或估算成本上限（#585），超额就挡住，还有限额的 key 保持插件开启。
+
+## 目录职责
+
+`budget.go`（49 行）向 `pluginrt.Register` 交一个 `Manifest`：`ID:"budget"`、`Requires:["settings","gateway"]`、`Essential:true`、展示名 `Key limits`；`Apply` 在插件点（P3 budget point）挂上 `gwbudget.Limit(budget.Limiter{})`，并在 `OnDispose` 时撤销。`InUse` 数 `access.List()` 里设了 `Limits()` 的 key——读不出 `caller-keys.json` 就算「未知」，插件保持开启。限额点 fail-closed：有下限的 key 在限额器缺席时不会发出请求。已用量不由这里算，它是核心从 usage 记录里读的。
+
+## 上下游语义
+
+上游：`internal/pluginrt`（注册与生命周期）、`internal/gwbudget`（限额点）、`internal/budget`（`Limiter` 实现）、`internal/access`（key 列表）、`internal/testenv`。下游只有 `plugins/all`。注意它依赖 `settings` 与 `gateway` 两个插件点，关掉网关就没有限额可谈。
+
+## 阅读建议
+
+49 行加 `InUse` 全部读完；然后去 `internal/budget` 看 `Limiter` 如何判定、`internal/gwbudget` 看 fail-closed 怎么实现。设置页、`magpie keys` 与 `/v1/magpie/limit` 三处显示同一份用量，那是核心的 `usage` 记录，不在本插件里。
+<!-- AI:END -->

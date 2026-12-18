@@ -1,0 +1,52 @@
+# 目录 codemap：.agents
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 1 层｜文件数：2｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| resume | 7 | 其他 | - |
+| setup | 80 | 其他 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+这个目录**没有源码**，是 magpie 的附带材料（文档 / 资源 / 测试数据 / GitHub 模板），不是运行时代码。读它需要的是「它服务于谁」，而不是「它实现了什么」。
+
+## 目录职责
+
+- `.agents` / `.github`：给 AI agent 的仓库说明与 GitHub 协作模板（issue / PR / CI workflow）。
+- `docs` / `docs/screenshots` / `docs/subsystems`：产品文档、截图与子系统说明；`subsystems/` 是理解各子模块设计意图的入口。
+- `build/windows`、`build/darwin/AppIcon.icon`：Windows / macOS 打包用的图标与安装素材。
+- `native` / `native/privacy-filter/patches`：原生隐私过滤相关的补丁，和 Go 主程序不同层。
+- `plugins`：插件目录的汇总层，具体插件实现见 `plugins/*`。
+- `internal`、`internal/catalog/bundled`、`internal/gui/trayflap`、`internal/gui/traylinux`、`internal/omarchy/widget`：内部包里的静态数据、托盘适配层与桌面小组件，多数是资源或平台相关胶水。
+
+## 上下游语义
+
+这些目录大多是被代码**读取**而非被 import：CI 从 `.github/workflows` 读流水线定义；GUI 从 `internal/gui/tray*` 读托盘图标；`internal/catalog/bundled` 给 catalog 包提供内置目录数据。`testdata/` 类目录是被测试当 fixture 读的样本仓库/响应体，不参与构建产物。
+
+## 阅读建议
+
+先读 `docs/subsystems/` 了解设计意图，再看 `plugins/` 与 `internal` 的对应 codemap；`testdata` 只在调试某个具体测试时按名字进去看。不必通读截图与图标目录。
+<!-- AI:END -->

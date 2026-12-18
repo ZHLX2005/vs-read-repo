@@ -1,0 +1,46 @@
+# 目录 codemap：internal/gateway/testdata/qoder-1.1.82/interactive/projects/-Users-yetone-qsess-sb-ihome-proj
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 7 层｜文件数：1｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| c734a21d-abbe-4f8f-a1de-f4cbd3a407d2.jsonl | 31 | 其他 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+测试夹具目录：**不是源码**，而是 magpie 的测试在运行时读取的样本数据 —— 假仓库、假插件、假响应体、假会话记录。它们存在的唯一目的是让某个测试可复现。
+
+## 目录职责
+
+按来源分几种：`internal/plugin/testdata/github/raw/**` 是模拟 GitHub 上插件仓库的目录树（`market.json`、`host.js`、README 等），用来测插件发现与安装；`internal/gateway/testdata/**` 放网关协议样本（请求体、会话、compact 记录）；`internal/library/testdata/**` 是假的技能/库目录（agency-agents、ponytail、nowledge-codex 等）；`internal/skillscan/testdata/**` 是技能扫描的样本；`internal/agent/testdata/**` 是不同 agent CLI 的假安装目录。其余 `*/testdata/` 是该包专用的少量样本。
+
+## 上下游语义
+
+上游：这些目录**不 import 任何东西**，它们被对应包的 `*_test.go` 通过 `filepath` 读取。下游：被测试代码消费后生成断言；`internal/plugin/testdata` 尤其重要 —— `market.go`、`dist.go`、`installcache.go` 的测试都依赖这里的假插件树。改这些文件通常意味着某个测试场景在变，而不是产品行为在变。
+
+## 阅读建议
+
+定位方式：先看包含它的包（如 `internal/plugin/plugin.codemap.txt`）的 AI 段和该包 `*_test.go` 里对 `testdata` 的引用，再进具体 fixture。`internal/gateway/testdata/qoder-1.1.82/**` 层级很深，是真实会话存档，除非在调 Qoder 相关测试，否则不必深入。
+<!-- AI:END -->

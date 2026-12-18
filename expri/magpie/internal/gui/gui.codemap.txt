@@ -1,0 +1,248 @@
+# 目录 codemap：internal/gui
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：984｜语言：go/js
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| desktopscheme*（6 个：desktopscheme.go、desktopscheme_gtk3.go、desktopscheme_gtk3.h …） | 246 | 源码 | - |
+| terminal*（6 个：terminal_apps.go、terminal_apps_darwin.go、terminal_apps_darwin.m …） | 792 | 源码 | - |
+| clipboard*（4 个：clipboard.go、clipboard_gtk3.go、clipboard_gtk3.h …） | 328 | 源码 | - |
+| dev*（4 个：dev_handover_unix.go、dev_handover_windows.go、dev_off.go …） | 435 | 源码 | - |
+| group*（4 个：group_draft.go、group_savings.go、group_savings_proof.go …） | 1539 | 源码 | - |
+| instance*（4 个：instance_darwin.go、instance_other.go、instance_unix.go …） | 177 | 源码 | - |
+| lightweight*（4 个：lightweight.go、lightweight_darwin.go、lightweight_other.go …） | 811 | 源码 | - |
+| memory*（4 个：memory.go、memory_claudemem.go、memory_distill.go …） | 1039 | 源码 | - |
+| sessions*（4 个：sessions.go、sessions_codex.go、sessions_manage.go …） | 2517 | 源码 | - |
+| syshourcycle*（4 个：syshourcycle.go、syshourcycle_darwin.go、syshourcycle_other.go …） | 236 | 源码 | - |
+| titlebar*（4 个：titlebar_darwin.go、titlebar_gtk3.go、titlebar_gtk4.go …） | 492 | 源码 | - |
+| update*（4 个：update.go、update_beside.go、update_remote.go …） | 2095 | 源码 | - |
+| webviewmend*（4 个：webviewmend.go、webviewmend_app.go、webviewmend_other.go …） | 554 | 源码 | - |
+| efficiency.go | 57 | 源码 | - |
+| efficiency_other.go | 8 | 源码 | - |
+| efficiency_windows.go | 155 | 源码 | - |
+| elevated.go | 45 | 源码 | - |
+| elevated_other.go | 8 | 源码 | - |
+| elevated_windows.go | 114 | 源码 | - |
+| folder_linux.go | 13 | 源码 | - |
+| folder_other.go | 10 | 源码 | - |
+| folder_windows.go | 55 | 源码 | - |
+| fontdpi_gtk3.go | 18 | 源码 | - |
+| fontdpi_gtk3.h | 53 | 源码 | fontdpi_gtk3.h: the font DPI guard for GTK 3 builds, in C so that the native pr… |
+| fontdpi_other.go | 7 | 源码 | - |
+| glide.go | 124 | 源码 | - |
+| glide_darwin.go | 226 | 源码 | - |
+| glide_other.go | 30 | 源码 | - |
+| icon-1024.png | - | 资源 | - |
+| icon-256.png | - | 资源 | - |
+| icon-windows.ico | - | 资源 | - |
+| installdir.go | 126 | 源码 | - |
+| installdir_other.go | 7 | 源码 | - |
+| installdir_windows.go | 285 | 源码 | - |
+| library.go | 1674 | 源码 | - |
+| library_share.go | 146 | 源码 | - |
+| library_unused.go | 45 | 源码 | - |
+| noactivate_darwin.go | 20 | 源码 | - |
+| noactivate_other.go | 14 | 源码 | - |
+| noactivate_windows.go | 125 | 源码 | - |
+| remote.go | 335 | 源码 | - |
+| remote_agents.go | 91 | 源码 | - |
+| remote_app.go | 61 | 源码 | - |
+| reveal_darwin.go | 20 | 源码 | - |
+| reveal_linux.go | 16 | 源码 | - |
+| reveal_windows.go | 32 | 源码 | - |
+| scheme_linux.go | 126 | 源码 | - |
+| scheme_other.go | 10 | 源码 | - |
+| scheme_windows.go | 38 | 源码 | - |
+| screens.go | 11 | 源码 | - |
+| screens_other.go | 11 | 源码 | - |
+| screens_windows.go | 184 | 源码 | - |
+| trayimage_click_darwin.go | 16 | 源码 | - |
+| trayimage_darwin.go | 761 | 源码 | - |
+| trayimage_other.go | 21 | 源码 | - |
+| traynumber.go | 172 | 源码 | - |
+| traynumber_other.go | 9 | 源码 | - |
+| traynumber_windows.go | 37 | 源码 | - |
+| web.go | 882 | 源码 | - |
+| web_artifacts.go | 211 | 源码 | - |
+| … 其余 163 组 | | | |
+
+## 对外暴露的符号（82 个）
+
+- `RevealFolder`
+- `OpenFolder`
+- `Version` —— Version is the build's version string, shown in Settings.
+- `Windows` —— Windows is what the API needs from the host application.
+- `HidePanel`
+- `ShowMain`
+- `MainShown` —— MainShown says whether the window is up.
+- `Import` —— Import opens the window on an import link, for the user to confirm.
+- `Quit`
+- `OpenURL`
+- `Copy`
+- `ChooseFolder`
+- `FitPanel` —— FitPanel grows or shrinks the panel to its content and keeps it anchored
+- `SetTextSize` —— SetTextSize zooms both pages to percent, the Settings page's choice or a
+- `Run` —— Run starts the desktop app: a menu bar icon whose click drops down a compact
+- `AppPage` —— AppPage is where the app serves its page and its key, "" when it doesn't
+- `Open`
+- `ReadFile`
+- `Read`
+- `ReadAt`
+- `Seek`
+- `Stat`
+- `Close`
+- `ModTime`
+- `StopServing` —— StopServing is stopServing, for a signal Wails doesn't handle (SIGHUP:
+- `TintPanel`
+- `TintTitleBar`
+- `SetOnTop`
+- `FeedbackURL` —— FeedbackURL is the post on X where users reply with feedback; Settings ›
+- `WebGateway` —— WebGateway is `magpie web --gateway`'s.
+- `Glide` —— Glide is how the panel moves to a new height: over MS milliseconds on a
+- `ImportLink` —— ImportLink is the link among a launch's arguments, if any.
+- `MemoryFirst` —— MemoryFirst is how long after a backend starts memory is first kept; a
+- `KeepMemory` —— KeepMemory is keepMemory for `magpie serve`, which serves gw itself
+- `RoundTrip`
+- `ID`
+- `Supported`
+- `Installed`
+- `ManagesWeights`
+- `Generation`
+- … 其余 42 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal` ← `github.com/yetone/magpie/internal/sessions`
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/agentplug` ← `github.com/yetone/magpie/internal/agentplug`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/applog` ← `github.com/yetone/magpie/internal/applog`
+- `internal/artifact` ← `github.com/yetone/magpie/internal/artifact`
+- `internal/autostart` ← `github.com/yetone/magpie/internal/autostart`
+- `internal/backup` ← `github.com/yetone/magpie/internal/backup`
+- `internal/bark` ← `github.com/yetone/magpie/internal/bark`
+- `internal/browserext` ← `github.com/yetone/magpie/internal/browserext`
+- `internal/budget` ← `github.com/yetone/magpie/internal/budget`
+- `internal/capre` ← `github.com/yetone/magpie/internal/capre`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/ccswitchlink` ← `github.com/yetone/magpie/internal/ccswitchlink`
+- `internal/chatpush` ← `github.com/yetone/magpie/internal/chatpush`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/claudemem` ← `github.com/yetone/magpie/internal/claudemem`
+- `internal/clientapp` ← `github.com/yetone/magpie/internal/clientapp`
+- `internal/codexcat` ← `github.com/yetone/magpie/internal/codexcat`
+- `internal/codexrelay` ← `github.com/yetone/magpie/internal/codexrelay`
+- `internal/daemon` ← `github.com/yetone/magpie/internal/daemon`
+- `internal/davsync` ← `github.com/yetone/magpie/internal/davsync`
+- `internal/desktopdir` ← `github.com/yetone/magpie/internal/desktopdir`
+- `internal/desktopiso` ← `github.com/yetone/magpie/internal/desktopiso`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/egress` ← `github.com/yetone/magpie/internal/egress`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/fonts` ← `github.com/yetone/magpie/internal/fonts`
+- `internal/fx` ← `github.com/yetone/magpie/internal/fx`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/gatewaymode` ← `github.com/yetone/magpie/internal/gatewaymode`
+- `internal/ghtoken` ← `github.com/yetone/magpie/internal/ghtoken`
+- `internal/groupshare` ← `github.com/yetone/magpie/internal/groupshare`
+- `internal/gui/windowshape` ← `github.com/yetone/magpie/internal/gui/windowshape`
+- `internal/gwmw` ← `github.com/yetone/magpie/internal/gwmw`
+- `internal/handoff` ← `github.com/yetone/magpie/internal/handoff`
+- `internal/imgmask` ← `github.com/yetone/magpie/internal/imgmask`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/libshare` ← `github.com/yetone/magpie/internal/libshare`
+- `internal/masking` ← `github.com/yetone/magpie/internal/masking`
+- `internal/maskrec` ← `github.com/yetone/magpie/internal/maskrec`
+- `internal/mcpauth` ← `github.com/yetone/magpie/internal/mcpauth`
+- `internal/mcpauth/mcpauthtest` ← `github.com/yetone/magpie/internal/mcpauth/mcpauthtest`
+- `internal/memdistill` ← `github.com/yetone/magpie/internal/memdistill`
+- `internal/memembed` ← `github.com/yetone/magpie/internal/memembed`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+- `internal/middleware` ← `github.com/yetone/magpie/internal/middleware`
+- `internal/mtls` ← `github.com/yetone/magpie/internal/mtls`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/netproxy/sshtest` ← `github.com/yetone/magpie/internal/netproxy/sshtest`
+- `internal/notices` ← `github.com/yetone/magpie/internal/notices`
+- `internal/omarchy` ← `github.com/yetone/magpie/internal/omarchy`
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/pluginrt` ← `github.com/yetone/magpie/internal/pluginrt`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/profile` ← `github.com/yetone/magpie/internal/profile`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/ramuse` ← `github.com/yetone/magpie/internal/ramuse`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/rosetta` ← `github.com/yetone/magpie/internal/rosetta`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/settingsapi` ← `github.com/yetone/magpie/internal/settingsapi`
+- `internal/shortcut` ← `github.com/yetone/magpie/internal/shortcut`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/sqlitedb` ← `github.com/yetone/magpie/internal/sqlitedb`
+- `internal/stats` ← `github.com/yetone/magpie/internal/stats`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/tune` ← `github.com/yetone/magpie/internal/tune`
+- `internal/uilang` ← `github.com/yetone/magpie/internal/uilang`
+- `internal/uninstall` ← `github.com/yetone/magpie/internal/uninstall`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+- `internal/upstream` ← `github.com/yetone/magpie/internal/upstream`
+- `internal/usage` ← `github.com/yetone/magpie/internal/usage`
+- `internal/usageapi` ← `github.com/yetone/magpie/internal/usageapi`
+- `internal/webview2env` ← `github.com/yetone/magpie/internal/webview2env`
+- `internal/winarm` ← `github.com/yetone/magpie/internal/winarm`
+- `internal/zipzstd` ← `github.com/yetone/magpie/internal/zipzstd`
+- `plugins/all` ← `github.com/yetone/magpie/plugins/all`
+
+外部依赖：
+- `github.com/MoeForge/moejs`
+- `github.com/go-ole/go-ole`
+- `github.com/godbus/dbus/v5`
+- `github.com/godbus/dbus/v5/prop`
+- `github.com/klauspost/compress/gzhttp`
+- `github.com/klauspost/compress/gzip`
+- `github.com/tidwall/gjson`
+- `github.com/wailsapp/wails/v3/pkg/application`
+- `github.com/wailsapp/wails/v3/pkg/events`
+- `github.com/wailsapp/wails/v3/pkg/services/notifications`
+- `github.com/wailsapp/wails/v3/pkg/w32`
+- `golang.org/x/crypto/scrypt`
+- `golang.org/x/image/draw`
+- `golang.org/x/image/font`
+- `golang.org/x/image/font/gofont/gobold`
+- `golang.org/x/image/font/opentype`
+- `golang.org/x/image/math/fixed`
+- `golang.org/x/image/webp`
+- `golang.org/x/net/html`
+- `golang.org/x/sys/windows`
+- … 另有 1 个
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gui` 是 magpie 桌面应用的宿主层：用 Wails 起菜单栏/面板窗口，把 Web 页面、托盘、文件系统、设置与各子系统粘成用户看到的应用。
+
+## 目录职责
+近千个文件按主题成族：`web*.go` 托管页面与 API，`sessions*.go`/`memory*.go`/`group*.go`/`update*.go` 分别管会话、记忆、路由分组和升级，`library*.go` 接资料库，`terminal*.go`、`clipboard*.go`、`titlebar*.go`、`trayimage*`/`traynumber*` 处理各平台原生 UI（`_darwin`/`_windows`/`_gtk3` 等后缀分流）。导出符号里 `Run` 启动桌面应用，`ShowMain`/`HidePanel`/`FitPanel`/`Glide` 管窗口与动画，`SetTextSize`/`TintTitleBar`/`SetOnTop` 管外观，`Version`/`FeedbackURL`/`WebGateway` 是设置页要显示的信息。子目录 `windowshape`、`genpurposes`、`tests` 分别是 Mac 窗口测量、代码生成器和浏览器回归测试。
+
+## 上下游语义
+它是全仓最大的「汇聚点」：上游几乎引用所有 internal 子目录（gateway、provider、agent、settings、plugin、filememo、fonts、fx、ghtoken、groupshare、libshare、handoff、lastgood 等）与 Wails/moejs。下游只有 `internal/cli`——命令行解析完把控制权交给 `gui.Run`。换句话说，GUI 本身不实现业务，而是把所有能力以窗口、托盘和 Web API 的形式呈现出来。
+
+## 阅读建议
+先读导出符号里的 `Run` 与 `web.go` 看启动与页面托管，再按平台后缀挑与自己系统相关的文件；要找某个功能（如分享、记忆、升级）从对应文件族入手，再顺着 import 下钻到具体子系统。
+<!-- AI:END -->

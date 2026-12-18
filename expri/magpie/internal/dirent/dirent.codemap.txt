@@ -1,0 +1,73 @@
+# 目录 codemap：internal/dirent
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：17｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| stats*（5 个：stats.go、stats_bulk.go、stats_darwin.go …） | 793 | 源码 | - |
+| watch.go | 403 | 源码 | - |
+| watch_darwin.go | 118 | 源码 | - |
+| watch_other.go | 12 | 源码 | - |
+| dirent.go | 32 | 源码 | Package dirent decides whether an entry a reader lists is a folder to go into, … |
+| 测试文件（8 个：dirent_test.go、each_test.go、main_test.go …） | 830 | 测试 | - |
+
+## 对外暴露的符号（16 个）
+
+- `IsFolder` —— IsFolder is whether e, an entry listed in dir, is a folder to read into:
+- `Stat` —— Stat is what a folder's listing says of one entry: its kind (Mode's type
+- `ModTime` —— ModTime is Mod as a time, as os.Lstat's ModTime has it.
+- `ChangedDelta` —— ChangedDelta is how many whole seconds (rounded up) the filesystem's
+- `ChangedTime` —— ChangedTime is when the entry's contents or metadata last changed:
+- `Entry` —— Entry is one entry of a Listing.
+- `Listing` —— Listing is a folder's entries in name order. It is a slice, not a map:
+- `Get` —— Get is name's entry.
+- `Stats` —— Stats is each entry of dir in name order, as os.Lstat gives it, read in
+- `Each` —— Each gives f each entry of dir as Stats has it, in the order the
+- `Done` —— Done gives l, dir's listing, back for the next Stats of dir: whoever had
+- `Forget` —— Forget lets go of every listing kept for the next Stats, and the room
+- `Watch` —— Watch has dir and everything under it watched for changes, where the
+- `Mark` —— Mark is the point a WatchSince waits from: every change made before it.
+- `WatchSince` —— WatchSince is Watch, waiting only until every change made before mark
+- `Changed` —— Changed says something in each of dirs changed, as the system's word
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/sys/unix`
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/library`
+- `internal/memory`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/dirent` 是目录读取的底层基础设施：判断一个目录项是不是应该进入的文件夹（包括 symlink 与 Windows junction），并提供批量 stat 列表与文件系统变更监听，供会话、记忆、模型等扫描器使用。它不解释文件内容，只提供遍历与变更检测的原语，供上层扫描器按需组合，避免每个扫描器各自重复处理 junction 与监听平台差异。
+
+## 目录职责
+
+`dirent.go`（32 行）的 `IsFolder(dir, e)` 解决一个具体坑：`os.ReadDir` 把 symlink 报成 `ModeSymlink`、把 Windows junction 报成 `ModeIrregular`，都不会标 `IsDir()`，只按 `IsDir` 递归的读取器会漏掉指向另一块盘的目录（#2268）。`stats.go` 与 `stats_bulk.go`/`stats_darwin.go` 等 5 个文件（793 行）提供 `Stat`/`ModTime`/`ChangedDelta`/`ChangedTime`/`Listing`/`Get`/`Stats`/`Each`/`Done`/`Forget`，按名字序返回并缓存 stat 结果。
+
+## 上下游语义
+
+上游只有 `internal/testenv`（测试环境）。下游是 `internal/agent`、`internal/library`、`internal/memory`、`internal/provider`：它们扫描 Claude/Codex 的会话文件、技能目录、记忆文件与模型缓存，需要一致的哪些是文件夹和可靠的变更通知。`IsFolder` 只对当前项做 `os.Stat`，递归去重由调用方自己维护访问记录。
+
+## 阅读建议
+
+先读 `dirent.go` 全部，理解 symlink/junction 的处理边界与调用方自己防环的约定；再读 `stats.go` 的 `Stats`/`Each`/`Done`/`Forget`，注意缓存生命周期；最后读 `watch.go` 的 `Watch`/`WatchSince`/`Changed`，并按目标平台看对应实现。8 个测试文件覆盖目录项分类与变更通知，改遍历逻辑前先跑 `dirent_test.go`、`each_test.go`。
+<!-- AI:END -->

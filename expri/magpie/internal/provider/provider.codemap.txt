@@ -1,0 +1,219 @@
+# 目录 codemap：internal/provider
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：1466｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| codex*（35 个：codex_access_only.go、codex_app_crash.go、codex_app_out.go …） | 12671 | 源码 | - |
+| claude*（18 个：claude_auth.go、claude_code_catalog.go、claude_code_fetch.go …） | 5669 | 源码 | - |
+| remote*（16 个：remote_accounts.go、remote_agent_models.go、remote_allowance.go …） | 4243 | 源码 | - |
+| quota*（15 个：quota_accounts_off.go、quota_alert.go、quota_asked.go …） | 3125 | 源码 | - |
+| plugin*（14 个：plugin_accounts.go、plugin_action.go、plugin_checkin.go …） | 3243 | 源码 | - |
+| key*（13 个：key_access_key.go、key_allowance.go、key_balance_auth.go …） | 3903 | 源码 | - |
+| agy*（12 个：agy_acp.go、agy_asked.go、agy_auto.go …） | 3868 | 源码 | - |
+| account*（11 个：account.go、account_added.go、account_caps.go …） | 5391 | 源码 | - |
+| copilot*（10 个：copilot_accounts.go、copilot_auto.go、copilot_cli.go …） | 2096 | 源码 | - |
+| group*（10 个：group.go、group_classifiers.go、group_copy.go …） | 5298 | 源码 | - |
+| migrate*（10 个：migrate.go、migrate_antigravity.go、migrate_factory.go …） | 2487 | 源码 | - |
+| opencode*（10 个：opencode_account.go、opencode_client.go、opencode_console.go …） | 2746 | 源码 | - |
+| balance*（5 个：balance.go、balance_history.go、balance_probe.go …） | 3844 | 源码 | - |
+| signin*（5 个：signin.go、signin_alert.go、signin_hosts.go …） | 1988 | 源码 | - |
+| decide*（4 个：decide.go、decide_group.go、decide_names.go …） | 2567 | 源码 | - |
+| grok*（4 个：grok.go、grok_accounts.go、grok_install.go …） | 1092 | 源码 | - |
+| login*（4 个：login_export.go、login_import.go、login_off_until.go …） | 2161 | 源码 | - |
+| mistral*（4 个：mistral_plan.go、mistral_responses.go、mistral_signin.go …） | 803 | 源码 | - |
+| signins*（4 个：signins_carry.go、signins_except.go、signins_move.go …） | 1400 | 源码 | - |
+| antigravity_models.go | 294 | 源码 | - |
+| antigravity_original.go | 83 | 源码 | - |
+| antigravity_pool.go | 171 | 源码 | - |
+| chatgpt_api.go | 936 | 源码 | - |
+| chatgpt_app_twin.go | 302 | 源码 | - |
+| chatgpt_same_plan.go | 219 | 源码 | - |
+| checkin.go | 448 | 源码 | - |
+| checkin_all.go | 86 | 源码 | - |
+| checkin_budget.go | 30 | 源码 | - |
+| devin.go | 1009 | 源码 | - |
+| devin_accounts.go | 118 | 源码 | - |
+| devin_images.go | 188 | 源码 | - |
+| factory.go | 248 | 源码 | - |
+| factory_key.go | 117 | 源码 | - |
+| factory_usage.go | 112 | 源码 | - |
+| icon.go | 362 | 源码 | - |
+| icon_shrink.go | 326 | 源码 | - |
+| icon_small.go | 126 | 源码 | - |
+| import_agy.go | 85 | 源码 | - |
+| import_codex.go | 139 | 源码 | - |
+| import_opencode.go | 99 | 源码 | - |
+| install.go | 248 | 源码 | - |
+| install_other.go | 12 | 源码 | - |
+| install_windows.go | 26 | 源码 | - |
+| keep_login_as.go | 204 | 源码 | - |
+| keep_new_listed.go | 45 | 源码 | - |
+| keep_secrets.go | 69 | 源码 | - |
+| native_compaction.go | 51 | 源码 | - |
+| native_endpoints.go | 112 | 源码 | - |
+| native_fetch.go | 54 | 源码 | - |
+| ollama_context.go | 141 | 源码 | - |
+| ollama_decide.go | 75 | 源码 | - |
+| ollama_usage.go | 159 | 源码 | - |
+| provider.go | 3496 | 源码 | Package provider holds the model vendors magpie can reach: where each one lives… |
+| provider_off_until.go | 110 | 源码 | - |
+| provider_order.go | 189 | 源码 | - |
+| search_adopt.go | 201 | 源码 | - |
+| search_api.go | 711 | 源码 | - |
+| search_signin.go | 45 | 源码 | - |
+| window_held.go | 102 | 源码 | - |
+| window_holds.go | 222 | 源码 | - |
+| … 其余 205 组 | | | |
+
+## 对外暴露的符号（1902 个）
+
+- `Account` —— Account is the signed-in agent behind a provider.
+- `APIs` —— APIs lists the APIs model is served on, as the provider's last model
+- `ListedAPIs` —— ListedAPIs are the APIs model is served on as its vendor says, whatever
+- `Sign` —— Sign authenticates a request to the provider, refreshing what needs it.
+- `ListHeader` —— ListHeader is a header whose value is a comma-separated list the request
+- `MergeList` —— MergeList writes name in h as the items h has under it, in any case,
+- `Retries` —— Retries is whether the account can mend a refusal (Retry), so the
+- `Retry` —— Retry is whether a request (sent) the backend refused with status and
+- `Explain` —— Explain is the error a refusal is passed on as: msg, with what the
+- `Prepare` —— Prepare adjusts a request body the way the backend wants it.
+- `Exclusion` —— Exclusion is a sign-in magpie found but will not offer as a provider.
+- `Excluded` —— Excluded lists sign-ins magpie detects but leaves out: the accounts the
+- `AccountAddedOf` —— AccountAddedOf is the model ids the account or key ref of the provider
+- `SetAccountAdded` —— SetAccountAdded gives the account or key ref of the provider id the
+- `TakesUsageCap` —— TakesUsageCap says whether p has usage windows a cap can hold it at: a
+- `CapOK` —— CapOK says whether share is one a cap takes: MinCap to MaxCap, with one
+- `FormatCap` —— FormatCap is a share as it is written: "70", "99.9", never "70.0".
+- `AccountCap` —— AccountCap is the share (0.1–99.9) of its windows the account user of p
+- `AccountCapOf` —— AccountCapOf is AccountCap of the provider id, 0 when there is none.
+- `CapShares` —— CapShares are p's account caps and windows' own caps as shares, by
+- `KeyCapHeld` —— KeyCapHeld is how the key k of p is held at the usage cap set on it for
+- `KeyCapLeaves` —— KeyCapLeaves are the models on p's list that the usage cap holding
+- `KeyAccountOf` —— KeyAccountOf is the key of p with the id ref (KeyInfo.ID), and whether
+- `WindowCaps` —— WindowCaps is what holds an account at a share of its windows: its usage
+- `WindowCapID` —— WindowCapID is how a window is known to its cap: its name, trimmed, in
+- `Window` —— Window is the share the user set on the window id (WindowCapID) itself:
+- `Of` —— Of is the share at which the window named name holds the account, 0 for
+- `Holds` —— Holds says whether any window can hold the account before the vendor
+- `CapsOf` —— CapsOf is the caps of the account user of p: its usage cap
+- `AccountCapsOf` —— AccountCapsOf is CapsOf of the provider id.
+- `SetWindowCap` —— SetWindowCap sets the share of the window named window of the account ref
+- `SetWindowCaps` —— SetWindowCaps is SetWindowCap of several windows at once: a family's
+- `SetWindowAmount` —— SetWindowAmount caps the windows named windows of the account ref of the
+- `SetAccountCap` —— SetAccountCap caps the account ref of the subscription id at cap percent
+- `ParseCap` —— ParseCap reads a cap as the CLI takes it: "70", "70%", "99.9", or off
+- `CapHold` —— CapHold is how an account is held by its caps for a model: the share
+- `CapHeld` —— CapHeld says how an allowance, as last known, holds the account for
+- `CapHeldWithin` —— CapHeldWithin is CapHeld for a window less than points under its share
+- `NearCap` —— NearCap says whether an allowance, as last known, has some window
+- `WithCapped` —— WithCapped is m with Capped set on each window an account's usage cap
+- … 其余 1862 个见源码
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agentenv` ← `github.com/yetone/magpie/internal/agentenv`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/claudelock` ← `github.com/yetone/magpie/internal/claudelock`
+- `internal/claudetui` ← `github.com/yetone/magpie/internal/claudetui`
+- `internal/clientapp` ← `github.com/yetone/magpie/internal/clientapp`
+- `internal/codexcat` ← `github.com/yetone/magpie/internal/codexcat`
+- `internal/dayzone` ← `github.com/yetone/magpie/internal/dayzone`
+- `internal/dirent` ← `github.com/yetone/magpie/internal/dirent`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/fx` ← `github.com/yetone/magpie/internal/fx`
+- `internal/iconproxy` ← `github.com/yetone/magpie/internal/iconproxy`
+- `internal/lastgood` ← `github.com/yetone/magpie/internal/lastgood`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/mtls` ← `github.com/yetone/magpie/internal/mtls`
+- `internal/netguard` ← `github.com/yetone/magpie/internal/netguard`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+- `internal/plugin` ← `github.com/yetone/magpie/internal/plugin`
+- `internal/probelog` ← `github.com/yetone/magpie/internal/probelog`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/qoder` ← `github.com/yetone/magpie/internal/qoder`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/signinpage` ← `github.com/yetone/magpie/internal/signinpage`
+- `internal/sigv4` ← `github.com/yetone/magpie/internal/sigv4`
+- `internal/source` ← `github.com/yetone/magpie/internal/source`
+- `internal/sqlitedb` ← `github.com/yetone/magpie/internal/sqlitedb`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/termsafe` ← `github.com/yetone/magpie/internal/termsafe`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+- `internal/wslrun` ← `github.com/yetone/magpie/internal/wslrun`
+- `internal/zstdidle` ← `github.com/yetone/magpie/internal/zstdidle`
+
+外部依赖：
+- `github.com/dlclark/regexp2`
+- `github.com/klauspost/compress/zstd`
+- `github.com/tidwall/gjson`
+- `github.com/tidwall/jsonc`
+- `golang.org/x/image/draw`
+- `golang.org/x/image/webp`
+- `golang.org/x/net/publicsuffix`
+- `golang.org/x/sys/windows`
+- `golang.org/x/sys/windows/registry`
+- `golang.org/x/text/unicode/norm`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/access`
+- `internal/agent`
+- `internal/backup`
+- `internal/budget`
+- `internal/cli`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/groupshare`
+- `internal/gui`
+- `internal/library`
+- `internal/memdistill`
+- `internal/memory`
+- `internal/middleware`
+- `internal/profile`
+- `internal/routes`
+- `internal/settingsapi`
+- `internal/settingsmcp`
+- `internal/stats`
+- `internal/tui`
+- `internal/uninstall`
+- `internal/usage`
+- `internal/usageapi`
+- `plugins/groups`
+- `plugins/rotation`
+- `plugins/routing`
+- `plugins/search`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/provider` 是 magpie 的模型供应商中枢：登记所有可达的模型厂商、协议、API key 与登录态，决定哪些模型出现在 agent 的选择器里，并管理额度、账户与路由。
+
+## 目录职责
+
+`provider.go`（3496 行）是核心，定义 `Protocol`（`chat`/`responses`/`anthropic`/`gemini`）、`Provider`（ID、名称、Key、Icon、Preset 等）及 `Account`；密钥持久化在 `~/.config/magpie/providers.json`（0600），不读环境变量。目录内有成体系的子家族：`codex*`（35 文件）、`claude*`（18）、`remote*`（16）、`quota*`（15）、`plugin*`（14）、`key*`（13）、`agy*`（12）、`account*`（11）、`group*`（10）、`migrate*`（10）、`opencode*`（10），加上 `balance*`、`signin*`、`decide*`、`grok*`、`login*` 等，分别处理各厂商的登录、配额、限额窗口、余额探测、导入迁移、图标与搜索。导出符号多达 1902 个，含 `Sign`、`Retries`、`Retry`、`Prepare`、`Exclusion`、`CapShares`、`ParseCap`、`SetWindowCap` 等。
+
+## 上下游语义
+
+上游几乎贯穿全仓：从 `internal/agentenv`/`internal/appdir`/`internal/catalog` 取环境，从 `internal/claudecode`/`internal/codexcat`/`internal/mtls`/`internal/netproxy` 处理厂商协议与网络，从 `internal/settings`/`internal/steady`/`internal/lastgood` 读写配置，还用 `internal/beat`/`internal/fx`/`internal/iconproxy` 等辅助。下游是 `internal/gateway`（按供应商发请求）、`internal/routes`（排序路由池）、`internal/agent`/`internal/gui`/`internal/tui`、`internal/profile`/`internal/stats`/`internal/settingsapi`/`internal/settingsmcp`，以及各 `plugins/*`。
+
+## 阅读建议
+
+先读 `provider.go` 的包注释与 `Provider` 结构，理解「用户录入的厂商」这条主线；再按需要进入 `codex_*`/`claude_*`/`quota_*`/`key_*` 家族看具体流程；改路由先去 `internal/routes`，看设置页写入去 `internal/settingsapi`。文件极多，先靠 AUTO 段的文件分组和符号名定位，不要逐个通读。
+<!-- AI:END -->

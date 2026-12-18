@@ -1,0 +1,59 @@
+# 目录 codemap：internal/mailbox
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| mailbox.go | 449 | 源码 | Package mailbox is the channels agents on this computer write to each other in … |
+| 测试文件（1 个：mailbox_test.go …） | 258 | 测试 | - |
+
+## 对外暴露的符号（11 个）
+
+- `Dir` —— Dir is the folder the channels are kept in; a var for tests.
+- `Message` —— Message is one message in a channel.
+- `Channel` —— Channel is what list gives of one channel.
+- `Page` —— Page is a read's answer.
+- `ErrNoChannel` —— ErrNoChannel is the error a read of a channel that isn't there gives.
+- `Name` —— Name is a channel name as it is kept: lower case, without a leading #.
+- `List` —— List gives every channel, the one posted in last first.
+- `From` —— From is who m is from, as a line names it.
+- `Post` —— Post adds m to the channel, made if it isn't there, and gives it as
+- `Read` —— Read gives up to limit messages of the channel after the cursor since,
+- `Wait` —— Wait is Read from since, waiting up to d for a message when there is
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/filelock` ← `github.com/yetone/magpie/internal/filelock`
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/memdistill`、`internal/memembed` 与 `internal/memory` 构成 magpie 的长期记忆层：保存事实、按语义检索，并用模型定期蒸馏会话。
+
+## 目录职责
+
+`memory/memory.go` 定义 `Memory`、`Save`、`Edit`、`Forget` 等核心操作，`store.go` 负责持久化，`digest.go`/`publish` 生成注入 agent 的摘要，`search.go` 提供检索，`import.go`/`promote.go`/`tidy.go` 管理导入、提升与整理，另有 19 个测试文件。`memdistill/memdistill.go` 读取已结束的会话并让模型提炼记忆（`Run`、`Dream`、`Set`、`Undo`），`dream.go` 管理夜间整理，`mark.go` 标记自动化来源。`memembed/memembed.go` 实现按语义搜索（`On`、`Set`、`Keep`、`Index`、`Embed`），`vectors.go` 管理向量；模型下载到 `Root`，状态写在 `StatePath`。
+
+## 上下游语义
+
+上游 `internal/sessions` 提供会话数据，`internal/provider` 提供模型请求通道，`internal/access` 控制访问，`internal/filelock`/`internal/appdir`/`internal/lastgood` 负责文件持久化，`internal/usage` 计费，`memembed` 依赖 `pii/guard` 的嵌入模型。下游 `internal/gateway` 在请求时取用记忆，`internal/gui` 展示与管理；`backup`、`cli`、`library`、`davsync` 等也会读写记忆。
+
+## 阅读建议
+
+先读 `memory/memory.go` 的包注释与 `Memory`/`Save`，再读 `store.go` 理解落盘格式；接着看 `memdistill.go` 的 `Run` 与 `memembed.go` 的 `On`/`Keep`；`digest.go` 适合在理解注入 agent 的内容时再读。
+<!-- AI:END -->

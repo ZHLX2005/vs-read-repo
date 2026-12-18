@@ -1,0 +1,82 @@
+# 目录 codemap：internal/codexcat
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：35｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| bundled_embed.go | 14 | 源码 | - |
+| bundled_packed.go | 31 | 源码 | - |
+| codex_instructions.json | 20 | 配置 | - |
+| codex_prompt.md | 276 | 文档 | - |
+| codexcat.go | 2157 | 源码 | Package codexcat renders models the way Codex describes them: the entries of it… |
+| ownwindow.go | 87 | 源码 | - |
+| 测试文件（29 个：apart_test.go、audio_test.go、autoreview_test.go …） | 3154 | 测试 | - |
+
+## 对外暴露的符号（22 个）
+
+- `Prompt` —— Prompt is what Codex itself sends as the instructions of a model its
+- `Official` —— Official is the instructions official Codex sends for the OpenAI model
+- `DefaultEffort` —— DefaultEffort picks the middle of the road: "medium" or "high" when
+- `NewSessionEffort` —— NewSessionEffort is the effort a new Codex session starts at, as the
+- `ModelDefault` —— ModelDefault is the default_reasoning_level of a model of these levels
+- `TakesEffort` —— TakesEffort is the effort Codex takes for the model id when none is set:
+- `Catalog` —— Catalog renders models as a whole models.json, for the effort this
+- `CatalogAt` —— CatalogAt renders models as a whole models.json for a Codex that starts
+- `CatalogUsed` —— CatalogUsed is CatalogAt with the models Codex used, most recent first,
+- `CatalogUsedAudio` —— CatalogUsedAudio is CatalogUsed for Codexes that do (audio) or may not
+- `ChatGPTOwn` —— ChatGPTOwn reports whether slug is a ChatGPT account's own model in
+- `OwnSlug` —— OwnSlug is the slug of Codex's own model m is, when a ChatGPT account
+- `OwnIn` —— OwnIn is ChatGPTOwn for ms: a slug of theirs that is Codex's own model
+- `Entries` —— Entries renders models as models.json entries, ranked after the first
+- `EntriesAudio` —— EntriesAudio is Entries for a Codex that does (audio) or may not know
+- `EntriesAt` —— EntriesAt is Entries for a particular Codex home's default effort,
+- `AudioFrom` —— AudioFrom is the first Codex whose input_modalities takes "audio":
+- `TakesAudio` —— TakesAudio says a Codex of version v ("0.177.3", "0.177.0-alpha.2.1")
+- `ReadersTakeAudio` —— ReadersTakeAudio says whether every Codex that reads the catalogs magpie
+- `ReadersAudio` —— ReadersAudio is ReadersTakeAudio's answer, false when it is nil.
+- `OwnWindow` —— OwnWindow is the context window official Codex holds the OpenAI model
+- `Working` —— Working is where magpie has Codex compact a conversation on model id, of
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/catalog` ← `github.com/yetone/magpie/internal/catalog`
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/gateway`
+- `internal/gui`
+- `internal/provider`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/codexcat` 把 magpie 的模型目录渲染成 Codex 认识的 `models.json`：既用于 `model_catalog_json`，也用于 magpie 代替 ChatGPT 后端返回给 Codex 的模型列表，让 Codex 能显示正确的模型名、推理档位、上下文窗口和模态。一条坏条目会让 Codex 拒绝整份 catalog，所以格式要求很严格。
+
+## 目录职责
+
+`codexcat.go`（2157 行）是主体：`Prompt` 嵌入 `codex_prompt.md`，为没有官方条目的模型提供 Codex 要求的 base instructions；`Official` 取官方条目；`DefaultEffort`/`NewSessionEffort`/`ModelDefault`/`TakesEffort` 决定推理档位；`Catalog`/`CatalogAt`/`CatalogUsed`/`CatalogUsedAudio` 生成整份 `models.json`，`Entries`/`EntriesAt`/`EntriesAudio` 生成条目。
+
+## 上下游语义
+
+上游是 `internal/catalog`（模型、价格、窗口等元数据）、`internal/settings`（用户选择与覆盖）、`internal/appdir`、`internal/edit`、`internal/filememo`、`internal/lazyre`。下游是 `internal/agent`（写 Codex 配置）、`internal/gateway`（模型列表接口）、`internal/gui`（Codex 设置页）和 `internal/provider`。它输出的是 Codex 专属格式，任何字段名或默认值变化都可能让 Codex 拒绝整份 catalog。
+
+## 阅读建议
+
+先读 `codexcat.go` 包注释和 `Catalog`/`Entries`，理解一份合法 `models.json` 的最小要求（尤其 `base_instructions`/`instructions_template` 二选一）；再读努力档位与 `OwnWindow` 的规则；然后看 `bundled_*` 数据如何按版本提供官方默认值；最后用 29 个测试文件中的 `apart_test.go`、`audio_test.go` 验证版本分支。改渲染逻辑时优先复用 `catalog.Model`，不要在这里另造模型数据。
+<!-- AI:END -->

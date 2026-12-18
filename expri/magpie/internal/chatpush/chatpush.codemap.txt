@@ -1,0 +1,61 @@
+# 目录 codemap：internal/chatpush
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| chatpush.go | 458 | 源码 | Package chatpush sends an alert's words to a chat app beside Bark (gandli on X)… |
+| 测试文件（1 个：chatpush_test.go …） | 504 | 测试 | - |
+
+## 对外暴露的符号（14 个）
+
+- `TelegramAPI` —— TelegramAPI is the Bot API's server; a var for tests, here and in the
+- `PushoverAPI` —— PushoverAPI is Pushover's message API; a var for tests, as TelegramAPI.
+- `Telegram` —— Telegram is a bot's token, from @BotFather, and the chat it writes to: a
+- `On` —— On is whether there is a token and a chat to send to.
+- `Discord` —— Discord is a channel's webhook address, as its Integrations page copies it.
+- `Pushover` —— Pushover is an application's API token, from the app made on
+- `PushTelegram` —— PushTelegram sends title and body to t's chat as one plain-text message.
+- `PushDiscord` —— PushDiscord posts title and body to d's channel, as magpie, mentioning no
+- `PushPushover` —— PushPushover sends title and body to p's user as one plain-text message:
+- `DingTalk` —— DingTalk is a DingTalk group's custom robot (自定义机器人): its webhook
+- `PushDingTalk` —— PushDingTalk sends title and body to d's group as one text message. A
+- `ServerChan` —— ServerChan is a ServerChan (Server酱) SendKey: Turbo's SCT…, Server酱³'s
+- `ServerChanURL` —— ServerChanURL is where key's pushes go, as ServerChan's SDK picks it from
+- `PushServerChan` —— PushServerChan sends title and body with c's SendKey: the title (one
+
+## 上游依赖（本目录用到谁）
+
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/netproxy` ← `github.com/yetone/magpie/internal/netproxy`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/chatpush` 是 magpie 的聊天与推送适配层：把一条告警的标题和正文发到用户选择的聊天工具——Telegram 机器人、Discord 频道 webhook、Pushover、钉钉群自定义机器人或 ServerChan（Server酱）。每个渠道都是一次 JSON POST，token、webhook 和 SendKey 属于敏感信息，错误信息只带服务器回答，绝不泄露它们。
+
+## 目录职责
+
+`chatpush.go`（458 行）一个文件包含全部渠道：`Telegram`（BotFather 的 token + chat id，走 `sendMessage`）、`Discord`（频道 webhook）、`Pushover`（app token + user key）、`DingTalk`（自定义机器人 webhook 与加签 secret）、`ServerChan`（SendKey，兼容 Turbo 的 `SCT…` 与 Server酱³）。每类都有对应的 `PushTelegram`/`PushDiscord`/`PushPushover`/`PushDingTalk`/`PushServerChan`，`On()` 判断渠道是否配置完整。
+
+## 上下游语义
+
+上游是 `internal/lazyre`（懒加载正则，用于校验渠道配置）和 `internal/netproxy`（统一的代理与网络策略），说明所有推送都必须遵守 magpie 的联网设置。下游只有 `internal/gui`：设置页保存渠道配置，告警或通知触发时调用这里的 `Push*`。它不写任何本地状态，也不依赖 gateway，属于『配置在 GUI、执行发一条消息』的轻量外呼模块。
+
+## 阅读建议
+
+先读 `chatpush.go` 包注释，确认支持哪些渠道以及哪些字段属于敏感信息；再读 `On` 和各渠道结构体，理解配置形态；随后挑一个 `PushTelegram` 与 `PushDingTalk` 对照，前者最简单、后者带 HMAC 加签；最后看 `chatpush_test.go` 如何用 `TelegramAPI`/`PushoverAPI` 变量做桩。新增渠道时照现有模式补一个结构体、一个 `Push*` 和 `On` 分支即可。
+<!-- AI:END -->

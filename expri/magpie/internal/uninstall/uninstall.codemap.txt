@@ -1,0 +1,79 @@
+# 目录 codemap：internal/uninstall
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：9｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| system_linux.go | 62 | 源码 | - |
+| system_other.go | 11 | 源码 | - |
+| system_windows.go | 79 | 源码 | - |
+| detach_unix.go | 18 | 源码 | - |
+| detach_windows.go | 21 | 源码 | - |
+| uninstall.go | 402 | 源码 | Package uninstall takes magpie off this computer: `magpie uninstall` and Settin… |
+| 测试文件（3 个：main_test.go、profiles_windows_test.go、uninstall_test.go …） | 386 | 测试 | - |
+
+## 对外暴露的符号（13 个）
+
+- `Done` —— Done is one thing uninstalling did, or couldn't.
+- `Report` —— Report is what Run did.
+- `Failed` —— Failed says whether anything couldn't be done.
+- `Connected` —— Connected are the agents magpie is in now, which Run disconnects.
+- `Agents` —— Agents disconnects every agent magpie is in: the first half of
+- `System` —— System removes what magpie registered with the system: its background
+- `Folders` —— Folders are magpie's own folders Data removes, and the Library's folder
+- `Data` —— Data removes magpie's own files: settings, providers, sign-ins kept by
+- `Run` —— Run uninstalls magpie: agents, then the system, then its files. The
+- `KeepData` —— KeepData is Run without Data: every agent put back as it was and
+- `AfterExit` —— AfterExit waits for process pid to end, for up to wait, then removes
+- `DataAfterExit` —— DataAfterExit starts `magpie uninstall --data-after <this pid>`, which
+- `Says` —— Says is the report as lines, for the terminal and the app's log.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+- `internal/autostart` ← `github.com/yetone/magpie/internal/autostart`
+- `internal/claudecode` ← `github.com/yetone/magpie/internal/claudecode`
+- `internal/daemon` ← `github.com/yetone/magpie/internal/daemon`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/shortcut` ← `github.com/yetone/magpie/internal/shortcut`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+- `internal/update` ← `github.com/yetone/magpie/internal/update`
+
+外部依赖：
+- `golang.org/x/sys/windows/registry`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+卸载器：`magpie uninstall` 与设置页「卸载 magpie」走同一条路，先把自己改过的 agent 配置还原，再撤掉系统注册，最后删自己的文件。
+
+## 目录职责
+
+`uninstall.go`（402 行）是编排：`Run` 依次做 `Agents`（让每个接入的 agent 断开，改过的配置还原、用户后来手改的保留）、`System`（自启、快捷方式、注册表）、`Data`（设置、providers、登录态等自有文件）；`Done`/`Report`/`Says` 汇报每一步成败；`KeepData` 是只还原不删数据；`AfterExit`/`DataAfterExit` 处理「进程还在跑，退出后再删」（`--data-after <pid>`）。平台细节在 `system_linux.go`/`system_windows.go`/`system_other.go` 与 `detach_unix.go`/`detach_windows.go`。它会故意留下可执行文件本身，以及 Library 里仍被 agent 使用的 skills/servers。
+
+## 上下游语义
+
+上游是它要「撤销」的那些子系统：`internal/agent`、`internal/autostart`、`internal/shortcut`、`internal/claudecode`、`internal/daemon`、`internal/provider`、`internal/library`、`internal/pii`、`internal/appdir`、`internal/proc`，以及 `internal/update` 提供可执行文件位置。下游是 `internal/cli`（`magpie uninstall` 子命令）和 `internal/gui`（设置页按钮）。
+
+## 阅读建议
+
+先读 `uninstall.go` 包注释——开头那段真实事故解释了「为什么卸载必须先还原 agent 配置」；再跟 `Run` 的三步顺序读 `Agents`→`System`→`Data`；然后看 `AfterExit` 在 Windows 上如何绕开「程序不能删自己」；平台文件按需读。
+<!-- AI:END -->

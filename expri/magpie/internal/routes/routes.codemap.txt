@@ -1,0 +1,86 @@
+# 目录 codemap：internal/routes
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：17｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| fastest.go | 218 | 源码 | - |
+| peek.go | 24 | 源码 | - |
+| round.go | 118 | 源码 | - |
+| routes.go | 232 | 源码 | Package routes is the gateway's router strategy point (P3 of docs/subsystems/pl… |
+| strategies.go | 841 | 源码 | - |
+| 测试文件（12 个：cheapest_test.go、credits_test.go、drain_test.go …） | 1283 | 测试 | - |
+
+## 对外暴露的符号（33 个）
+
+- `RefTokens` —— RefTokens is the reply a seat's speed is weighed at: its first token,
+- `ProbeEvery` —— ProbeEvery: of a pool's requests with a seat measured and one not, or
+- `Probing` —— Probing says whether Fastest counted a request with seats toward its
+- `ProbeKept` —— ProbeKept takes back what a request counted toward pool's next probe,
+- `Fastest` —— Fastest orders a pool by speed lately, as above.
+- `Estimate` —— Estimate is the ms to a reply of RefTokens at ttft and tps; a tps of 0
+- `Peek` —— Peek is pool as a preview asks for its order (a group's editor showing
+- `Round` —— Round is which of keys pool's round picks now, each weighing its
+- `MoveRound` —— MoveRound charges pool's last pick to kept rather than picked, when
+- `Forget` —— Forget drops what pool's round, turn and drain hold, every pool's with none
+- `Seat` —— Seat is one route of a pool, as a strategy weighs it.
+- `Strategy` —— Strategy orders a pool.
+- `Register` —— Register serves routing by s until remove is called. Registering one
+- `Find` —— Find is the strategy serving routing: Smart for "", else the last one
+- `Served` —— Served says whether routing is served now.
+- `Apply` —— Apply is the order s gives seats, checked: an order that isn't a
+- `Smart` —— Smart is the default: of those with quota to spare, the one whose
+- `Ordered` —— Ordered tries a pool in its order: the first until it can't answer.
+- `Drained` —— Drained says key was refused for its quota or its credit: every pool
+- `Drain` —— Drain stays on one seat until it is used up, then goes on to the next
+- `PaceDrain` —— PaceDrain picks a seat as Pace does — the one with the most left per
+- `Rotate` —— Rotate starts each request one further along the pool.
+- `LeastUsed` —— LeastUsed puts a subscription, or a key that reads its own windows, by the
+- `Pace` —— Pace puts a subscription by what it has left of its week per hour until
+- `Weighted` —— Weighted spreads a pool's requests over its seats by each one's weight,
+- `First` —— First is the order of n with best first and the others after it in their
+- `FreeFirst` —— FreeFirst spends what costs nothing before what is paid for: the seats
+- `FreeExpiring` —— FreeExpiring spends free quota before paid, and of the free, what is
+- `FreeCheapest` —— FreeCheapest is FreeExpiring with the paid seats by price: the free
+- `Expires` —— Expires is when the soonest of what a seat has left is lost: the first
+- `Cheapest` —— Cheapest sends a request where its model costs least at the request's
+- `SmallFirst` —— SmallFirst sends a request to the member whose model has the smallest
+- `Builtin` —— Builtin are the routings besides Smart and their strategies, as
+
+## 上游依赖（本目录用到谁）
+
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/middleware`
+- `plugins/middleware`
+- `plugins/rotation`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/routes` 是网关的「路由策略点」：给一个路由池（供应商的账户/密钥，或分组各成员的出口）定义排序策略，Smart 为默认，其余由插件注册。
+
+## 目录职责
+
+`routes.go`（232 行）定义核心接口：`Seat` 是一个候选路由，携带 `Key`、是否订阅账户、额度使用量 `Used`、周预算余量标记 `WeekLow`、续期时间 `Soon`、失速时间 `Lapse`/`Lapsing`、速率 `Pace`、权重 `Weight`、是否休息/耗尽 `Resting`/`Spent` 等；`Strategy` 接口只负责给池排序。`strategies.go`（841 行）实现全部策略：`Smart`（默认，按余量与续期智能排）、`Ordered`、`Rotate`、`LeastUsed`、`Pace`、`Weighted`、`FreeFirst`/`FreeExpiring`/`FreeCheapest`、`Cheapest`、`SmallFirst`、`Drain`/`PaceDrain` 等；`Register`/`Find`/`Builtin` 让插件注册自定义策略并让供应商/分组按名取用。`fastest.go` 根据首 token 时间与 tps 估算速度（`Fastest`、`Estimate`、`RefTokens`、`ProbeEvery`），`round.go` 管轮询选择（`Round`/`MoveRound`），`peek.go` 给编辑页预览排序（`Peek`）。12 个测试覆盖各策略排序。
+
+## 上下游语义
+
+上游只有 `internal/provider`（拿账户/密钥的额度、窗口、权重等事实）；`Seat` 就是把 provider 的额度信息转成排序输入。下游 `internal/gateway`（真正发请求时取顺序）、`internal/middleware`、`plugins/middleware`、`plugins/rotation`（注册非默认策略）。包注释强调网关自己负责休息、亲和与故障转移，`Strategy` 只给顺序，不决定重试。
+
+## 阅读建议
+
+先读 `routes.go` 包注释和 `Seat` 的全部字段（这是与各额度特性对接的契约），再看 `Strategy`/`Register`/`Find` 的注册机制；然后挑 `Smart` 和 `Cheapest` 两个策略读实现，理解「默认」与「按成本」两种典型排序；`fastest.go` 单独看探测节奏。
+<!-- AI:END -->

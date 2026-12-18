@@ -1,0 +1,81 @@
+# 目录 codemap：internal/provider/testdata
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 3 层｜文件数：51｜语言：无
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| codex*（5 个：codex_automation_update_schema.json、codex_usage_business_usage_based.json、codex_usage_ent26_spend_limit.json …） | 560 | 配置 | - |
+| openrouter*（5 个：openrouter-models-anthropic-1.json、openrouter-models-anthropic-2.json、openrouter_endpoints.json …） | 403 | 配置 | - |
+| sub2api*（5 个：sub2api_usage_key_limits.json、sub2api_usage_key_limits_not_started.json、sub2api_usage_plan.json …） | 8 | 配置 | - |
+| opencode*（4 个：opencode-2.4.4-chat.json、opencode-2.4.4-credentials.json、opencode-go-models-2026-12-01.json …） | 553 | 配置 | - |
+| copilot-models-2026-01-09.json | 277 | 配置 | - |
+| copilot-models-2026-06-01.json | 315 | 配置 | - |
+| copilot-models-2026-08-01.json | 318 | 配置 | - |
+| llamacpp-decisions-models.json | 2 | 配置 | - |
+| llamacpp-server-1.1.1-models.json | 1 | 配置 | - |
+| llamacpp-systemone.json | 2 | 配置 | - |
+| antigravity-models-2026-10-20.json | 417 | 配置 | - |
+| antigravity-plugin-usage-935.json | 2 | 配置 | - |
+| factory_droid_0.240.0_models.txt | 10 | 文档 | Excerpts, byte for byte, of droid 0.240.0 (@factory/cli-darwin-arm64@0.240.0, b… |
+| factory_droid_0.241.1_gemini.txt | 14 | 文档 | Excerpts, byte for byte, of droid 0.241.1 (@factory/cli-darwin-arm64@0.241.1, b… |
+| kimi-booster-5721.json | 72 | 配置 | - |
+| kimi_code_catalog.json | 258 | 配置 | - |
+| models-dev-deepseek-2026-11-10.json | 218 | 配置 | - |
+| models_dev_opendesign.json | 1 | 配置 | - |
+| modelsdev-opencode-2026-12-01.json | 1 | 配置 | - |
+| modelsdev-opencode-2026-12-02.json | 1 | 配置 | - |
+| synthetic-models-7430.json | 29 | 配置 | - |
+| synthetic-models.json | 1 | 配置 | - |
+| vercel-decisions.json | 179 | 配置 | - |
+| vercel-models.json | 539 | 配置 | - |
+| zen_catalog.json | 1 | 配置 | - |
+| zen_public_models.json | 1 | 配置 | - |
+| agy-cli-0.1.115-usage.json | 185 | 配置 | - |
+| aiand-models.json | 1 | 配置 | - |
+| commandcode_models.json | 2 | 配置 | - |
+| cswap_0.29.0_export.json | 74 | 配置 | - |
+| endpoint_catalog.json | 229 | 配置 | - |
+| partners-2026-10-27.json | 1 | 配置 | - |
+| plan_region_catalogs.json | 1289 | 配置 | - |
+| together-models.json | 11 | 配置 | - |
+| xiaomi_catalog.json | 350 | 配置 | - |
+| zhipu_plan_catalog.json | 445 | 配置 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+测试夹具目录：**不是源码**，而是 magpie 的测试在运行时读取的样本数据 —— 假仓库、假插件、假响应体、假会话记录。它们存在的唯一目的是让某个测试可复现。
+
+## 目录职责
+
+按来源分几种：`internal/plugin/testdata/github/raw/**` 是模拟 GitHub 上插件仓库的目录树（`market.json`、`host.js`、README 等），用来测插件发现与安装；`internal/gateway/testdata/**` 放网关协议样本（请求体、会话、compact 记录）；`internal/library/testdata/**` 是假的技能/库目录（agency-agents、ponytail、nowledge-codex 等）；`internal/skillscan/testdata/**` 是技能扫描的样本；`internal/agent/testdata/**` 是不同 agent CLI 的假安装目录。其余 `*/testdata/` 是该包专用的少量样本。
+
+## 上下游语义
+
+上游：这些目录**不 import 任何东西**，它们被对应包的 `*_test.go` 通过 `filepath` 读取。下游：被测试代码消费后生成断言；`internal/plugin/testdata` 尤其重要 —— `market.go`、`dist.go`、`installcache.go` 的测试都依赖这里的假插件树。改这些文件通常意味着某个测试场景在变，而不是产品行为在变。
+
+## 阅读建议
+
+定位方式：先看包含它的包（如 `internal/plugin/plugin.codemap.txt`）的 AI 段和该包 `*_test.go` 里对 `testdata` 的引用，再进具体 fixture。`internal/gateway/testdata/qoder-1.1.82/**` 层级很深，是真实会话存档，除非在调 Qoder 相关测试，否则不必深入。
+<!-- AI:END -->

@@ -1,0 +1,49 @@
+# 目录 codemap：internal/gatewaymode
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| gatewaymode.go | 100 | 源码 | Package gatewaymode decides whether magpie's own pages show a gateway for other… |
+| 测试文件（2 个：gatewaymode_test.go、main_test.go …） | 80 | 测试 | - |
+
+## 对外暴露的符号（3 个）
+
+- `Decide` —— Decide says whether it is in gateway mode, and why: "on" or "off"
+- `AgentsHere` —— AgentsHere says whether an agent is found on this computer, stopping at
+- `ContainerApp` —— ContainerApp says, asked once (a process doesn't move into or out of a
+
+## 上游依赖（本目录用到谁）
+
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/tui`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/gatewaymode` 统一回答一个问题：magpie 自己的页面应该展示「给本机 agent 用」还是「给其他电脑的 agent 用的网关」。
+
+## 目录职责
+`gatewaymode.go` 导出 `Decide`：按优先级返回 on/off（来自 `settings.GatewayMode`）、flag（命令行 `--gateway`）、container、no-agents 或空串，并说明原因；`ContainerApp` 判断 magpie 是否作为容器里的主应用运行（此时即便装着只用于登录的 CLI 也算网关），`AgentsHere` 查本机是否有 agent。慢判断按需、按序调用——设置项优先，容器次之，最后才找 agent。两个测试文件验证各分支与优先级。
+
+## 上下游语义
+上游 `internal/settings` 提供用户的显式选择（最高优先级），`internal/agent` / `internal/gateway` 提供本机 agent 与网关状态，`internal/testenv` 支撑测试。下游 `internal/gui` 与 `internal/tui` 都问同一个函数，保证 `magpie web` 的浏览器页和终端页给出一致答案，避免两个入口对「现在是不是网关模式」判断不一致。
+
+## 阅读建议
+先读 `gatewaymode.go` 头部与 `Decide` 的 switch，注意 container 与 no-agents 的惰性与顺序；要改行为时同时看 GUI 与 TUI 两处调用，确保展示逻辑跟着同一判断走。
+<!-- AI:END -->

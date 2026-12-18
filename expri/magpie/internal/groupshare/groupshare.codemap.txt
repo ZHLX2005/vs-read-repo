@@ -1,0 +1,74 @@
+# 目录 codemap：internal/groupshare
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| groupshare.go | 730 | 源码 | Package groupshare shares routing groups on usemagpie.ai (site/groups.js; docs/… |
+| 测试文件（1 个：groupshare_test.go …） | 456 | 测试 | - |
+
+## 对外暴露的符号（26 个）
+
+- `Site` —— Site is where groups are shared. MAGPIE_SHARE_SITE moves it, as it
+- `ErrOff` —— ErrOff is sharing with no site to share on (a test that named none).
+- `ErrGone` —— ErrGone is a shared group usemagpie.ai doesn't have: taken down by its
+- `Meta` —— Meta is what the user says of a group they share.
+- `Mine` —— Mine is a group the user shared, by its id here.
+- `From` —— From is the shared group a group here was imported from.
+- `Retired` —— Retired is a link a group shared before it was removed: kept, with its
+- `Shared` —— Shared is each group the user shared, by its id here, with no token:
+- `Sources` —— Sources are the shared groups the groups here came from, by id here.
+- `Publish` —— Publish shares group gid on usemagpie.ai as provider.PublicGroup has
+- `Unpublish` —— Unpublish takes group gid's shared link down; one not shared, or taken
+- `RetiredLink` —— RetiredLink is the link a removed group was shared at, by the link or
+- `Page` —— Page is a shared group as usemagpie.ai has it.
+- `Fetch` —— Fetch is shared group id.
+- `Card` —— Card is a group in the gallery.
+- `Gallery` —— Gallery is a page of the groups shared publicly.
+- `List` —— List is a page of the gallery: sort "top" (most used), "hot" (most
+- `Imported` —— Imported records that group gid here was imported from page, for
+- `PassOver` —— PassOver has the user not told of version of group gid's source again.
+- `Update` —— Update is a newer version of the shared group a group here came from.
+- `Updates` —— Updates are the groups here whose source has a version newer than the
+- `Like` —— Like likes shared group id, or unlikes it, from install (this
+- `Liked` —— Liked are the shared groups liked here.
+- `Report` —— Report tells usemagpie.ai the shared groups imported here that are
+- `ValidID` —— ValidID reports whether id is a shared group's id on usemagpie.ai.
+- `LinkID` —— LinkID is the shared group's id in text: a link to its page
+
+## 上游依赖（本目录用到谁）
+
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/provider` ← `github.com/yetone/magpie/internal/provider`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/gui`
+- `internal/stats`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/groupshare` 把网关的路由分组分享到 usemagpie.ai：生成任何人可打开的链接、公开分组市场，并跟踪导入分组的作者更新版本。
+
+## 目录职责
+`groupshare.go`（730 行）围绕 `provider.PublicGroup` 做脱敏导出（不含密钥、账号、用户自建 provider 的目录与名字），用户确认后才分享；`Site` 是分享站点（`MAGPIE_SHARE_SITE` 可改，测试用），`ErrOff`/`ErrGone` 表示未配置站点/分享已下架，`Publish`/`Unpublish`/`Renamed` 管发布的链接与更新令牌，`Market`/`List`/`Card`/`Fetch` 拉公开市场，`Import`/`Imported`/`Retired` 记录导入来源与下架链接，`Report` 只上报导入分组的 id。状态存于仅用户可读的 `shared-groups.json`（含更新/删除令牌，站点只存哈希）。
+
+## 上下游语义
+上游 `internal/provider` 提供可安全公开的 `PublicGroup`，`internal/edit` 提供用户编辑/确认流程，`internal/lazyre` 解析链接，`internal/settings` 提供站点与身份配置，`internal/testenv` 隔离测试目录。下游 `internal/gui`（分享入口与市场页）和 `internal/stats` 使用它；分享是用户主动行为，只有导入 id 会随统计自动上报。
+
+## 阅读建议
+先读 `groupshare.go` 头部「什么会被发出去、什么不会」与 `shared-groups.json` 的说明，再读 `Public`→`Publish`→`Market`/`Import` 的链路；令牌只留本地这一点是安全边界，改动持久化格式要格外小心。
+<!-- AI:END -->

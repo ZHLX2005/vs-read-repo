@@ -1,0 +1,48 @@
+# 目录 codemap：build/icon
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：3｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| magpie-small.svg | - | 资源 | - |
+| magpie.svg | - | 资源 | - |
+| gen.go | 726 | 源码 | - |
+
+## 对外暴露的符号（0 个）
+
+（没有解析到导出符号）
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- （项目内没有其他目录引用它；可能是入口、脚本或被外部调用）
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+macOS 打包资源与全平台图标生成：`darwin` 存放 `.app` 的 plist、entitlements、图标和 Go 运行时内存覆盖脚本，`icon` 用一份 SVG 母版生成托盘、窗口与安装包需要的各类 PNG/ICO，二者都属于“出包资产”而不是运行时依赖。
+
+## 目录职责
+
+`darwin/` 里 `Info.plist` 由 `Makefile` 的 `app` 目标注入版本，`magpie.entitlements` 决定签名权限，`Assets.car`/`magpie.icns` 是编译后的图标资源；`footprint-overlay.sh` 改写 Go 的 `runtime/mem_darwin.go`，把 `madvise(MADV_FREE_REUSABLE)` 换成 `mmap(MAP_FIXED)`，让释放的堆页立刻从 macOS 27 的 phys_footprint 消失（约 69MB），输出供 `-overlay` 使用的 JSON；两个 `*_test.go` 守住这两处约定。`icon/gen.go`（`//go:build ignore`）读取 `magpie.svg`/`magpie-small.svg`，提供 `tray`、`tray-flap`、`tray-linux`、`app`、`win`、`win-ico`、`glyph` 等模式，`make icons` 生成全套图标。
+
+## 上下游语义
+
+两者都不被 Go 代码 import。`darwin` 的资源被根 `Makefile` 的 `app`/`release` 目标消费（复制进 `magpie.app/Contents/Resources`），`footprint-overlay.sh` 由每个非测试构建通过 `OVERLAY` 变量执行；`icon/gen.go` 的输出写入 `internal/gui/`、`build/windows/` 和 `build/darwin/`，属于资产源头。下游是打包脚本与 GUI 资源目录，而不是运行时。
+
+## 阅读建议
+
+要做图标或换品牌，先看 `icon/gen.go` 顶部 18 行——它说明所有图形都从同一只 44 单位网格上的喜鹊派生，`tray` 与 `app` 的区别只在尺寸和细节；再按 `make icons` 的调用顺序理解各模式。要看 macOS 打包，先读 `darwin/footprint-overlay.sh` 的注释，再看 `Makefile` 的 `app` 目标如何拼装 `.app`。
+<!-- AI:END -->

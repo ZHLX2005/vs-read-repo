@@ -1,0 +1,75 @@
+# 目录 codemap：internal/lastgood
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：4｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| lastgood.go | 334 | 源码 | Package lastgood keeps the last good generation of magpie's own state files (ac… |
+| 测试文件（3 个：edited_test.go、lastgood_test.go、main_test.go …） | 295 | 测试 | - |
+
+## 对外暴露的符号（20 个）
+
+- `Valid` —— Valid is whether b is a good copy of a file's contents.
+- `JSON` —— JSON is a file that holds one JSON value: a file of zero bytes, empty or
+- `Bak` —— Bak is where path's last good generation is kept.
+- `ErrUnreadable` —— ErrUnreadable is a file that is there but neither it nor its .bak is
+- `UnreadableError` —— UnreadableError says which file, and why it didn't read.
+- `Error`
+- `Unwrap`
+- `Read` —— Read gives path's contents when they are valid. A file there that isn't
+- `Fallback` —— Fallback is Read for a caller that read path itself and found bad (its
+- `Keep` —— Keep is called before path is replaced, under the lock its writer
+- `ErrEdited` —— ErrEdited is a file the user edits by hand that is there, not empty
+- `EditedError` —— EditedError says which file, and why it doesn't parse.
+- `KeepEdited` —— KeepEdited is Keep for a file people edit by hand (providers.json,
+- `Edited` —— Edited is whether b, a file's contents that aren't valid, are someone's
+- `KeepUnparsed` —— KeepUnparsed is called before path is written over, by a writer whose
+- `KeepBad` —— KeepBad copies b, path's contents that aren't valid, aside as
+- `Note` —— A Note is one file read back from its last good generation.
+- `Noted` —— Noted records a recovery another process made (the plugin host's of
+- `Recovered` —— Recovered are the files read back from their last good generation since
+- `Reset` —— Reset forgets the notes; for tests.
+
+## 上游依赖（本目录用到谁）
+
+- `internal/steady` ← `github.com/yetone/magpie/internal/steady`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/agent`
+- `internal/backup`
+- `internal/davsync`
+- `internal/gateway`
+- `internal/gui`
+- `internal/mcpauth`
+- `internal/memdistill`
+- `internal/memory`
+- `internal/plugin`
+- `internal/profile`
+- `internal/provider`
+- `internal/settings`
+- `internal/usage`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/lastgood` 给 magpie 自己的状态文件做「最后一份好版本」备份：文件损坏时读回 `.bak`，而不是把损坏当成空配置。
+
+## 目录职责
+`lastgood.go`（334 行）的起因是一台 Windows 机器写入中断后 `logins.json`/`plugin-auth.json` 满长度全零（#1505），magpie 读不到账号且下一次写入会把损坏固化。这里 `Valid` 判断内容是否完好，`Keep` 在替换前把有效旧文件留成 `<file>.bak`，`KeepBad`/`KeepUnparsed` 把无效内容另存为 `<file>.bad-<time>`；`Read` 在文件无效时回退到 `.bak`，`Fallback` 供已自己读过文件的调用方，`ErrUnreadable`/`UnreadableError` 描述两份都读不了的情况；针对用户手改的文件还有 `Edited`/`ErrEdited`/`KeepEdited`（如 providers.json）；`Note`/`Noted`/`Recovered`/`Reset` 记录恢复事件供 GUI 与日志使用，`Bak` 给出备份路径。
+
+## 上下游语义
+上游 `internal/steady`（稳定写入节奏）与 `internal/testenv`。下游极广：`internal/settings`、`internal/provider`、`internal/plugin`、`internal/agent`、`internal/backup`、`internal/davsync`、`internal/gateway`、`internal/gui`、`internal/memory`、`internal/usage` 等所有会写 JSON 状态文件的地方，都用它在写入前留底、读取时兜底，避免一次崩溃把登录态清零。
+
+## 阅读建议
+先读 `lastgood.go` 头部（#1505 的事故经过），再读 `Keep`/`Read`/`Fallback` 与 `KeepEdited` 的区别；改备份命名或恢复语义前先看 `edited_test.go` 与 `lastgood_test.go`，它们覆盖手写文件与损坏文件两条路径。
+<!-- AI:END -->

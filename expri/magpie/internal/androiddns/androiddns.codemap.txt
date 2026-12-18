@@ -1,0 +1,56 @@
+# 目录 codemap：internal/androiddns
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| install_linux.go | 52 | 源码 | - |
+| install_other.go | 8 | 源码 | - |
+| androiddns.go | 127 | 源码 | Package androiddns makes Go's own resolver work on Android, which has no /etc/r… |
+| netd.go | 261 | 源码 | - |
+| 测试文件（1 个：androiddns_test.go …） | 424 | 测试 | - |
+
+## 对外暴露的符号（4 个）
+
+- `Servers` —— Servers is the name servers of the first of paths that names one, in the
+- `Dial` —— Dial is a net.Resolver.Dial that answers a query Go aimed at one of its
+- `Install` —— Install points net's resolver at what Android resolves with, when Go's
+- `NetdSocket` —— NetdSocket is where Android's netd takes lookups: bionic's getaddrinfo
+
+## 上游依赖（本目录用到谁）
+
+- `internal/appdir` ← `github.com/yetone/magpie/internal/appdir`
+
+外部依赖：
+- `golang.org/x/net/dns/dnsmessage`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+Android/Termux 上的 DNS 兜底：让无 cgo 构建的 Go 解析器通过 Android 的 netd 查询域名，而不是去问不存在的 `127.0.0.1:53`；它只影响 Android 构建，但解决的是 Termux 里所有域名解析都失败的关键问题。
+
+## 目录职责
+
+`androiddns.go` 的 `Install()` 把 `net.DefaultResolver.Dial` 指向本包的 `Dial`；`Servers()` 从 Termux 的 `resolv.conf` 读取 nameserver；`netd.go` 实现与 `dnsproxyd` 的二进制协议（与 bionic 的 `getaddrinfo` 同款），`NetdSocket` 给出 socket 位置；`install_linux.go` 在 Linux/Android 上启用，`install_other.go` 是空实现。`androiddns_test.go`（424 行）覆盖解析、服务器读取与安装逻辑。
+
+## 上下游语义
+
+上游是 `internal/appdir`（定位 Termux 前缀等目录）与 `golang.org/x/net/dns/dnsmessage`（DNS 报文编解码）。下游只有 `internal/cli`——在支持 Android 的构建里由 CLI 启动时调用 `Install`，其余平台走空实现。它不参与 Windows/macOS/Linux 桌面的请求路径，属于平台专用补丁，因此阅读时可以完全孤立地看。
+
+## 阅读建议
+
+先读包注释（#2872 的背景：Termux 里所有域名解析都 connection refused），再看 `Install` 与 `Dial` 如何只拦截发往 `127.0.0.1:53`/`[::1]:53` 的查询；`netd.go` 的报文格式对照 bionic 源码看会更清楚。非 Android 平台无需细读，只需知道 `install_other.go` 保证了编译不受影响。
+<!-- AI:END -->

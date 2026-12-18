@@ -1,0 +1,109 @@
+# 目录 codemap：internal/lazyre
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| lazyre.go | 125 | 源码 | Package lazyre holds a regular expression that is compiled the first time it is… |
+| 测试文件（1 个：lazyre_test.go …） | 48 | 测试 | - |
+
+## 对外暴露的符号（37 个）
+
+- `RE` —— RE is a regexp compiled on first use. Safe for concurrent use.
+- `New` —— New returns an RE for src. It does not compile it.
+- `Of` —— Of wraps an expression already compiled, for a field that holds both
+- `MustAll` —— MustAll compiles every RE made so far and returns how many there are,
+- `Regexp` —— Regexp returns the compiled expression, compiling it the first time.
+- `String`
+- `MatchString`
+- `Match`
+- `NumSubexp`
+- `SubexpNames`
+- `SubexpIndex`
+- `LiteralPrefix`
+- `Find`
+- `FindIndex`
+- `FindSubmatch`
+- `FindSubmatchIndex`
+- `FindString`
+- `FindStringIndex`
+- `FindStringSubmatch`
+- `FindStringSubmatchIndex`
+- `FindAll`
+- `FindAllIndex`
+- `FindAllSubmatch`
+- `FindAllSubmatchIndex`
+- `FindAllString`
+- `FindAllStringIndex`
+- `FindAllStringSubmatch`
+- `FindAllStringSubmatchIndex`
+- `ReplaceAll`
+- `ReplaceAllLiteral`
+- `ReplaceAllFunc`
+- `ReplaceAllString`
+- `ReplaceAllLiteralString`
+- `ReplaceAllStringFunc`
+- `Split`
+- `Expand`
+- `ExpandString`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- ``
+- `build/chatpack`
+- `internal/agent`
+- `internal/agentplug`
+- `internal/applog`
+- `internal/artifact`
+- `internal/autostart`
+- `internal/backup`
+- `internal/catalog`
+- `internal/chatpush`
+- `internal/claudecode`
+- `internal/claudetui`
+- `internal/cli`
+- `internal/clientapp`
+- `internal/coderun`
+- `internal/codexcat`
+- `internal/daemon`
+- `internal/davsync`
+- `internal/desktopiso`
+- `internal/edit`
+- `internal/fasttools`
+- `internal/gateway`
+- `internal/groupshare`
+- `internal/gui`
+- `internal/imagemcp`
+- `internal/library`
+- `internal/libshare`
+- `internal/middleware`
+- `internal/pii`
+- `internal/plugin`
+- … 另有 12 个
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/lazyre` 提供「第一次用到才编译」的正则表达式包装：大量启动时声明的规则放到真正匹配时才付编译成本，且可并发使用。
+
+## 目录职责
+`lazyre.go`（125 行）定义 `RE`（`New` 只记录源串不编译，`Of` 包装已编译表达式，`Regexp` 首次调用时编译并缓存），然后把 `*regexp.Regexp` 的常用方法原样转发：`MatchString`/`Match`、`Find*`/`FindAll*`（含各种 Index/Submatch 变体）、`ReplaceAll*`/`Split`/`Expand*`、`NumSubexp`/`SubexpNames`/`LiteralPrefix` 等；`MustAll` 一次性编译所有已创建的 RE 并返回数量（测试/启动校验用）。单测试文件验证惰性编译与并发安全。
+
+## 上下游语义
+没有项目内上游，只包装标准库 `regexp`。下游覆盖几乎所有子系统：`internal/agent`、`internal/catalog`、`internal/gateway`、`internal/groupshare`、`internal/gui`、`internal/library`、`internal/libshare`、`internal/plugin`、`internal/pii`、`internal/middleware`、`build/chatpack` 等几十处，把「包级变量 = 正则字面量」的写法统一成低启动开销、线程安全的形式。
+
+## 阅读建议
+读 `lazyre.go` 全文即可（125 行，大多是转发方法）；重点是 `Regexp` 里的并发编译保证与 `MustAll` 的用途。新增正则时优先用 `New`，不要在包初始化阶段直接 `regexp.MustCompile`。
+<!-- AI:END -->

@@ -1,0 +1,77 @@
+# 目录 codemap：internal/libshare
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| libshare.go | 744 | 源码 | Package libshare shares the Library's rules and sets of instructions on usemagp… |
+| 测试文件（1 个：libshare_test.go …） | 410 | 测试 | - |
+
+## 对外暴露的符号（29 个）
+
+- `Site` —— Site is where they are shared. MAGPIE_SHARE_SITE moves it, as it moves
+- `ErrOff` —— ErrOff is sharing with no site to share on (a test that named none).
+- `ErrGone` —— ErrGone is a shared item usemagpie.ai doesn't have: taken down by its
+- `ErrSecret` —— ErrSecret is text that holds what looks like a key or token.
+- `Meta` —— Meta is what the user says of an item they share.
+- `Mine` —— Mine is an item the user shared.
+- `From` —— From is the shared item one here was imported from.
+- `Retired` —— Retired is the link an item removed from the library was shared at:
+- `Key` —— Key is the record's key of a rule's name or a set's id.
+- `State` —— State is what the Library's tabs show of sharing: the items the user
+- `Now` —— Now is the State.
+- `Item` —— Item is a rule or a set of instructions as it is shared: the body
+- `RuleItem` —— RuleItem is a rule shared.
+- `InstrItem` —— InstrItem is a set of instructions shared.
+- `Public` —— Public is what Publish sends of the rule called name or the set of
+- `Publish` —— Publish shares the rule or set name on usemagpie.ai as Public has it,
+- `Unpublish` —— Unpublish takes the shared link of the rule or set name down; one not
+- `Renamed` —— Renamed carries what is recorded of a rule or set from its old name to
+- `Forget` —— Forget is what removing rules or sets leaves behind: where they came
+- `Page` —— Page is a shared item as usemagpie.ai has it.
+- `Fetch` —— Fetch is shared item id of kind.
+- `Card` —— Card is an item in a market.
+- `Market` —— Market is a page of a market.
+- `List` —— List is a page of kind's market: sort "top" (most used), "hot" (most
+- `Imported` —— Imported records that the item key names here came from page.
+- `Like` —— Like likes shared item id, or unlikes it, from install (this
+- `Report` —— Report tells usemagpie.ai the shared items imported here that are
+- `ValidID` —— ValidID reports whether id is a shared item's id on usemagpie.ai.
+- `LinkID` —— LinkID is the kind and id of the shared item in text: a link to its
+
+## 上游依赖（本目录用到谁）
+
+- `internal/edit` ← `github.com/yetone/magpie/internal/edit`
+- `internal/lazyre` ← `github.com/yetone/magpie/internal/lazyre`
+- `internal/library` ← `github.com/yetone/magpie/internal/library`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gui`
+- `internal/stats`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/libshare` 把资料库里的规则和指令集分享到 usemagpie.ai：生成任何人可打开的链接，并维护 Rules / Instructions 两个公开市场。
+
+## 目录职责
+`libshare.go`（744 行）与 `groupshare` 同构：`Site`（`MAGPIE_SHARE_SITE` 可覆盖）、`ErrOff`/`ErrGone`/`ErrSecret`（后者拒绝含疑似密钥/token 的文本）、`Meta`/`Mine`/`From`/`Retired` 描述分享状态；`Public`/`Publish`/`Unpublish`/`Renamed` 管发布与改名，`Page`/`Market`/`List`/`Card`/`Fetch` 拉市场数据，`Import`/`Imported`/`Forget` 记录导入来源与删除后的残留，`Like`/`Report` 处理点赞与只上报导入项 id。安全规则很具体：只发规则名、适用文件与正文（或指令集名与正文），不发它分配给了哪些 agent、用户自己的文件路径；疑似密钥的文本由 `redact.Scrub` 拦下。状态存于仅用户可读的 `shared-library.json`，站点只存哈希令牌。
+
+## 上下游语义
+上游 `internal/library`（提供规则与指令集）、`internal/edit`（用户确认流程）、`internal/lazyre`（链接解析）、`internal/redact`（密钥拦截）、`internal/settings`、`internal/testenv`。下游 `internal/gui`（分享入口与 Rules/Instructions 市场页）与 `internal/stats`；分享由用户主动触发，只有导入 id 随统计自动上报。
+
+## 阅读建议
+先读 `libshare.go` 头部「什么被发出去、什么绝不发」与 `shared-library.json` 说明，再看 `Public`→`Publish`→`Market`/`Import` 链路；`ErrSecret` 与 `redact.Scrub` 的拦截点是安全测试重点。
+<!-- AI:END -->

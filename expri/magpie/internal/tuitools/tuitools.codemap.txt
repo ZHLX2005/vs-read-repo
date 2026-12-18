@@ -1,0 +1,58 @@
+# 目录 codemap：internal/tuitools
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：6｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| bridge.go | 257 | 源码 | - |
+| mcp.go | 233 | 源码 | Package tuitools gives an agent run in its own terminal the caller's tools. Run… |
+| 测试文件（4 个：bridge_test.go、main_test.go、mcp_test.go …） | 542 | 测试 | - |
+
+## 对外暴露的符号（10 个）
+
+- `Call` —— Call is a tool call the agent made, held until it is answered.
+- `Result` —— Result answers a Call. Content is the MCP result's content: a string is
+- `Bridge` —— Bridge is the far end of RunMCP's callback for a run that no gateway
+- `NewBridge` —— NewBridge starts a bridge offering tools (MCP tools: name, description,
+- `Args` —— Args are the tool server's arguments after exe: Command, then its files.
+- `Listed` —— Listed is closed once the agent has listed the tools: a message sent
+- `Answer` —— Answer gives the agent a call's result.
+- `Close` —— Close ends the bridge: calls still held are refused, and its files go.
+- `Command` —— Command is the hidden subcommand that runs RunMCP for any agent. Claude
+- `RunMCP` —— RunMCP runs the hidden stdio MCP subprocess. args are callback URL and tools
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+- `internal/tuihelper`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/tuitools` 给「在自己的终端里运行的 agent」把调用者的工具接进来：实现隐藏的 stdio MCP 子进程（`mcp-helper`），把工具调用通过 HTTP 回调交还给启动方，并提供 `tui-helper` 用的回环桥。
+
+## 目录职责
+
+`mcp.go`（233 行）是 MCP server 实现：`RunMCP` 启动隐藏的 stdio MCP 进程，参数含回调 URL 与工具 JSON 路径（Claude Code 交互模式还带一个「已列出工具」标记文件，第一条消息等它出现）；也能从环境变量 `MAGPIE_MCP_CALLBACK`/`MAGPIE_MCP_TOOLS` 读配置（Grok 等每轮固定 MCP server 的 agent）。`Command = "mcp-helper"` 是隐藏子命令；只实现 Claude Code 需要的 MCP 方法，`Call`/`Result` 是工具调用与回答（`Result.Tools` 支持 ToolSearch 中途替换工具集），`Listed`/`listWait = 5s` 处理工具列表变化。`bridge.go`（257 行）是 `Bridge`/`NewBridge`：为没有网关保持回调的运行（即 tui-helper）在回环上监听，路径不可猜、token 藏在 0700 目录的 0600 文件里，每个调用挂起直到 `Answer` 给出结果；`Close` 拒绝未答调用并清理文件。4 个测试文件覆盖桥与 MCP 流程。
+
+## 上下游语义
+
+上游只有 `internal/testenv`（测试隔离），外加标准库 `net/http`/`crypto` 等。下游 `internal/cli`（注册隐藏子命令）与 `internal/tuihelper`（用 Bridge 把工具桥给插件驱动的 agent）。`internal/claudetui` 通过 `Command`/`MCPCommand` 名字引用它。与 `internal/tuidrive` 的分工：tuidrive 管伪终端与屏幕，tuitools 管工具调用；两者在 `tui-helper` 里汇合。
+
+## 阅读建议
+
+先读 `mcp.go` 包注释，理解「agent 起一个 MCP server，调用回调给启动方」的链路；再看 `RunMCP` 的参数两种来源与 `Command`；`bridge.go` 的 token/目录权限是关键安全设计，单独读。调试工具调用卡住时，先看 `Listed` 是否触发、`Answer` 是否按 id 回。
+<!-- AI:END -->

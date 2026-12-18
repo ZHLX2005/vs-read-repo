@@ -1,0 +1,54 @@
+# 目录 codemap：internal/stall
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| stall.go | 67 | 源码 | Package stall ends a download that stops sending, and never one that is still m… |
+| 测试文件（1 个：stall_test.go …） | 87 | 测试 | - |
+
+## 对外暴露的符号（7 个）
+
+- `ErrStalled` —— ErrStalled is a download that got no byte for its Watch's while.
+- `Watch` —— Watch is one download's idle timer.
+- `Start` —— Start returns a ctx under ctx that ends, its cause ErrStalled, once
+- `Reader` —— Reader is r, each byte read from it putting the stall off again.
+- `Stop` —— Stop ends the watch and the ctx Start gave.
+- `Err` —— Err is err, said as a stall (wrapping ErrStalled) when the watch is
+- `Read`
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/claudecode`
+- `internal/plugin`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/stall` 实现「空闲超时」下载看门狗：一段时间没有任何字节到达才判定卡死并结束下载，而不会误杀仍在缓慢传输的连接。
+
+## 目录职责
+
+`stall.go`（67 行）是唯一源码，配套 `stall_test.go`。包注释说明动机：给整个下载设墙钟上限会失败于慢速链路（#5572，83MB 的 Windows 更新在约 140KB/s 下超过 10 分钟）。`ErrStalled` 表示「一段时间没有数据」；`Watch` 是一次下载的空闲计时器；`Start(ctx, after)` 返回一个派生 ctx 与 Watch，超过 `after` 没有字节读取则以 `ErrStalled` 为 cause 取消（计时从调用时开始，服务端一直不应答也照样超时）；`Reader(r)` 把任意 reader 包装成每读到字节就重置计时器的 reader；`Stop()` 结束观察；`Err(err)` 在错误发生时判断是否是超时导致并包装成带时长的 `ErrStalled`。实现基于 `context.WithCancelCause` + `time.AfterFunc` + `atomic` 计数，极轻量。
+
+## 上下游语义
+
+没有项目内上游依赖，只用标准库 `context`/`errors`/`io`/`time`。下游是 `internal/claudecode` 与 `internal/plugin`——两者都有下载场景（Claude Code 下载、插件包下载），用空闲超时代替固定总时限。无配置、无文件，纯工具包。
+
+## 阅读建议
+
+先读 `stall.go` 包注释理解「空闲而非总时长」的取舍；再看 `Start`/`Reader`/`Err` 三者如何配合（Reader 必须真正包住下载流，否则计时不会重置）；测试 `stall_test.go` 展示慢速但持续传输不会被误杀的场景。
+<!-- AI:END -->

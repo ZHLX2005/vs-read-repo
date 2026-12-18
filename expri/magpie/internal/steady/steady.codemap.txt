@@ -1,0 +1,65 @@
+# 目录 codemap：internal/steady
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：5｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| steady.go | 237 | 源码 | Package steady reads and replaces files that another process may be replacing a… |
+| 测试文件（4 个：main_test.go、steady_test.go、steady_windows_test.go …） | 300 | 测试 | - |
+
+## 对外暴露的符号（8 个）
+
+- `Stat` —— Stat is os.Stat of a file that was there: one being replaced is waited
+- `ReadThere` —— ReadThere is ReadFile of a file just found there (Stat): not there now is
+- `ReadThereInto` —— ReadThereInto is ReadThere into buf's room, grown when the file needs
+- `ReadFile` —— ReadFile is os.ReadFile, waiting out a file being replaced.
+- `Rename` —— Rename is os.Rename, waiting out a reader holding newpath open.
+- `Sync` —— Sync is (*os.File).Sync; a test stands in for it to make a flush fail.
+- `WriteFile` —— WriteFile replaces p with b, mode perm, through a temp file beside it
+- `RemoveStaleTemps` —— RemoveStaleTemps removes the temp files that earlier writes of path left
+
+## 上游依赖（本目录用到谁）
+
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/edit`
+- `internal/filememo`
+- `internal/gateway`
+- `internal/gui`
+- `internal/lastgood`
+- `internal/library`
+- `internal/mailbox`
+- `internal/mcpauth`
+- `internal/plugin`
+- `internal/provider`
+- `internal/redact`
+- `internal/settings`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/steady` 是对 `os.Stat`/`ReadFile`/`Rename` 的包装：在 Windows 上等待「文件正被另一进程原子替换」的瞬间，避免把短暂不可见或不稳定的文件读成不存在或写入失败。
+
+## 目录职责
+
+`steady.go`（237 行）是唯一源码，配套 4 个测试（含 Windows 专项）。包注释说明两个 Windows 特有现象：重命名覆盖时文件短暂拒绝打开或拒绝被覆盖（"Access is denied"），以及被覆盖的瞬间对另一进程/线程「根本不存在」约两毫秒；把「文件不存在」当成「没有账户」会导致下一次写入丢数据。API 对应标准库：`Stat`（等一个曾存在的文件）、`ReadThere`/`ReadThereInto`（读刚发现存在的文件）、`ReadFile`（等替换完成再读）、`Rename`（等持有新文件的 reader 关闭）、`WriteFile`（通过同目录临时文件替换）、`RemoveStaleTemps`（清理上次写入留下的临时文件）、`Sync`（测试可替换的函数）。`tries=50`/`pause=10ms` 把等待上界设为半秒；`goneTries=15`/`gonePause=1ms` 处理「短暂不存在」约 15ms；`errPathNotFound`（Windows ERROR_PATH_NOT_FOUND）用于区分「文件不在」与「目录不在」，避免对不存在的目录白等。非 Windows 上都是直接调用标准库。
+
+## 上下游语义
+
+上游只有 `internal/testenv`。下游非常广：`internal/edit`/`filememo`/`gateway`/`gui`/`lastgood`/`library`/`mailbox`/`mcpauth`/`plugin`/`provider`/`redact`/`settings`——凡是读写可能被并发替换的配置、账户、缓存文件的地方都用这里的包装，保证「读到的一致」。
+
+## 阅读建议
+
+先读 `steady.go` 包注释里的两个竞态窗口与 #1665 注释（为什么对真的不存在的文件只等 15ms）；再看 `retry`/`retryGone` 的退避逻辑；`WriteFile` 的临时文件流程看 `RemoveStaleTemps`。在 Windows 上排查「偶发读不到文件」问题时优先检查是否走了这里的包装。
+<!-- AI:END -->

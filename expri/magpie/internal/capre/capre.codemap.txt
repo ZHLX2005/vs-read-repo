@@ -1,0 +1,54 @@
+# 目录 codemap：internal/capre
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| capre.go | 31 | 源码 | Package capre is a regular expression held to a length. Go's regexp unrolls a b… |
+| 测试文件（1 个：capre_test.go …） | 74 | 测试 | - |
+
+## 对外暴露的符号（3 个）
+
+- `Regexp`
+- `MustCompile` —— MustCompile is expr, unbounded, matching only a string of max
+- `MatchString` —— MatchString is whether s, of max characters at most, matches.
+
+## 上游依赖（本目录用到谁）
+
+- （没有解析到项目内依赖）
+
+## 下游引用者（谁在用本目录）
+
+- `internal/access`
+- `internal/agent`
+- `internal/gateway`
+- `internal/gui`
+- `internal/library`
+- `internal/settings`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/capre` 是一个『带长度上限的正则表达式』小工具：它把 `[A-Za-z0-9.-]{0,254}` 这类有界重复改写成无界正则加字符数检查，避免 Go `regexp` 为每个上界展开一份程序、白白占用几十 KB 内存。它服务于需要校验用户输入的目录，把内存占用压到常数级，而语义与原先的正则一致。
+
+## 目录职责
+
+`capre.go` 只有 31 行，导出三个符号：`Regexp` 包装底层 `regexp.Regexp` 与 `max`；`MustCompile(expr, max)` 编译无界表达式；`MatchString(s)` 先比较字符数（同时兼容字节长度与 `utf8.RuneCountInString`）再执行匹配。调用方必须保证表达式是整串锚定（`^…$`）且每个字符都属于被重复的字符类，这样『长度就是字符数』的前提才成立——这是使用本包唯一的隐含约束。`capre_test.go`（74 行）覆盖长短输入与多字节字符边界。
+
+## 上下游语义
+
+它没有项目内的上游依赖，只依赖标准库 `regexp` 与 `unicode/utf8`，属于最底层的纯工具包。下游包括 `internal/access`、`internal/agent`、`internal/gateway`、`internal/gui`、`internal/library`、`internal/settings`：这些目录用它校验模型名、key 名、路径片段等用户输入，在保持与原先正则同样语义的同时把内存占用压到常数级。它不涉及配置或持久化，改它只会影响各调用方的校验行为。
+
+## 阅读建议
+
+`capre.go` 全文只有 31 行，直接从头读到尾即可；重点看包注释里对 Go `regexp` 展开机制的说明，以及 `MatchString` 中『先长度、后正则』的顺序为什么不能反。再看 `capre_test.go` 里对 UTF-8 多字节字符串的用例，确认上界按字符而不是字节计算。若要在新目录使用，搜索现有调用点的 `MustCompile` 写法照抄即可，并确保表达式整串锚定。
+<!-- AI:END -->

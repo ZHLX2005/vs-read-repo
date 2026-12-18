@@ -1,0 +1,57 @@
+# 目录 codemap：internal/awake
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：14｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| hold*（4 个：hold_darwin.go、hold_linux.go、hold_other.go …） | 107 | 源码 | - |
+| nap_darwin.go | 45 | 源码 | - |
+| nap_other.go | 9 | 源码 | - |
+| awake.go | 150 | 源码 | Package awake keeps the computer from going to sleep by itself while agents wor… |
+| helper.go | 87 | 源码 | - |
+| 测试文件（6 个：awake_test.go、hold_darwin_test.go、hold_early_test.go …） | 497 | 测试 | - |
+
+## 对外暴露的符号（5 个）
+
+- `Grace` —— Grace is how long after the last request ended sleep is still held off.
+- `Level` —— Level is how much Keep holds off.
+- `State` —— State is what the gateway has in flight, as Keep needs to know it.
+- `Keep` —— Keep holds sleep off as far as level says while state says the agents are
+- `NoNap` —— NoNap keeps macOS from App Napping the magpie serving the gateway until
+
+## 上游依赖（本目录用到谁）
+
+- `internal/beat` ← `github.com/yetone/magpie/internal/beat`
+- `internal/filememo` ← `github.com/yetone/magpie/internal/filememo`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+运行时的小型“时间与电源”工具：`awake` 在代理工作期间阻止系统自动休眠，`beat` 让所有周期循环对齐到同一时钟节拍；两者都很小，却直接影响代理长任务能否稳定跑完。
+
+## 目录职责
+
+`awake/awake.go` 按 `settings.KeepAwake` 与 `KeepAwakeDisplay` 分 `Off`/`System`/`Display` 三档，`Keep` 根据 `State`（`Busy`、`Last`、`Shared`）维持休眠抑制，`Grace` 默认 10 分钟，每 5 秒复查；`hold_darwin.go` 用 `caffeinate -i`（显示器用 `-d`），`hold_windows.go` 用 `SetThreadExecutionState(ES_SYSTEM_REQUIRED)`，`hold_linux.go` 用 `systemd-inhibit --what=idle:sleep`，`helper.go` 负责回收 helper 进程；`nap_darwin.go` 的 `NoNap` 阻止 macOS 的 App Nap。`beat/beat.go` 只有 22 行：`Next(every)` 把唤醒时间对齐到 `every` 的整数倍，使 5s/15s/30s 循环同一时刻醒来，减少空闲时的线程唤醒（#3185）。
+
+## 上下游语义
+
+`awake` 上游是 `internal/beat`（对齐复查）、`internal/filememo`、`internal/proc`，下游只有 `internal/gateway`——网关按在途请求与共享状态调用 `Keep`。`beat` 不依赖任何项目内包，下游有 `internal/agent`、`internal/awake`、`internal/gateway`、`internal/middleware`、`internal/otlp`、`internal/plugin`、`internal/pluginrt`、`internal/provider`，是典型的小而通用的基础包。
+
+## 阅读建议
+
+先读 `awake.go` 顶部 25 行包注释（含 #975 显示器与 #8482 helper 回收的背景），再看 `Keep` 的状态机；平台实现各看 `hold_*.go` 前十行即可。`beat.go` 只有 22 行，直接读完 `Next` 与 `after`。改动时特别留意 `Grace` 与 `tick` 是变量而非常量，测试依赖它们缩短等待。
+<!-- AI:END -->

@@ -1,0 +1,59 @@
+# 目录 codemap：internal/browsermcp
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：2｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| browsermcp.go | 592 | 源码 | Package browsermcp is `magpie mcp browser`: the browser MCP server (gateway.Bro… |
+| 测试文件（1 个：browsermcp_test.go …） | 764 | 测试 | - |
+
+## 对外暴露的符号（9 个）
+
+- `Run` —— Run serves stdin and stdout until stdin ends.
+- `RunSearch` —— RunSearch serves the web search MCP server on stdin and stdout until
+- `RunVision` —— RunVision serves the image recognition MCP server on stdin and stdout
+- `RunMemory` —— RunMemory serves the memory MCP server on stdin and stdout until stdin
+- `RunSessions` —— RunSessions serves the sessions MCP server on stdin and stdout until
+- `RunSettings` —— RunSettings serves the settings MCP server on stdin and stdout until
+- `RunMailbox` —— RunMailbox serves the mailbox MCP server on stdin and stdout until
+- `RunArtifacts` —— RunArtifacts serves the artifacts MCP server on stdin and stdout until
+- `RoundTrip`
+
+## 上游依赖（本目录用到谁）
+
+- `internal/access` ← `github.com/yetone/magpie/internal/access`
+- `internal/agent` ← `github.com/yetone/magpie/internal/agent`
+- `internal/gateway` ← `github.com/yetone/magpie/internal/gateway`
+- `internal/imagemcp` ← `github.com/yetone/magpie/internal/imagemcp`
+- `internal/memory` ← `github.com/yetone/magpie/internal/memory`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/cli`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+
+`internal/browsermcp` 是 `magpie mcp …` 系列 stdio MCP 服务器的统一入口：它把标准输入输出上的 MCP 消息转发给正在运行的 gateway，让把 MCP server 当子进程启动的 agent 也能用上 magpie 的浏览器、搜索、图像识别、记忆、会话、设置、邮箱和 artifact 能力。
+
+## 目录职责
+
+核心文件是 `browsermcp.go`（592 行），导出的一组 `Run*` 函数分别对应不同服务器：`Run`（浏览器，走 `gateway.BrowserMCPPath`）、`RunSearch`（Web 搜索）、`RunVision`（图像识别）、`RunMemory`（记忆）、`RunSessions`、`RunSettings`、`RunMailbox`、`RunArtifacts`。它们复用 `RoundTrip` 把每条 stdio 消息转成对 gateway 的 HTTP 请求；memory、mailbox、artifacts 还会带上启动目录和 initialize 时上报的 client name，用于项目归属与版本记录。`browsermcp_test.go`（764 行）覆盖各服务器的协议往返。
+
+## 上下游语义
+
+上游是 `internal/agent`、`internal/gateway`、`internal/imagemcp`、`internal/memory`、`internal/access`：agent 定义会话与工具语义，gateway 暴露各 MCP 端点并做鉴权，imagemcp/memory 提供具体后端，access 负责权限判断。下游只有 `internal/cli`：`main.go` 的 `mcp` 子命令按参数分派到这里的各个 `Run*`。这一层是 CLI 子进程与常驻 gateway 之间的 stdio 适配器，本身几乎不含业务逻辑，改协议格式或新增 MCP 服务器时才需要动它。
+
+## 阅读建议
+
+先读 `browsermcp.go` 顶部那段长包注释，它逐条列出了每个 `magpie mcp <name>` 对应的 gateway 路径和额外参数，是最准确的功能地图；再读 `RoundTrip` 弄清请求头、鉴权和响应回写；最后按任务跳到对应的 `Run*`。如果新增一种 MCP 服务，照现有 `RunMemory`/`RunArtifacts` 的模式复制即可，注意别忘了在 `internal/cli` 里注册子命令。
+<!-- AI:END -->

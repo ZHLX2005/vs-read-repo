@@ -1,0 +1,78 @@
+# 目录 codemap：internal/imgmask
+
+> 源码仓库：magpie｜本目录在仓库中的层级：第 2 层｜文件数：13｜语言：go
+>
+> 本文件分两段：`AUTO` 段由 `scripts/codemap.mjs` 算出来（可随时重算），`AI` 段是人/AI 写的中文解读（脚本不会覆盖）。
+<!-- AUTO:BEGIN -->
+## 目录清单
+
+| 文件 | 行数 | 类别 | 文件头说明 |
+| --- | ---: | --- | --- |
+| vision_darwin.go | 76 | 源码 | - |
+| vision_darwin.m | 117 | 其他 | - |
+| imgmask.go | 915 | 源码 | Package imgmask covers what masking finds in the text of an image a request car… |
+| osascript_darwin.go | 139 | 源码 | - |
+| ppocr.go | 121 | 源码 | - |
+| tesseract_other.go | 103 | 源码 | - |
+| winocr_windows.go | 431 | 源码 | - |
+| 测试文件（6 个：imgmask_gif_test.go、imgmask_label_test.go、imgmask_lookalike_test.go …） | 1263 | 测试 | - |
+
+## 对外暴露的符号（13 个）
+
+- `Word` —— Word is a word a reader read, with its box in the image's pixels.
+- `Line` —— Line is a line of words, in reading order.
+- `Engine` —— Engine reads the words in an image.
+- `ErrNoReader` —— ErrNoReader is why an image is unread on a system with no reader.
+- `Result` —— Result is an image as it goes, with what was found in it.
+- `MaxPixels` —— MaxPixels is the largest image read: one larger is unread.
+- `SetEngine` —— SetEngine has images read by e (nil: none) until the returned func
+- `Available` —— Available is the name of the reader images are read by, or "" when
+- `System` —— System is the name of this system's own reader (Vision, Windows OCR,
+- `Mask` —— Mask is the image of media type typ in base64 data with the values o
+- `Name`
+- `Read`
+- `BenchmarkMaskScreenshot` —— BenchmarkMaskScreenshot is what masking a screenshot costs on each
+
+## 上游依赖（本目录用到谁）
+
+- `internal/pii` ← `github.com/yetone/magpie/internal/pii`
+- `internal/ppocr` ← `github.com/yetone/magpie/internal/ppocr`
+- `internal/proc` ← `github.com/yetone/magpie/internal/proc`
+- `internal/redact` ← `github.com/yetone/magpie/internal/redact`
+- `internal/settings` ← `github.com/yetone/magpie/internal/settings`
+- `internal/testenv` ← `github.com/yetone/magpie/internal/testenv`
+
+外部依赖：
+- `golang.org/x/image/draw`
+- `golang.org/x/image/font`
+- `golang.org/x/image/font/gofont/gomonobold`
+- `golang.org/x/image/font/gofont/goregular`
+- `golang.org/x/image/font/opentype`
+- `golang.org/x/image/math/fixed`
+- `golang.org/x/image/webp`
+- `golang.org/x/sys/windows`
+
+## 下游引用者（谁在用本目录）
+
+- `internal/gateway`
+- `internal/gui`
+- `internal/masking`
+
+## 关键配置
+
+- （本目录没有配置文件）
+<!-- AUTO:END -->
+
+<!-- AI:BEGIN -->
+## 一句话定位
+`internal/imgmask` 负责「图片里的隐私也要脱敏」：读图上的文字，按与文本相同的规则找到密钥等值，用色块盖住并写下占位符，厂商回复时再把值还原。
+
+## 目录职责
+`imgmask.go`（915 行）是核心：`Engine`/`SetEngine` 选择 OCR 引擎（PP-OCR 下载好后用 `ppocr.go`，否则各系统自带：macOS Vision 走 `vision_darwin.go`/`vision_darwin.m`，Windows OCR 走 `winocr_windows.go`，其他系统 `tesseract_other.go`），`Available`/`System`/`ErrNoReader` 报告可用性，`MaxPixels` 限制超大图，`Word`/`Line` 带像素坐标便于精确涂盖，`Mask` 处理 base64 图片：按 `redact.Drawn` 找值、只盖命中字符的框而非整词整行、画入占位符并保持图片尺寸格式。占位符按文本规则记录，厂商在回答里提到它时会还原成真值（`rigentei on X`）。`osascript_darwin.go` 在 Mac 上调用系统能力。
+
+## 上下游语义
+上游 `internal/redact`（共享脱敏规则）、`internal/pii`、`internal/ppocr`、`internal/proc`（外部进程）、`internal/settings`（Privacy 设置）、`internal/testenv`。下游 `internal/gateway`（请求发出前）、`internal/masking`、`internal/gui`（预览与设置）。
+
+## 阅读建议
+先读 `imgmask.go` 头部理解 OCR→命中→涂盖→占位符→还原的完整链路，再看各平台引擎实现；改涂盖精度前先跑 `imgmask_label_test.go` 与 `imgmask_lookalike_test.go`，它们守着「盖得准、还原得对」两条线。
+<!-- AI:END -->
